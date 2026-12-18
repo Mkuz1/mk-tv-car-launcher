@@ -527,12 +527,12 @@ body.cast-open .ci-panel { transform: scale(1); }
 .dv-fav.custom { position: relative; }
 .dv-fav.custom::after { content: ""; position: absolute; top: 8px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
 
-/* ---------- Control Center: pulled down from the top, iPhone style ---------- */
+/* ---------- Control Center: pulled down from the top ---------- */
 #ccPull { position: absolute; top: 2px; left: 50%; width: 120px; height: 22px; margin-left: -60px; z-index: 11; display: flex; align-items: flex-start; justify-content: center; }
 #ccPull::before { content: ""; width: 90px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.45); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 body.cc-open #ccPull { opacity: 0; }
 #cc { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
-/* Behind the panels: the blurred wallpaper (pre-blurred, so nothing is blurred live), like iOS */
+/* Behind the panels: the blurred wallpaper (pre-blurred, so nothing is blurred live) */
 #cc::before {
   content: ""; position: absolute; inset: -20px; opacity: 0; transition: opacity .32s ease;
   background: linear-gradient(rgba(6,10,14,0.42), rgba(6,10,14,0.42)), #0B1418 url("glass-bg.jpg") center / cover no-repeat;

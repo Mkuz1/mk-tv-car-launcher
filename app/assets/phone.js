@@ -1,4 +1,4 @@
-// Phone home screen (phone/AndroidManifest.xml), in English or Arabic. Like an iPhone home screen:
+// Phone home screen (phone/AndroidManifest.xml), in English or Arabic. Home screen:
 // pages of apps, folders and widgets with a dock, then the App Library. Hold an app for its menu, or
 // hold and drag to arrange: the others slide out of the way, edges change page, dropping on an app
 // makes a folder. Widgets: the M&D logo, clock and Hijri date, prayer times, next-prayer ring, Hijri calendar,
@@ -164,8 +164,8 @@
   /* ---------------- layout model ---------------- */
   // Saved as {pages: [[item]], dock: [pkg]}. Items: {t:"a", id, p} app, {t:"f", id, name, apps:[pkg]}
   // folder, {t:"w", id, k: kind, s: size} widget ({k:"app", wid, pkg, label} for another app's widget),
-  // {t:"g", id} an empty cell, so things can sit anywhere on a page. Every app sits somewhere on the pages (like an
-  // iPhone) unless you removed it from the Home Screen; the App Library always has all of them.
+  // {t:"g", id} an empty cell, so things can sit anywhere on a page. Every app sits somewhere on the pages
+  // unless you removed it from the Home Screen; the App Library always has all of them.
   const SIZES = { s: [2, 2], m: [4, 2], l: [4, 4], w: [4, 1] };
   let L = null, removed = new Set();
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -491,7 +491,7 @@
   }
 
   /* ---------------- App Library ---------------- */
-  // Like iOS: a search field, then boxes: Suggestions, Recently Added and one per kind of app (three
+  // A search field, then boxes: Suggestions, Recently Added and one per kind of app (three
   // big icons and a cluster that opens the rest). Searching shows every app A to Z.
   let libQuery = "", libSearching = false;
   function libraryPage() {
@@ -598,7 +598,7 @@
     if (!has("editing")) return;
     document.body.classList.remove("editing");
     if (openF) { commitName(); $("fdName").blur(); $("fdName").readOnly = true; }
-    // Empty pages go away, like on an iPhone.
+    // Empty pages go away.
     const keep = L.pages.filter((p) => p.some((it) => it.t !== "g"));
     L.pages = keep.length ? keep : [[]];
     save();
@@ -660,7 +660,7 @@
         return startDrag(press.el, e);
       }
       press.mode = Math.abs(dx) > Math.abs(dy) && !press.inFolder ? "swipe"
-        // Down on a home page: Search, like on an iPhone.
+        // Down on a home page: Search.
         : dy > 0 && !press.inFolder && !isLibrary() && !has("editing") && !press.inDock ? "pull" : "scroll";
       if (press.mode === "swipe") { $("track").classList.remove("glide"); press.x0 = e.clientX; document.body.classList.add("swiping"); }
       return;
@@ -717,7 +717,7 @@
   addEventListener("pointercancel", (e) => { if (drag && press && e.pointerId === press.id) return; onUp(e); });
   $("dots").addEventListener("click", (e) => { const d = e.target.closest(".dot"); if (d) goPage(+d.dataset.p); });
 
-  /* ---------------- drag and drop (the iPhone way) ---------------- */
+  /* ---------------- drag and drop ---------------- */
   // The dragged tile floats above everything; its place in the grid stays as an invisible gap that
   // moves as you go, so the other apps slide aside. Holding over an app for a moment makes a folder.
   let drag = null;
@@ -835,7 +835,7 @@
     let under = null;
     for (const p of placed) if (row >= p.r && row < p.r + p.h && col >= p.c && col < p.c + p.w) under = p;
     if (under && under.it.id === drag.item.id) under = null;
-    // Over another app's or folder's icon: a folder (iPhone). Nothing moves out of the way then,
+    // Over another app's or folder's icon: a folder. Nothing moves out of the way then,
     // so the icon stays under your finger; apps only slide aside when you're between icons.
     if (under && drag.item.t === "a" && under.it.t !== "w") {
       const [ux, uy] = pos(under);
@@ -847,7 +847,7 @@
     let index;
     const list = L.pages[page].filter((it) => it.id !== drag.item.id);
     if (under) {
-      // Onto an app's place: moving forward, the ones in between slide back (like an iPhone).
+      // Onto an app's place: moving forward, the ones in between slide back.
       const full = L.pages[page], from = full.findIndex((it) => it.id === drag.item.id);
       index = list.indexOf(under.it) + (from >= 0 && from < full.indexOf(under.it) ? 1 : 0);
     }
@@ -920,7 +920,7 @@
       drag = null;
       save();
       render();
-      // Like an iPhone: a new folder opens with both apps and its name ready to change.
+      // A new folder opens with both apps and its name ready to change.
       if (made) openFolder(made, true);
       return;
     }
@@ -963,7 +963,7 @@
     if (!openF || !id.startsWith("a:") || !openF.apps.includes(id.slice(2))) return null;
     return { where: "folder", item: appItem(id.slice(2)) };
   }
-  // Opens zooming out of the folder's icon, like an iPhone. rename: the name ready to type (a folder
+  // Opens zooming out of the folder's icon . rename: the name ready to type (a folder
   // just made by dropping an app on another).
   let fdClosing = null;
   function openFolder(f, rename = false) {

@@ -16,11 +16,11 @@ Arabic: واجهة سيارة بتصميم زجاجي: خريطة، موسيقى
 
 MK Car Launcher turns your Android car head unit into a calm, beautiful home screen in Liquid Glass, made for touch and for driving, in English or Arabic.
 
-DRIVE SCREEN, LIKE CARPLAY
+DRIVE SCREEN
 Swipe left from Home for a big Google map around your car with your speed and one-tap Home, Work, nearest mosque and petrol station in Google Maps, next to Now Playing for whatever plays in any app: YouTube, YouTube Music, Spotify, Anghami, podcasts or radio, with cover, progress and large play, next and previous buttons.
 
 CONTROL CENTER
-Swipe down or tap the sidebar button for an iPhone-style Control Center with big buttons: your notifications (open, dismiss, clear), Wi‑Fi and Bluetooth switches, tall brightness and volume sliders, day, eye comfort and night modes, Cast and File Transfer.
+Swipe down or tap the sidebar button for a Control Center with big buttons: your notifications (open, dismiss, clear), Wi‑Fi and Bluetooth switches, tall brightness and volume sliders, day, eye comfort and night modes, Cast and File Transfer.
 
 FILE TRANSFER FROM YOUR PHONE
 Scan a QR code with your phone's camera to browse the car's storage and USB sticks in your browser: upload photos, videos, music and files into any folder, download, make folders, rename and delete. It works over your phone's hotspot or the car's own Wi‑Fi, runs only while you switch it on, and uses a new key every time.

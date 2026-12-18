@@ -663,7 +663,7 @@ public class Bridge {
             file = new File(dir, name);
         }
         PackageManager pm = context.getPackageManager();
-        // TV: the wide banner when there is one. Car: always the square icon (CarPlay style).
+        // TV: the wide banner when there is one. Car: always the square icon.
         Drawable d = car ? null : info.loadBanner(pm);
         boolean banner = d != null;
         if (d == null) d = info.loadIcon(pm);
@@ -733,7 +733,7 @@ public class Bridge {
     /**
      * Phone: some phones (ColorOS, MIUI, One UI themes...) hand out icons already set on a plain
      * plate, usually white, with the real icon a smaller rounded square in the middle. Find that
-     * inner square and zoom in on it, so it fills the icon like on an iPhone. Icons that really are
+     * inner square and zoom in on it, so it fills the icon. Icons that really are
      * a logo on white (Chrome, Drive) have no single-colour inner square and are left alone.
      */
     static Bitmap unplate(Bitmap b) {
@@ -782,7 +782,7 @@ public class Bridge {
     }
 
     /**
-     * Phone: an old-style icon (round, or any shape) made into a full square like an iPhone icon.
+     * Phone: an old-style icon (round, or any shape) made into a full rounded square.
      * A round icon fills the square in its own rim colour; any other shape sits on white.
      */
     private static Bitmap squared(Drawable d) {
@@ -885,7 +885,7 @@ public class Bridge {
                     o.put("banner", icon.startsWith("B"));
                     o.put("small", icon.startsWith("I"));
                     o.put("system", (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0);
-                    o.put("category", ai.category); // used to name new folders, like Apple TV does
+                    o.put("category", ai.category); // used to name new folders after their apps
                     if (car) {
                         try { o.put("installed", pm.getPackageInfo(pkg, 0).firstInstallTime); } catch (Exception e) { o.put("installed", 0); }
                     }

@@ -1,5 +1,5 @@
 // Car home screen (car/AndroidManifest.xml), touch first, in English or Arabic. Swipe left from Home for
-// Drive (a big Google map and Now Playing, like CarPlay). Home: time, Wi-Fi, Cast,
+// Drive (a big Google map and Now Playing). Home: time, Wi-Fi, Cast,
 // Settings, sidebar apps, an azkar widget (the travel dua when a trip starts), the Qibla compass, and prayer times for where the car is, with day / night modes.
 // The App Drawer button opens every app in pages, with the TV home's options menu: Move, Add to
 // Folder, Hide, Delete, folders with Rename and Remove.
@@ -1389,7 +1389,7 @@
   });
   $("dkSplit").addEventListener("click", () => { if (zone === "move") endMove(); splitMenu(); });
 
-  /* ---------------- Drive screen: swipe left from Home, like CarPlay ---------------- */
+  /* ---------------- Drive screen: swipe left from Home ---------------- */
   // A big Google map around the car (60%) with Google Maps shortcuts, and Now Playing for whatever
   // plays in any app. Swipe right (or tap the dots, or press Home) to go back.
   let screen = 0;
@@ -1687,7 +1687,7 @@
     try { TV.openUrl("market://details?id=com.ionitech.airscreen"); } catch (e) {}
   });
 
-  /* ---------------- Control Center: swipe down from the top, like an iPhone ---------------- */
+  /* ---------------- Control Center: swipe down from the top ---------------- */
   // Your notifications (from the MK Car Helper: tap to open, ✕ to dismiss, Clear for all) and big
   // controls: Wi-Fi, Bluetooth, Cast, Split, Now Playing, brightness, volume, day/night, Settings.
   // Android's own pull-down shade is part of the system; it can't be restyled by a launcher.

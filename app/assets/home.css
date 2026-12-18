@@ -176,13 +176,13 @@ body.has-glance #topbar { padding-left: 8px; }
 .app.focused .art::after { opacity: 1; }
 .app.focused .name { opacity: 1; }
 
-/* Move mode: the app being moved jiggles like on Apple TV */
+/* Move mode: the app being moved jiggles */
 @keyframes jiggle { 0% { transform: scale(1.14) rotate(-1.4deg); } 50% { transform: scale(1.14) rotate(1.4deg); } 100% { transform: scale(1.14) rotate(-1.4deg); } }
 .app.moving { animation: jiggle .28s linear infinite; z-index: 3; }
 .app.moving .name { opacity: 0; }
 
 /* ---------- folders ---------- */
-/* Folder tile: a glass tile previewing up to nine apps, like Apple TV */
+/* Folder tile: a glass tile previewing up to nine apps */
 .app.folder .art {
   background: linear-gradient(160deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.04) 100%), rgba(44,48,56,0.62);
 }

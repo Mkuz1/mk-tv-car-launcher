@@ -56,7 +56,7 @@ input { font: inherit; color: inherit; outline: none; border: 0; background: non
 }
 .tile.no-anim { transition: none; }
 .icon-wrap { position: relative; width: var(--icon); height: var(--icon); transition: transform .16s var(--ease); }
-/* App icons like an iPhone's: the icon itself in a rounded square, nothing behind or around it.
+/* App icons: the icon itself in a rounded square, nothing behind or around it.
    (Round or odd-shaped Android icons are made square by the app before they get here.) */
 .art { position: relative; width: 100%; height: 100%; border-radius: 22.5%; overflow: hidden; }
 .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -118,7 +118,7 @@ body.editing .minus { display: flex; }
   display: flex; justify-content: center; align-items: center; gap: 9px; z-index: 5; direction: ltr;
   opacity: 0; pointer-events: none; transition: opacity .2s;
 }
-/* Like iOS: a Search pill above the dock; the page dots show while you swipe (and in edit mode). */
+/* A Search pill above the dock; the page dots show while you swipe (and in edit mode). */
 body.swiping #dots, body.editing #dots { opacity: 1; pointer-events: auto; }
 #searchPill {
   position: fixed; left: 50%; bottom: calc(var(--bottom) + var(--dock-h, 96px) + 18px); transform: translateX(-50%); z-index: 5;
@@ -363,7 +363,7 @@ body.spot-open .sp-bar { transform: none; }
 .sp-row:active { transform: scale(.98); }
 .sp-empty { color: var(--ink-3); text-align: center; margin-top: 30px; font-size: 15px; }
 
-/* ---------- App Library: category boxes like iOS ---------- */
+/* ---------- App Library: category boxes ---------- */
 .lib-boxes { display: grid; grid-template-columns: repeat(var(--box-cols, 2), 1fr); gap: 18px 16px; padding: 4px 4px 20px; }
 .lib-box { display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .lb-tile { width: 100%; aspect-ratio: 1; border-radius: 26px; padding: 12%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10%;

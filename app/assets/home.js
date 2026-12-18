@@ -220,7 +220,7 @@
     }
   }
 
-  // Apple TV names a new folder after what's in it.
+  // A new folder is named after what's in it.
   const CATEGORY_NAMES = { 0: "Games", 1: "Music", 2: "Entertainment", 3: "Photos", 4: "Social", 5: "News", 6: "Travel", 7: "Productivity" };
   function folderNameFor(apps) {
     const vendor = (p) => p.split(".").slice(0, 2).join(".");
@@ -507,7 +507,7 @@
       lastArrow = now;
     }
     if (k === "ok") {
-      // Long press OK opens the options popover (like holding the touch surface on Apple TV).
+      // Long press OK opens the options popover (like a long press on a touch remote).
       // Android repeats key-down while OK is held; the first repeat (~0.4 s) means a long press.
       if (okDownAt) {
         if (!longFired && zone === "grid" && Date.now() - okDownAt > 300) { clearTimeout(longTimer); longFired = true; openPop(); }
