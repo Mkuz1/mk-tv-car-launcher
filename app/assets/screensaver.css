@@ -10,7 +10,7 @@
   --gold-soft: #FFE0A6;
   --gold-ink: #1B1407;
   --hair: rgba(255, 255, 255, 0.16);
-  /* Liquid Glass: a tinted, blurred pane with a bright specular rim */
+  /* MK Glass: a tinted, blurred pane with a bright specular rim */
   --glass-fill: linear-gradient(160deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.03) 100%), rgba(8,12,14,0.30);
   --glass-blur: blur(28px) saturate(170%);
   --glass-rim: inset 0 1.5px 0 rgba(255,255,255,0.50), inset 0 -1px 0 rgba(255,255,255,0.10), inset 0 0 0 1px rgba(255,255,255,0.14);
