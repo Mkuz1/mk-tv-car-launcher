@@ -14,7 +14,7 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
 
-  /* Liquid Glass */
+  /* MK Glass */
   --glass-fill: linear-gradient(160deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.05) 100%), rgba(30,32,38,0.28);
   --glass-blur: blur(30px) saturate(180%);
   --glass-rim: inset 0 1.5px 0 rgba(255,255,255,0.6), inset 0 -1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.16);

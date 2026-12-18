@@ -20,6 +20,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Recent changes
 
+- 2026-12-18: The design is now called **MK Glass** (its old name was another company's design term) in all text, site, store copy and comments (Mohamad's choice). Code identifiers unchanged; no change to how the app looks or works.
 - 2026-12-18: Removed comparisons to other companies' products from the README, site, store text and code comments. Features are described in our own words; nothing in the app changed.
 - 2026-12-18: **Website SEO** (mklnchr.pages.dev): description 156 chars; FAQ structured data rebuilt from the 8 visible questions (had 4); sitemap date.
 - 2026-12-13: New workflow `keep-latest-build.yml`: after each build it deletes older copies of the build files (GitHub Actions artifacts) and keeps only the newest of each, so the account's artifact storage quota doesn't fill up again (it was full on 2026-12-13 and blocked uploads; 803 old artifacts, about 22 GB, were deleted across all repos). Also runs weekly and by hand. GitHub releases are not affected.

@@ -1,5 +1,5 @@
 // In-app updates, for the TV, car and phone home screens: once a day (and when asked) the app looks
-// for a newer release (Updater.java). A Liquid Glass card offers it; Update downloads the right APK,
+// for a newer release (Updater.java). An MK Glass card offers it; Update downloads the right APK,
 // checks it and opens Android's install screen. On the car, MK Car Helper is updated first.
 // Works with touch and with a TV remote (left / right, OK, Back). Not in Google Play builds.
 (function () {

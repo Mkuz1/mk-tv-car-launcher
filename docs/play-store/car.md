@@ -9,12 +9,12 @@ MK Car Launcher
 
 ## Short description (max 80 characters)
 
-English: A Liquid Glass home screen for car head units: map, music, prayer times, azkar
+English: An MK Glass home screen for car head units: map, music, prayer times, azkar
 Arabic: واجهة سيارة بتصميم زجاجي: خريطة، موسيقى، مواقيت الصلاة، أذكار ونقل ملفات
 
 ## Full description (max 4000 characters)
 
-MK Car Launcher turns your Android car head unit into a calm, beautiful home screen in Liquid Glass, made for touch and for driving, in English or Arabic.
+MK Car Launcher turns your Android car head unit into a calm, beautiful home screen in MK Glass, made for touch and for driving, in English or Arabic.
 
 DRIVE SCREEN
 Swipe left from Home for a big Google map around your car with your speed and one-tap Home, Work, nearest mosque and petrol station in Google Maps, next to Now Playing for whatever plays in any app: YouTube, YouTube Music, Spotify, Anghami, podcasts or radio, with cover, progress and large play, next and previous buttons.
@@ -40,7 +40,7 @@ Optional: MK Car Helper (a separate small app) adds split screen, Now Playing de
 
 <en-US>
 • Drive screen: swipe left for a big Google map with Now Playing for any app
-• Control Center in Liquid Glass: notifications, Wi‑Fi, Bluetooth, brightness, volume, night mode
+• Control Center in MK Glass: notifications, Wi‑Fi, Bluetooth, brightness, volume, night mode
 • File Transfer: scan a QR code to upload files from your phone into the car's folders
 • Cast to the head unit's AirPlay / Google Cast receiver app
 • Split screen closes cleanly after Home

@@ -16,7 +16,7 @@
   --top: 24px; --bottom: 0px; --left: 0px; --right: 0px;
   --icon: 60px; --cell-w: 90px; --cell-h: 100px;
 
-  /* Liquid Glass: the wallpaper is pre-blurred, so a tinted pane with a bright rim reads as frosted
+  /* MK Glass: the wallpaper is pre-blurred, so a tinted pane with a bright rim reads as frosted
      glass without backdrop-filter (which would re-blur the screen on every frame). */
   --glass-fill: linear-gradient(160deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 42%, rgba(255,255,255,0.05) 100%), rgba(8,14,20,0.28);
   --glass-rim: inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.10), inset 0 0 0 1px rgba(255,255,255,0.14);

@@ -16,7 +16,7 @@
   --dock: 112px; /* dock width (height on a portrait screen) */
   --icon: 116px; /* app icon size, set by car.js from the screen */
 
-  /* Liquid Glass. The wallpaper is pre-blurred, so a tinted pane with a bright rim looks like
+  /* MK Glass. The wallpaper is pre-blurred, so a tinted pane with a bright rim looks like
      frosted glass without backdrop-filter, which would re-blur the screen on every frame. */
   --glass-fill: linear-gradient(160deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 42%, rgba(255,255,255,0.04) 100%), rgba(8,14,20,0.30);
   --glass-rim: inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.10), inset 0 0 0 1px rgba(255,255,255,0.14);
