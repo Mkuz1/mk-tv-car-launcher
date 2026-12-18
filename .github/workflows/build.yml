@@ -58,6 +58,7 @@ jobs:
             out/mk-split-helper.apk
             out/mk-phone-launcher.apk
             out/*.aab
+          retention-days: 3
 
       # A pushed tag (v2.0.0) publishes that release. A push to main publishes the version in
       # app/AndroidManifest.xml (versionName) once, if there is no release for it yet.
