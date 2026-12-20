@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.9.8** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
+| Version | **2.9.9** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -19,6 +19,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 - `build.yml` runs on every push and publishes a GitHub release when the `versionName` on main has no release yet. For docs-only commits, put `[skip ci]` in the commit message.
 
 ## Recent changes
+
+- 2026-12-20: **Car 2.9.9: MK settings panel** (sidebar/Control Center Settings → MK settings): speed warning (beep + spoken speed from the launcher's GPS listener in `CarLocation.java`, works with other apps in front), car papers reminders (registration, insurance, inspection, service), unlimited saved places with Google Maps or Waze (Drive screen → Places), and lock-while-driving (default on, >10 km/h). Features 2–5 of the 11; car APK manifest unchanged.
 
 - 2026-12-20: **Car 2.9.8 + MK Car Helper 1.4.0: Car status (OBD2).** With an ELM327 Bluetooth adapter: live speed, RPM, engine/oil temperature, battery, fuel and more; fault codes every 30 s with Arabic/English explanations (`app/assets/dtc.js`); check-engine light; clear codes (stopped, two taps); spoken alerts for overheating, battery/charging, low fuel and new codes; a chip on the Drive map. Bluetooth lives in the helper (`Obd.java`, `ObdSetup.java`), so the car APK's manifest stays as head units accept it. First of 11 features planned from a competitor review (next: speed-limit warning, car paperwork reminders, drive lock, more saved places, TV art wall, prayer-time screen, azkar counter, occasions countdown, Hijri ±1 / 12-24 h / tomorrow's high, `mklnchr.pages.dev/tv` short link).
 

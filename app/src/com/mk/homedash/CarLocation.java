@@ -4,13 +4,17 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.content.SharedPreferences;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -41,6 +45,15 @@ final class CarLocation implements LocationListener {
     static volatile float bearing = -1, speed = 0;
     static volatile long fixAt = 0;
     static volatile double lat = 0, lon = 0; // live, for the Drive map following the car
+
+    /* Speed warning: car.speedLimit (km/h, 0 = off) and car.speedVoice in the page's preferences. */
+    static volatile boolean reloadLimit = true;
+    static volatile boolean overLimit = false;
+    private int limit = 0, overFixes = 0;
+    private boolean voice = true, arabic = true;
+    private long warnedAt = 0;
+    private TextToSpeech tts;
+    private boolean ttsReady;
 
     CarLocation(Activity activity) {
         this.activity = activity;
@@ -93,6 +106,7 @@ final class CarLocation implements LocationListener {
     void stop() {
         if (lm != null && listening) lm.removeUpdates(this);
         listening = false;
+        if (tts != null) { try { tts.shutdown(); } catch (Exception ignored) { } tts = null; }
     }
 
     @Override
@@ -102,6 +116,7 @@ final class CarLocation implements LocationListener {
         fixAt = System.currentTimeMillis();
         lat = l.getLatitude();
         lon = l.getLongitude();
+        checkSpeed();
         // The position itself is saved (and the city looked up) every 2 minutes or 1 km at most.
         if (saved != null && System.currentTimeMillis() - savedAt < SAVE_EVERY_MS && saved.distanceTo(l) < SAVE_DISTANCE_M) return;
         saved = l;
@@ -153,6 +168,67 @@ final class CarLocation implements LocationListener {
         if ((city == null || city.isEmpty()) && old != null) city = old.optString("city");
         if ((country == null || country.isEmpty()) && old != null) country = old.optString("country");
         o.put("city", city == null ? "" : city).put("country", country == null ? "" : country);
+    }
+
+    /** Beeps (and says the speed) when the car is over the limit for two fixes in a row; again every 30 s while it stays over. */
+    private void checkSpeed() {
+        try {
+            if (reloadLimit) {
+                reloadLimit = false;
+                SharedPreferences p = activity.getSharedPreferences("home", Context.MODE_PRIVATE);
+                limit = (int) Math.round(num(p.getString("car.speedLimit", null), 0));
+                voice = !"false".equals(p.getString("car.speedVoice", null));
+                String lang = p.getString("car.lang", null);
+                arabic = lang == null ? Locale.getDefault().getLanguage().equals("ar") : lang.contains("ar");
+            }
+            int kmh = Math.round(speed * 3.6f);
+            boolean over = limit > 0 && kmh >= limit + 3;
+            overFixes = over ? overFixes + 1 : 0;
+            overLimit = overFixes >= 2;
+            if (!overLimit) { if (limit > 0 && kmh < limit - 5) warnedAt = 0; return; }
+            long now = System.currentTimeMillis();
+            if (now - warnedAt < 30000) return;
+            warnedAt = now;
+            try {
+                final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_MUSIC, 90);
+                tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 600);
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                    @Override public void run() { tg.release(); }
+                }, 1500);
+            } catch (Exception ignored) { }
+            if (voice) speak(arabic ? "انتبه، السرعة " + kmh : "Slow down, " + kmh + " kilometres per hour");
+        } catch (Exception e) {
+            Log.w("HomeDash", "speed warning: " + e);
+        }
+    }
+
+    private static double num(String json, double d) {
+        try { return json == null ? d : Double.parseDouble(json.trim()); } catch (Exception e) { return d; }
+    }
+
+    private void speak(final String text) {
+        if (tts == null) {
+            tts = new TextToSpeech(activity.getApplicationContext(), new TextToSpeech.OnInitListener() {
+                @Override public void onInit(int s) {
+                    ttsReady = s == TextToSpeech.SUCCESS;
+                    if (ttsReady) say(text);
+                }
+            });
+            return;
+        }
+        if (ttsReady) say(text);
+    }
+
+    private void say(String text) {
+        try {
+            Locale l = arabic ? new Locale("ar") : Locale.US;
+            if (tts.isLanguageAvailable(l) < TextToSpeech.LANG_AVAILABLE) {
+                if (arabic) return; // no Arabic voice: the beep is enough
+                l = Locale.US;
+            }
+            tts.setLanguage(l);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "mk-speed");
+        } catch (Exception ignored) { }
     }
 
     @Override public void onStatusChanged(String provider, int status, Bundle extras) { }

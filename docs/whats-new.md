@@ -1,4 +1,12 @@
-### What's new (2.9.8)
+### What's new (2.9.9)
+
+- Car: **MK settings** (Settings in the sidebar or the Control Center → MK settings):
+  - **Speed warning**: pick 60–140 km/h or any speed; a beep and the speed spoken when you go faster, even with Maps or another app in front. The speed on the Drive map turns red.
+  - **Car papers**: registration (Istimara), insurance, inspection and next service dates, with reminders 30, 14, 7, 3 and 1 days before and every day after.
+  - **Saved places**: as many as you like, under the new **Places** button on the Drive screen; navigate with Google Maps or Waze.
+  - **Lock while driving** (on by default): above 10 km/h app menus, moving or removing apps and settings wait until the car stops.
+
+### 2.9.8
 
 - Car: **Car status** (Control Center → Car status). Plug a cheap ELM327 Bluetooth OBD2 adapter into the car, pair it, and the launcher shows live speed, RPM, engine and oil temperature, battery voltage, fuel, engine load and more. It checks the car for fault codes every 30 seconds and explains each one in Arabic or English, shows the check-engine light, and can clear the codes when you ask (car stopped, tap twice). Spoken alerts (Arabic or English) warn about an overheating engine, a weak battery or charging problem, low fuel and new fault codes, even when another app is on screen. A small chip on the Drive map shows engine temperature, battery and fuel. Needs MK Car Helper 1.4.0 (Bluetooth lives in the helper; the car launcher itself is unchanged).
 

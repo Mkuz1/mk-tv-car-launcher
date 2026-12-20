@@ -157,6 +157,22 @@ public class Bridge {
      * the second next to it. Without it: ask for a split-screen launch directly (works on many
      * Android 7-11 head units). Returns "split" (helper used), "tried" (direct way) or "missing".
      */
+    /** Opens a link in one app (e.g. Waze's navigate link with package com.waze); false if it isn't installed. */
+    @JavascriptInterface
+    public boolean openIn(String uri, String pkg) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+        if (pkg != null && pkg.length() > 0) i.setPackage(pkg);
+        if (i.resolveActivity(context.getPackageManager()) == null) return false;
+        start(i);
+        return true;
+    }
+
+    /** The speed warning was changed on the page: CarLocation reads it again. */
+    @JavascriptInterface
+    public void speedLimitChanged() {
+        CarLocation.reloadLimit = true;
+    }
+
     @JavascriptInterface
     public String launchSplit(String first, String second) {
         final Intent a = launchIntentFor(first), b = launchIntentFor(second);

@@ -98,6 +98,7 @@
             <button class="dv-fav" data-f="work"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V6a2 2 0 0 1 2-2zm0 3h6V6H9z"/></svg><span data-t="work"></span></button>
             <button class="dv-fav" data-f="mosque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.3 1.6 1.3 2.6 2.6 3.4C16.4 7 17.5 8.5 17.5 10.5V11h-11v-.5c0-2 1.1-3.5 2.9-4.6 1.3-.8 2.3-1.8 2.6-3.4zM5 12.5h14V21h-4.5v-4a2.5 2.5 0 0 0-5 0v4H5zM2 9.5a1 1 0 0 1 2 0V21H2zm18 0a1 1 0 0 1 2 0V21h-2z"/></svg><span data-t="mosque"></span></button>
             <button class="dv-fav" data-f="fuel"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h9a1 1 0 0 1 1 1v8h1.5a2.5 2.5 0 0 1 2.5 2.5V18a1 1 0 0 0 2 0V9.4l-2.7-2.7 1.4-1.4L22.6 9c.3.3.4.6.4 1v8a3 3 0 0 1-6 0v-3.5a.5.5 0 0 0-.5-.5H15v6h1v2H3v-2h1V4a1 1 0 0 1 1-1zm1 2v5h7V5z"/></svg><span data-t="fuel"></span></button>
+            <button class="dv-fav" data-f="places"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z"/></svg><span data-t="places"></span></button>
           </div>
         </section>
         <section id="dvMedia" class="glass">
@@ -235,6 +236,11 @@
     </div>
 
     <!-- Car status: the OBD2 adapter, read by MK Car Helper -->
+    <!-- MK settings: speed warning, car papers, saved places, driving lock -->
+    <div id="cset"><div class="xf-panel cs-panel glass solid">
+      <div class="xf-head"><div><div class="xf-title" data-t="mkSettings"></div><div class="xf-sub" id="csSub"></div></div>
+        <button class="dr-close" id="csClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="cs-wrap"><div class="cs-tabs" id="csTabs"></div><div class="cs-body" id="csBody"></div></div></div></div>
     <div id="obd">
       <div class="xf-panel ob-panel glass solid">
         <div class="xf-head">

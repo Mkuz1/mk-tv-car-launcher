@@ -68,6 +68,19 @@
       xfStorage: "Allow storage access on this screen when Android asks, then the files appear.",
       xfReceived: (n, f, s) => `Received ${n} (${s}) in ${f}`, xfDeleted: (n) => `Deleted ${n}`,
       xfJoin: "Car Wi-Fi", xfOpen: "Open files", xfHotFail: "Couldn't create the car's Wi-Fi (turn on Location and try again)",
+      places: "Places", mkSettings: "MK settings", androidSettings: "Android settings",
+      csSpeed: "Speed warning", csPapers: "Car papers", csPlaces: "Saved places", csDriving: "While driving",
+      spOff: "Off", spHint: "A beep (and the speed, spoken) when the car goes faster than this, even with Maps or another app in front. It uses the GPS speed.",
+      spCustom: "Other…", spCustomPrompt: "Speed warning (km/h)", spVoice: "Say the speed", spOn: (n) => `Warning above ${n} km/h`,
+      ppReg: "Registration (Istimara)", ppIns: "Insurance", ppInsp: "Inspection", ppService: "Next service",
+      ppHint: "Set the expiry dates. The launcher reminds you 30, 14, 7, 3 and 1 days before, and every day after a date has passed.",
+      ppNone: "Not set", ppLeft: (d) => (d === 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`), ppPast: (d) => (d === 1 ? "1 day ago" : `${d} days ago`), ppClear: "Clear",
+      ppDue: (x, d) => (d < 0 ? `${x} expired ${-d} day${d === -1 ? "" : "s"} ago` : d === 0 ? `${x} expires today` : `${x} expires in ${d} day${d === 1 ? "" : "s"}`),
+      plHint: "Places you go often. They're under Places on the Drive screen.", plHere: "Add where the car is", plAddr: "Add an address",
+      plName: "Name for this place", plAddrPrompt: "Address", plNone: "No saved places yet.", plDel: "Remove",
+      plApp: "Navigate with", plGoogle: "Google Maps", plWaze: "Waze", noWaze: "Waze isn't installed", plEdit: "Edit places",
+      dlLock: "Lock settings while driving", dlHint: "Above 10 km/h: no app menus, moving or removing apps, settings or edits. Everything works again when the car stops.",
+      dlOn: "On", dlOff: "Off", notWhileDriving: "Not while driving",
       obdTitle: "Car status", obSpeed: "Speed", obRpm: "Engine RPM", obCoolant: "Engine temp", obOil: "Oil temp", obBattery: "Battery",
       obFuel: "Fuel", obLoad: "Engine load", obIntake: "Intake air", obAmbient: "Outside air", obThrottle: "Throttle", obRuntime: "Engine on",
       obSinceCleared: "Since cleared", obOdometer: "Odometer", obMin: "min",
@@ -134,6 +147,19 @@
       xfStorage: "اسمح بالوصول إلى التخزين عندما يطلب Android، ثم تظهر الملفات.",
       xfReceived: (n, f, s) => `تم استلام ${n} (${s}) في ${f}`, xfDeleted: (n) => `تم حذف ${n}`,
       xfJoin: "شبكة السيارة", xfOpen: "فتح الملفات", xfHotFail: "تعذّر إنشاء شبكة السيارة (شغّل الموقع وحاول مجدداً)",
+      places: "الأماكن", mkSettings: "إعدادات MK", androidSettings: "إعدادات أندرويد",
+      csSpeed: "تنبيه السرعة", csPapers: "أوراق السيارة", csPlaces: "الأماكن المحفوظة", csDriving: "أثناء القيادة",
+      spOff: "إيقاف", spHint: "صفّارة (ونطق السرعة) عندما تتجاوز السيارة هذه السرعة، حتى والخرائط أو أي تطبيق آخر في المقدمة. تعتمد على سرعة GPS.",
+      spCustom: "أخرى…", spCustomPrompt: "تنبيه السرعة (كم/س)", spVoice: "نطق السرعة", spOn: (n) => `تنبيه فوق ${n} كم/س`,
+      ppReg: "الاستمارة", ppIns: "التأمين", ppInsp: "الفحص الدوري", ppService: "الصيانة القادمة",
+      ppHint: "حدّد تواريخ الانتهاء. يذكّرك المشغّل قبلها بـ 30 و14 و7 و3 أيام ويوم واحد، وكل يوم بعد انتهائها.",
+      ppNone: "غير محدد", ppLeft: (d) => (d === 0 ? "اليوم" : d === 1 ? "غدًا" : `بعد ${d} يوم`), ppPast: (d) => `قبل ${d} يوم`, ppClear: "مسح",
+      ppDue: (x, d) => (d < 0 ? `انتهت ${x} قبل ${-d} يوم` : d === 0 ? `تنتهي ${x} اليوم` : `تنتهي ${x} بعد ${d} يوم`),
+      plHint: "أماكن تذهب إليها كثيرًا. تجدها في «الأماكن» بشاشة القيادة.", plHere: "أضف موقع السيارة الآن", plAddr: "أضف عنوانًا",
+      plName: "اسم هذا المكان", plAddrPrompt: "العنوان", plNone: "لا توجد أماكن محفوظة بعد.", plDel: "حذف",
+      plApp: "التوجيه عبر", plGoogle: "خرائط Google", plWaze: "Waze", noWaze: "تطبيق Waze غير مثبّت", plEdit: "تعديل الأماكن",
+      dlLock: "قفل الإعدادات أثناء القيادة", dlHint: "فوق 10 كم/س: لا قوائم للتطبيقات ولا نقل أو حذف ولا إعدادات أو تعديل. يعود كل شيء عند توقف السيارة.",
+      dlOn: "يعمل", dlOff: "متوقف", notWhileDriving: "غير متاح أثناء القيادة",
       obdTitle: "حالة السيارة", obSpeed: "السرعة", obRpm: "دورات المحرك", obCoolant: "حرارة المحرك", obOil: "حرارة الزيت", obBattery: "البطارية",
       obFuel: "الوقود", obLoad: "حمل المحرك", obIntake: "هواء السحب", obAmbient: "حرارة الجو", obThrottle: "دواسة الوقود", obRuntime: "منذ تشغيل المحرك",
       obSinceCleared: "منذ المسح", obOdometer: "عداد المسافة", obMin: "دقيقة",
@@ -600,6 +626,7 @@
   }
 
   function openPop() {
+    if (lockedNow()) return;
     const it = list()[cur().idx];
     if (!it) return;
     const hiddenCount = store.get("home.hidden", []).length;
@@ -640,6 +667,7 @@
     }];
   }
   function dockMenu(btn) {
+    if (lockedNow()) return;
     const pkgs = dockPkgs(), i = pkgs.indexOf(btn.dataset.pkg);
     if (i < 0) return;
     const swap = (j) => { const next = pkgs.slice(); [next[i], next[j]] = [next[j], next[i]]; setDock(next); closePop(); };
@@ -885,7 +913,7 @@
     if (a) launch(a);
   });
   $("dkWifi").addEventListener("click", () => TV.openWifiSettings());
-  $("dkSettings").addEventListener("click", () => TV.openSettings());
+  $("dkSettings").addEventListener("click", () => settingsMenu($("dkSettings")));
   $("dkDrawer").addEventListener("click", () => (has("drawer-open") ? closeDrawer() : openDrawer()));
   // Tap the azkar card for the next dhikr (or to leave the travel dua).
   $("azkar").addEventListener("click", () => {
@@ -1182,6 +1210,7 @@
   function favTap(b) {
     const f = b.dataset.f;
     if (f === "qibla") return openQibla();
+    if (f === "places") return placesMenu(b);
     if (f === "mosque") return maps(`geo:${near()}?q=${encodeURIComponent("mosque")}`);
     if (f === "fuel") return maps(`geo:${near()}?q=${encodeURIComponent("petrol station")}`);
     const p = favs()[f];
@@ -1207,6 +1236,7 @@
   function favMenu(b) {
     const f = b.dataset.f;
     if (f !== "home" && f !== "work") return;
+    if (lockedNow()) return;
     const actions = [];
     actions.push([T("setHere"), ICON.pin, () => {
       closePop();
@@ -1613,6 +1643,8 @@
     const fresh = m && m.speed >= 0 && Date.now() - m.at < 8000;
     $("dvSpeed").hidden = !fresh;
     if (fresh) $("dvKmh").textContent = Math.round(m.speed * 3.6);
+    const lim = store.get("car.speedLimit", 0);
+    $("dvSpeed").classList.toggle("over", !!(fresh && lim && m.speed * 3.6 >= lim + 3));
   }
 
   // Now Playing: what plays in any app, from the MK Car Helper (Notification access); the buttons
@@ -1869,7 +1901,7 @@
   $("ccBt").addEventListener("click", () => { try { if (!TV.setBluetooth(quick.bt !== 1)) closeCC(); } catch (e) {} quick.bt = quick.bt === 1 ? 0 : 1; $("ccBt").classList.toggle("on", quick.bt === 1); later(renderQuick); });
   $("ccCast").addEventListener("click", () => { closeCC(); cast(); });
   $("ccFiles").addEventListener("click", () => { closeCC(); openXfer(); });
-  $("ccSettings").addEventListener("click", () => { closeCC(); try { TV.openSettings(); } catch (e) {} });
+  $("ccSettings").addEventListener("click", () => { if (lockedNow()) return; closeCC(); openSettings(); });
   $("ccMode").addEventListener("click", () => { setComfort((comfort + 1) % 3); renderQuick(); });
   function setSlider(el, f) {
     f = Math.max(0, Math.min(1, f));
@@ -1966,6 +1998,153 @@
   $("xfClose").addEventListener("click", closeXfer);
   $("xfer").addEventListener("click", (e) => { if (e.target === $("xfer")) closeXfer(); });
 
+
+  /* ---------------- MK settings: speed warning, car papers, saved places, driving lock ---------------- */
+  const motion = () => { try { const m = JSON.parse(TV.carMotion()); return m && m.speed >= 0 && Date.now() - m.at < 8000 ? m : null; } catch (e) { return null; } };
+  const kmhNow = () => { const m = motion(); return m ? m.speed * 3.6 : 0; };
+  // Above 10 km/h with the lock on (the default), menus, edits and settings wait for the car to stop.
+  function lockedNow() {
+    if (store.get("car.driveLock", true) === false || kmhNow() < 10) return false;
+    toast(T("notWhileDriving"));
+    return true;
+  }
+  const PAPERS = [["reg", "ppReg"], ["ins", "ppIns"], ["insp", "ppInsp"], ["service", "ppService"]];
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const daysTo = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Math.round((new Date(y, m - 1, d).getTime() - dayStart(new Date())) / 86400000); };
+  const papers = () => store.get("car.papers", {});
+  const places = () => store.get("car.places", []);
+  const navApp = () => store.get("car.navApp", "google");
+  let csTab = "speed";
+  function openSettings(tab) {
+    if (lockedNow()) return;
+    if (has("cc-open")) closeCC();
+    closeDrawer(true);
+    if (tab) csTab = tab;
+    document.body.classList.add("cset-open");
+    renderSettings();
+  }
+  function closeSettings() { document.body.classList.remove("cset-open"); }
+  const csBtn = (act, label, on, extra = "") => `<button class="pk-btn${on ? " main" : ""}" data-cs="${act}" ${extra}>${escapeHtml(label)}</button>`;
+  function renderSettings() {
+    const tabs = [["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"]];
+    const due = PAPERS.some(([k]) => papers()[k] && daysTo(papers()[k]) <= 30);
+    $("csTabs").innerHTML = tabs.map(([k, t]) => `<button class="cs-tab${k === csTab ? " on" : ""}${k === "papers" && due ? " due" : ""}" data-tab="${k}">${escapeHtml(T(t))}</button>`).join("");
+    let h = "";
+    if (csTab === "speed") {
+      const lim = store.get("car.speedLimit", 0), voice = store.get("car.speedVoice", true);
+      const opts = [0, 60, 80, 100, 120, 140];
+      h = `<div class="cs-h">${escapeHtml(lim ? T("spOn", lim) : T("csSpeed") + ": " + T("spOff"))}</div>
+        <div class="cs-chips">${opts.map((n) => csBtn("limit", n ? n + " km/h" : T("spOff"), n === lim, `data-v="${n}"`)).join("")}${csBtn("limitCustom", opts.includes(lim) ? T("spCustom") : lim + " km/h", !opts.includes(lim))}</div>
+        <div class="cs-row"><span>${escapeHtml(T("spVoice"))}</span>${csBtn("voice", T(voice ? "dlOn" : "dlOff"), voice)}</div>
+        <p class="ob-hint">${escapeHtml(T("spHint"))}</p>`;
+    } else if (csTab === "papers") {
+      const all = papers();
+      h = `<p class="ob-hint">${escapeHtml(T("ppHint"))}</p><div class="cs-list">${PAPERS.map(([k, t]) => {
+        const v = all[k], d = v ? daysTo(v) : null;
+        const cls = d == null ? "" : d < 0 ? "bad" : d <= 30 ? "warn" : "";
+        return `<div class="cs-item ${cls}"><div><b>${escapeHtml(T(t))}</b><span>${escapeHtml(d == null ? T("ppNone") : d < 0 ? T("ppPast", -d) : T("ppLeft", d))}</span></div>
+          <input type="date" data-paper="${k}" value="${v || ""}">${v ? csBtn("paperClear", T("ppClear"), false, `data-k="${k}"`) : ""}</div>`;
+      }).join("")}</div>`;
+    } else if (csTab === "places") {
+      const list = places(), app = navApp();
+      h = `<div class="cs-row"><span>${escapeHtml(T("plApp"))}</span><div class="cs-chips">${csBtn("navApp", T("plGoogle"), app === "google", 'data-v="google"')}${csBtn("navApp", T("plWaze"), app === "waze", 'data-v="waze"')}</div></div>
+        <div class="cs-list">${list.length ? list.map((p, i) => `<div class="cs-item"><div><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.addr || `${p.lat}, ${p.lon}`)}</span></div>${i ? csBtn("placeUp", "↑", false, `data-i="${i}"`) : ""}${csBtn("placeDel", T("plDel"), false, `data-i="${i}"`)}</div>`).join("") : `<div class="ob-none">${escapeHtml(T("plNone"))}</div>`}</div>
+        <div class="xf-btns">${csBtn("placeHere", T("plHere"))}${csBtn("placeAddr", T("plAddr"), true)}</div>
+        <p class="ob-hint">${escapeHtml(T("plHint"))}</p>`;
+    } else {
+      const on = store.get("car.driveLock", true) !== false;
+      h = `<div class="cs-row"><span>${escapeHtml(T("dlLock"))}</span>${csBtn("lock", T(on ? "dlOn" : "dlOff"), on)}</div><p class="ob-hint">${escapeHtml(T("dlHint"))}</p>`;
+    }
+    $("csBody").innerHTML = h;
+  }
+  function askText(title, value, done) {
+    zone = "prompt";
+    window.onPrompt = (text) => { zone = "grid"; done(text && text.trim() ? text.trim() : null); };
+    try { TV.promptText(title, value || ""); } catch (e) { zone = "grid"; }
+  }
+  function setLimit(n) {
+    store.set("car.speedLimit", n);
+    try { TV.speedLimitChanged(); } catch (e) {}
+    renderSettings();
+  }
+  $("cset").addEventListener("click", (e) => {
+    if (e.target === $("cset")) return closeSettings();
+    const tab = e.target.closest("[data-tab]");
+    if (tab) { csTab = tab.dataset.tab; return renderSettings(); }
+    const b = e.target.closest("[data-cs]");
+    if (!b) return;
+    const a = b.dataset.cs;
+    if (a === "limit") setLimit(+b.dataset.v);
+    else if (a === "limitCustom") askText(T("spCustomPrompt"), String(store.get("car.speedLimit", 0) || ""), (t) => { const n = parseInt(t, 10); if (n > 0 && n < 300) setLimit(n); });
+    else if (a === "voice") { store.set("car.speedVoice", !store.get("car.speedVoice", true)); try { TV.speedLimitChanged(); } catch (e2) {} renderSettings(); }
+    else if (a === "paperClear") { const all = papers(); delete all[b.dataset.k]; store.set("car.papers", all); renderSettings(); }
+    else if (a === "navApp") { store.set("car.navApp", b.dataset.v); renderSettings(); }
+    else if (a === "placeDel") { const l = places(); l.splice(+b.dataset.i, 1); store.set("car.places", l); renderSettings(); }
+    else if (a === "placeUp") { const l = places(), i = +b.dataset.i; if (i > 0) { [l[i - 1], l[i]] = [l[i], l[i - 1]]; store.set("car.places", l); } renderSettings(); }
+    else if (a === "placeHere") {
+      if (C.location !== "gps" || !C.located) return toast(T("noFix"));
+      const at = { lat: +C.latitude.toFixed(6), lon: +C.longitude.toFixed(6) };
+      askText(T("plName"), "", (name) => { if (!name) return; store.set("car.places", places().concat({ name: name.slice(0, 30), ...at })); renderSettings(); });
+    } else if (a === "placeAddr") {
+      askText(T("plName"), "", (name) => {
+        if (!name) return;
+        setTimeout(() => askText(T("plAddrPrompt"), "", (addr) => { if (!addr) return; store.set("car.places", places().concat({ name: name.slice(0, 30), addr })); renderSettings(); }), 300);
+      });
+    } else if (a === "lock") { store.set("car.driveLock", store.get("car.driveLock", true) === false); renderSettings(); }
+  });
+  $("cset").addEventListener("change", (e) => {
+    const k = e.target.dataset && e.target.dataset.paper;
+    if (!k) return;
+    const all = papers();
+    if (e.target.value) all[k] = e.target.value; else delete all[k];
+    store.set("car.papers", all);
+    const seen = store.get("car.paperSeen", {}); delete seen[k]; store.set("car.paperSeen", seen);
+    renderSettings();
+  });
+  $("csClose").addEventListener("click", closeSettings);
+  // Settings in the sidebar and the Control Center: MK settings or Android's.
+  function settingsMenu(anchor) {
+    if (lockedNow()) return;
+    showPop([
+      [T("mkSettings"), ICON.apps, () => { closePop(); openSettings(); }],
+      [T("androidSettings"), ICON.access, () => { closePop(); try { TV.openSettings(); } catch (e) {} }],
+    ], anchor);
+  }
+  // Navigate to a saved place with the chosen app (Waze, or Google Maps).
+  function navTo(p) {
+    if (navApp() === "waze") {
+      const uri = p.addr ? `https://waze.com/ul?q=${encodeURIComponent(p.addr)}&navigate=yes` : `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;
+      let ok = false;
+      try { ok = TV.openIn(uri, "com.waze"); } catch (e) {}
+      if (ok) return startTrip();
+      toast(T("noWaze"));
+    }
+    maps("google.navigation:q=" + (p.addr ? encodeURIComponent(p.addr) : `${p.lat},${p.lon}`));
+  }
+  function placesMenu(anchor) {
+    const list = places();
+    const acts = list.map((p) => [p.name, ICON.mapsPin, () => { closePop(); navTo(p); }]);
+    acts.push([T("plEdit"), ICON.rename, () => { closePop(); openSettings("places"); }]);
+    showPop(acts, anchor);
+  }
+  // Paper reminders: a note (and a notification) on the reminder days, once a day.
+  function checkPapers() {
+    const all = papers(), seen = store.get("car.paperSeen", {}), today = new Date().toISOString().slice(0, 10), notes = [];
+    for (const [k, t] of PAPERS) {
+      if (!all[k]) continue;
+      const d = daysTo(all[k]);
+      if (!(d < 0 || [30, 14, 7, 3, 1, 0].includes(d)) || seen[k] === today) continue;
+      seen[k] = today;
+      notes.push(T("ppDue", T(t), d));
+    }
+    if (!notes.length) return;
+    store.set("car.paperSeen", seen);
+    const text = notes.join(" · ");
+    toast(text, 9000);
+    try { TV.notifyTravelDua(T("csPapers"), text); } catch (e) {}
+  }
+  setTimeout(checkPapers, 6000);
+  setInterval(checkPapers, 3 * 3600000);
 
   /* ---------------- Car status: the OBD2 adapter, read by MK Car Helper 1.4+ ---------------- */
   // The helper keeps the Bluetooth link, polls the car, checks fault codes and gives the spoken
@@ -2113,12 +2292,12 @@
 
   /* ---------------- toast: a short note at the bottom ---------------- */
   let toastTimer = null;
-  function toast(text) {
+  function toast(text, ms = 3200) {
     const el = $("toast");
     el.textContent = text;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    toastTimer = setTimeout(() => { el.hidden = true; }, ms);
   }
 
   /* ---------------- language switch ---------------- */
@@ -2138,7 +2317,7 @@
   }
   $("langBtn").addEventListener("click", () => {
     lang = lang === "ar" ? "en" : "ar";
-    store.set("car.lang", lang);
+    store.set("car.lang", lang); try { TV.speedLimitChanged(); } catch (e) {}
     applyLang();
     tick();
   });
@@ -2150,6 +2329,7 @@
     clearTimeout(azTimer); // nothing changes on screen while another app is in front
   };
   window.onTvBack = () => {
+    if (has("cset-open")) return closeSettings();
     if (has("obd-open")) return closeObd();
     if (has("xfer-open")) return closeXfer();
     if (has("cc-open")) return closeCC();
