@@ -128,7 +128,7 @@ final class Obd {
 
     private synchronized void ensureWorker() {
         if (worker != null && worker.isAlive()) return;
-        worker = new Thread(this::loop, "MK OBD");
+        worker = new Thread(new Runnable() { @Override public void run() { loop(); } }, "MK OBD");
         worker.setDaemon(true);
         worker.start();
     }
@@ -507,9 +507,11 @@ final class Obd {
     private void speak(final String text) {
         final boolean ar = !"en".equals(prefs.getString("lang", "ar"));
         if (tts == null) {
-            tts = new TextToSpeech(ctx, s -> {
-                ttsReady = s == TextToSpeech.SUCCESS;
-                if (ttsReady) say(text, ar);
+            tts = new TextToSpeech(ctx, new TextToSpeech.OnInitListener() {
+                @Override public void onInit(int s) {
+                    ttsReady = s == TextToSpeech.SUCCESS;
+                    if (ttsReady) say(text, ar);
+                }
             });
             return;
         }
