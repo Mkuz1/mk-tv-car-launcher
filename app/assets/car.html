@@ -89,6 +89,7 @@
           <!-- In-widget navigation (Google Maps API): the next turn, and how far / how long -->
           <div class="nv-top" id="nvTop" hidden><div class="nv-dist" id="nvDist"></div><div class="nv-text" id="nvText"></div></div>
           <div class="nv-bot" id="nvBot" hidden><div class="nv-eta" id="nvEta"></div><button id="nvApp" data-t="openMaps"></button><button id="nvEnd" data-t="endNav"></button></div>
+          <button class="dv-obd" id="dvCar" hidden aria-label="Car status"></button>
           <div class="dv-speed" id="dvSpeed" hidden><b id="dvKmh">0</b><span>km/h</span></div>
           <button class="dv-round" id="dvCenter" aria-label="Recenter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
           <div class="dv-bar">
@@ -188,6 +189,7 @@
             <button class="cc-tg" id="ccBt" aria-label="Bluetooth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span>Bluetooth</span></button>
             <button class="cc-tg" id="ccCast" aria-label="Cast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="19.5" r=".8" fill="currentColor"/></svg><span data-t="cast"></span></button>
             <button class="cc-tg" id="ccFiles" aria-label="File Transfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-5M9.5 13.5L12 11l2.5 2.5"/></svg><span data-t="files"></span></button>
+            <button class="cc-tg" id="ccCar" aria-label="Car status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M3.5 13l1.8-5a2 2 0 0 1 1.9-1.4h9.6a2 2 0 0 1 1.9 1.4l1.8 5v4h-17z"/><circle cx="7.5" cy="13.5" r="1" fill="currentColor"/><circle cx="16.5" cy="13.5" r="1" fill="currentColor"/></svg><span data-t="obdTitle"></span></button>
           </div>
           <div class="cc-tile cc-media glass">
             <div class="cc-mtext"><div class="cc-mtitle" id="ccMTitle"></div><div class="cc-martist" id="ccMArtist"></div></div>
@@ -229,6 +231,18 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Car status: the OBD2 adapter, read by MK Car Helper -->
+    <div id="obd">
+      <div class="xf-panel ob-panel glass solid">
+        <div class="xf-head">
+          <div><div class="xf-title" data-t="obdTitle"></div><div class="xf-sub" id="obSub"></div></div>
+          <button class="dr-close" id="obClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="ob-body" id="obBody"></div>
+        <div class="ob-foot" id="obFoot"></div>
       </div>
     </div>
 
@@ -280,6 +294,7 @@
   <script src="azkar.js"></script>
   <script src="dash.js"></script>
   <script src="qrcode.js"></script>
+  <script src="dtc.js"></script>
   <script src="car.js"></script>
   <script src="update.js"></script>
 </body>

@@ -14,11 +14,14 @@ public class SplitReceiver extends BroadcastReceiver {
     static final String ACTION = "com.mk.splithelper.TOGGLE_SPLIT";
     static final String CHECK = "com.mk.splithelper.CHECK_SPLIT";
     static final String MEDIA = "com.mk.splithelper.MEDIA";
+    static final String OBD = "com.mk.splithelper.OBD";
 
     @Override
     public void onReceive(Context context, Intent intent) {
         String a = intent.getAction();
-        if (CHECK.equals(a)) {
+        if (OBD.equals(a)) {
+            Obd.get(context).command(intent.getStringExtra("cmd"), intent.getStringExtra("arg"), intent.getStringExtra("lang"));
+        } else if (CHECK.equals(a)) {
             SplitService.leaveSplit(context);
         } else if (MEDIA.equals(a)) {
             String cmd = intent.getStringExtra("cmd");

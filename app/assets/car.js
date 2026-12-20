@@ -68,6 +68,24 @@
       xfStorage: "Allow storage access on this screen when Android asks, then the files appear.",
       xfReceived: (n, f, s) => `Received ${n} (${s}) in ${f}`, xfDeleted: (n) => `Deleted ${n}`,
       xfJoin: "Car Wi-Fi", xfOpen: "Open files", xfHotFail: "Couldn't create the car's Wi-Fi (turn on Location and try again)",
+      obdTitle: "Car status", obSpeed: "Speed", obRpm: "Engine RPM", obCoolant: "Engine temp", obOil: "Oil temp", obBattery: "Battery",
+      obFuel: "Fuel", obLoad: "Engine load", obIntake: "Intake air", obAmbient: "Outside air", obThrottle: "Throttle", obRuntime: "Engine on",
+      obSinceCleared: "Since cleared", obOdometer: "Odometer", obMin: "min",
+      obCodes: "Fault codes", obMilOn: "Check engine light on", obMilOff: "Check engine light off", obNoCodes: "No fault codes",
+      obChecked: (m) => (m < 1 ? "Checked just now" : `Checked ${m} min ago`), obNotChecked: "Not checked yet",
+      obStored: "Stored", obPending: "Pending", obScan: "Check now", obClear: "Clear codes", obClearAgain: "Tap again to clear",
+      obClearStop: "Stop the car to clear codes", obClearNote: "Clearing turns the light off; a code comes back if the fault is still there. This doesn't replace a mechanic's check.",
+      obCleared: "Fault codes cleared", obClearFail: "The car didn't clear the codes (turn the ignition on, engine off)",
+      obAdapter: "Adapter", obChange: "Change adapter", obConnect: "Connect", obDisconnect: "Disconnect", obVoiceOn: "Spoken alerts: on", obVoiceOff: "Spoken alerts: off",
+      obNoHelper: "Car status needs MK Car Helper 1.4 or newer. Install it from Updates and switch on MK Split Screen in Accessibility.",
+      obOldHelper: "Update MK Car Helper to 1.4 for car status.", obUpdates: "Updates",
+      obWaiting: "Waiting for MK Car Helper…", obNoBt: "This screen has no Bluetooth.", obBtOff: "Bluetooth is off.", obBtOn: "Turn on Bluetooth",
+      obPerm: "MK Car Helper needs permission to use Bluetooth.", obAllow: "Allow",
+      obPick: "Choose your OBD2 adapter", obPickHint: "Plug the ELM327 Bluetooth adapter into the OBD port (usually under the steering wheel, on the left), start the car, then pair it in Bluetooth settings (PIN 1234 or 0000). Pick the Bluetooth version, not Wi-Fi: Wi-Fi adapters cut this screen off the internet.",
+      obNoPaired: "No paired devices yet.", obBtSettings: "Bluetooth settings",
+      obConnecting: (d) => `Connecting to ${d}…`, obNoEcu: "The adapter is connected, but the car isn't answering. Turn the ignition on.",
+      obError: "Can't reach the adapter. Trying again…", obPaused: "Disconnected", obLive: (d) => `Live from ${d}`,
+      obReadOnly: "Car status only reads the car. The one thing it sends is “clear fault codes”, when you ask.",
     },
     ar: {
       apps: "التطبيقات", moveHint: "اسحب التطبيق أو اضغط حيث تريد نقله", done: "تم",
@@ -116,6 +134,24 @@
       xfStorage: "اسمح بالوصول إلى التخزين عندما يطلب Android، ثم تظهر الملفات.",
       xfReceived: (n, f, s) => `تم استلام ${n} (${s}) في ${f}`, xfDeleted: (n) => `تم حذف ${n}`,
       xfJoin: "شبكة السيارة", xfOpen: "فتح الملفات", xfHotFail: "تعذّر إنشاء شبكة السيارة (شغّل الموقع وحاول مجدداً)",
+      obdTitle: "حالة السيارة", obSpeed: "السرعة", obRpm: "دورات المحرك", obCoolant: "حرارة المحرك", obOil: "حرارة الزيت", obBattery: "البطارية",
+      obFuel: "الوقود", obLoad: "حمل المحرك", obIntake: "هواء السحب", obAmbient: "حرارة الجو", obThrottle: "دواسة الوقود", obRuntime: "منذ تشغيل المحرك",
+      obSinceCleared: "منذ المسح", obOdometer: "عداد المسافة", obMin: "دقيقة",
+      obCodes: "الأعطال", obMilOn: "لمبة فحص المحرك مضاءة", obMilOff: "لمبة فحص المحرك مطفأة", obNoCodes: "لا توجد رموز أعطال",
+      obChecked: (m) => (m < 1 ? "تم الفحص الآن" : `تم الفحص قبل ${m} دقيقة`), obNotChecked: "لم يتم الفحص بعد",
+      obStored: "مخزّن", obPending: "معلّق", obScan: "افحص الآن", obClear: "مسح الرموز", obClearAgain: "اضغط مرة أخرى للمسح",
+      obClearStop: "أوقف السيارة لمسح الرموز", obClearNote: "المسح يطفئ اللمبة، ويعود الرمز إذا كان العطل ما زال موجودًا. هذا لا يغني عن فحص الفني.",
+      obCleared: "تم مسح رموز الأعطال", obClearFail: "لم تمسح السيارة الرموز (شغّل الكهرباء والمحرك مطفأ)",
+      obAdapter: "القطعة", obChange: "تغيير القطعة", obConnect: "اتصال", obDisconnect: "قطع الاتصال", obVoiceOn: "التنبيه الصوتي: يعمل", obVoiceOff: "التنبيه الصوتي: متوقف",
+      obNoHelper: "حالة السيارة تحتاج MK Car Helper 1.4 أو أحدث. ثبّته من التحديثات وفعّل MK Split Screen في إمكانية الوصول.",
+      obOldHelper: "حدّث MK Car Helper إلى 1.4 لعرض حالة السيارة.", obUpdates: "التحديثات",
+      obWaiting: "بانتظار MK Car Helper…", obNoBt: "هذه الشاشة لا تدعم البلوتوث.", obBtOff: "البلوتوث مطفأ.", obBtOn: "شغّل البلوتوث",
+      obPerm: "يحتاج MK Car Helper إذنًا لاستخدام البلوتوث.", obAllow: "سماح",
+      obPick: "اختر قطعة OBD2", obPickHint: "ركّب قطعة ELM327 بلوتوث في منفذ OBD (غالبًا تحت المقود على اليسار)، وشغّل السيارة، ثم اقرنها من إعدادات البلوتوث (الرمز 1234 أو 0000). اختر نسخة البلوتوث وليس Wi-Fi، لأن نسخة Wi-Fi تقطع الإنترنت عن الشاشة.",
+      obNoPaired: "لا توجد أجهزة مقترنة بعد.", obBtSettings: "إعدادات البلوتوث",
+      obConnecting: (d) => `جارٍ الاتصال بـ ${d}…`, obNoEcu: "القطعة متصلة لكن السيارة لا تستجيب. شغّل كهرباء السيارة.",
+      obError: "تعذّر الوصول إلى القطعة. جارٍ إعادة المحاولة…", obPaused: "غير متصل", obLive: (d) => `مباشر من ${d}`,
+      obReadOnly: "حالة السيارة تقرأ فقط. الأمر الوحيد الذي ترسله هو «مسح رموز الأعطال» عندما تطلبه.",
     },
   };
   let lang = store.get("car.lang", /^ar/.test(navigator.language || "") ? "ar" : "en");
@@ -1930,6 +1966,151 @@
   $("xfClose").addEventListener("click", closeXfer);
   $("xfer").addEventListener("click", (e) => { if (e.target === $("xfer")) closeXfer(); });
 
+
+  /* ---------------- Car status: the OBD2 adapter, read by MK Car Helper 1.4+ ---------------- */
+  // The helper keeps the Bluetooth link, polls the car, checks fault codes and gives the spoken
+  // alerts (even when another app is in front); this page shows what it reports.
+  let obd = {}, obdTimer = null, obClearArmed = 0, obShowDevices = false;
+  const obdCmd = (c, a) => { try { TV.obdCommand(c, a || "", lang); } catch (e) {} };
+  const obdSupport = () => { try { return TV.obdSupport(); } catch (e) { return 0; } };
+  const readObd = () => { try { obd = JSON.parse(TV.obdState()) || {}; } catch (e) { obd = {}; } };
+  const OB_VALUES = [
+    ["speed", "obSpeed", "km/h", 0], ["rpm", "obRpm", "rpm", 0], ["coolant", "obCoolant", "°C", 0], ["oil", "obOil", "°C", 0],
+    ["battery", "obBattery", "V", 1], ["fuel", "obFuel", "%", 0], ["load", "obLoad", "%", 0], ["throttle", "obThrottle", "%", 0],
+    ["intake", "obIntake", "°C", 0], ["ambient", "obAmbient", "°C", 0], ["runtime", "obRuntime", "min", 0], ["sinceCleared", "obSinceCleared", "km", 0],
+    ["odometer", "obOdometer", "km", 0],
+  ];
+  // How worrying a reading is: "" fine, "warn", "bad".
+  function obLevel(k, v, vals) {
+    const running = (vals.rpm || 0) > 400;
+    if (k === "coolant") return v >= 110 ? "bad" : v >= 102 ? "warn" : "";
+    if (k === "oil") return v >= 130 ? "bad" : v >= 120 ? "warn" : "";
+    if (k === "battery") return v < 5 ? "" : running ? (v < 12.8 ? "bad" : v > 15 ? "warn" : "") : v < 11.9 ? "bad" : v < 12.3 ? "warn" : "";
+    if (k === "fuel") return v <= 10 ? "bad" : v <= 20 ? "warn" : "";
+    return "";
+  }
+  function obFmt(k, v, dec) {
+    if (k === "runtime") v = v / 60;
+    const n = dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US");
+    return n;
+  }
+  function openObd() {
+    if (has("cc-open")) closeCC();
+    closeDrawer(true);
+    obShowDevices = false;
+    document.body.classList.add("obd-open");
+    readObd();
+    renderObd();
+    obdCmd("state");
+    clearInterval(obdTimer);
+    obdTimer = setInterval(() => { if (has("obd-open")) obdCmd("state"); }, 8000);
+  }
+  window.openObd = openObd;
+  function closeObd() { document.body.classList.remove("obd-open"); clearInterval(obdTimer); }
+  const obBtn = (id, label, main) => `<button class="pk-btn${main ? " main" : ""}" data-ob="${id}">${escapeHtml(label)}</button>`;
+  function obMessage(text, buttons) {
+    return `<div class="ob-msg"><p>${escapeHtml(text)}</p>${buttons ? `<div class="xf-btns">${buttons}</div>` : ""}</div>`;
+  }
+  function renderObd() {
+    const sup = obdSupport(), st = obd.status, dev = obd.device || obd.address || "OBDII";
+    let sub = "", body = "", foot = "";
+    if (sup === 0) body = obMessage(T("obNoHelper"), obBtn("updates", T("obUpdates"), true));
+    else if (sup === 1) body = obMessage(T("obOldHelper"), obBtn("updates", T("obUpdates"), true));
+    else if (!st) body = obMessage(T("obWaiting"));
+    else if (st === "nobt") body = obMessage(T("obNoBt"));
+    else if (st === "btoff") body = obMessage(T("obBtOff"), obBtn("bton", T("obBtOn"), true));
+    else if (st === "permission") body = obMessage(T("obPerm"), obBtn("allow", T("obAllow"), true));
+    else if (st === "nodevice" || obShowDevices) {
+      const list = (obd.devices || []).map((d) => `<button class="ob-dev${d.address === obd.address ? " on" : ""}" data-ob="pick" data-a="${escapeHtml(d.address)}"><b>${escapeHtml(d.name)}</b><span>${escapeHtml(d.address)}</span></button>`).join("");
+      body = `<div class="ob-pick"><div class="ob-h">${escapeHtml(T("obPick"))}</div><p class="ob-hint">${escapeHtml(T("obPickHint"))}</p>
+        <div class="ob-devs">${list || `<div class="ob-none">${escapeHtml(T("obNoPaired"))}</div>`}</div>
+        <div class="xf-btns">${obBtn("btsettings", T("obBtSettings"))}${obShowDevices && st !== "nodevice" ? obBtn("back", "✕") : ""}</div></div>`;
+    } else {
+      sub = st === "connected" ? T("obLive", dev) : st === "connecting" ? T("obConnecting", dev) : st === "noecu" ? T("obNoEcu")
+        : st === "error" ? T("obError") : st === "off" ? T("obPaused") : "";
+      const vals = obd.values || {};
+      const tiles = OB_VALUES.filter(([k]) => vals[k] != null || (k === "battery" && vals.ecuVolt != null)).map(([k, label, unit, dec]) => {
+        const v = k === "battery" && vals[k] == null ? vals.ecuVolt : vals[k];
+        const lv = obLevel(k, v, vals);
+        return `<div class="ob-tile ${lv}"><span>${escapeHtml(T(label))}</span><b>${obFmt(k, v, dec)}<small>${unit === "min" ? T("obMin") : unit}</small></b></div>`;
+      }).join("");
+      const codes = (obd.codes || []).map((c) => {
+        const d = window.dtcText ? window.dtcText(c.code, lang) : { text: "" };
+        return `<div class="ob-code"><b>${escapeHtml(c.code)}</b><div><div>${escapeHtml(d.text)}</div><span>${escapeHtml(T(c.kind === "pending" ? "obPending" : "obStored"))}</span></div></div>`;
+      }).join("");
+      const mins = obd.scannedAt ? Math.floor((Date.now() - obd.scannedAt) / 60000) : -1;
+      const moving = (vals.speed || 0) > 0;
+      const armed = Date.now() - obClearArmed < 4000;
+      body = `<div class="ob-vals">${tiles || `<div class="ob-none">${escapeHtml(st === "connected" ? "…" : sub)}</div>`}</div>
+        <div class="ob-codes glass">
+          <div class="ob-ch"><span class="ob-h">${escapeHtml(T("obCodes"))}</span><span class="ob-mil${obd.mil ? " on" : ""}">${escapeHtml(T(obd.mil ? "obMilOn" : "obMilOff"))}</span></div>
+          <div class="ob-list">${codes || `<div class="ob-none">${escapeHtml(st === "connected" ? T("obNoCodes") : "")}</div>`}</div>
+          <div class="ob-when">${escapeHtml(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</div>
+          <div class="xf-btns">${st === "connected" ? obBtn("scan", T("obScan")) : ""}${st === "connected" && (obd.codes || []).length ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}</div>
+          ${armed ? `<p class="ob-hint">${escapeHtml(T("obClearNote"))}</p>` : ""}
+        </div>`;
+      foot = `<span class="ob-dname">${escapeHtml(T("obAdapter"))}: <b>${escapeHtml(dev)}</b></span>
+        ${obBtn("voice", T(obd.voice === false ? "obVoiceOff" : "obVoiceOn"))}${obBtn("change", T("obChange"))}${st === "off" ? obBtn("connect", T("obConnect"), true) : obBtn("disconnect", T("obDisconnect"))}`;
+    }
+    $("obSub").textContent = sub;
+    $("obBody").innerHTML = body;
+    $("obFoot").innerHTML = foot;
+    $("obFoot").hidden = !foot;
+  }
+  $("obd").addEventListener("click", (e) => {
+    if (e.target === $("obd")) return closeObd();
+    const b = e.target.closest("[data-ob]");
+    if (!b) return;
+    const a = b.dataset.ob;
+    if (a === "updates") { closeObd(); window.MKUpdate && window.MKUpdate.check(true); }
+    else if (a === "bton") { try { TV.setBluetooth(true); } catch (e2) {} setTimeout(() => obdCmd("connect"), 2500); }
+    else if (a === "allow") { try { TV.obdSetup(); } catch (e2) {} }
+    else if (a === "btsettings") { try { TV.bluetoothSettings(); } catch (e2) {} }
+    else if (a === "pick") { obShowDevices = false; obd.status = "connecting"; obd.address = b.dataset.a; obd.device = b.querySelector("b").textContent; obdCmd("pick", b.dataset.a); }
+    else if (a === "change") { obShowDevices = true; }
+    else if (a === "back") { obShowDevices = false; }
+    else if (a === "connect") { obd.status = "connecting"; obdCmd("connect"); }
+    else if (a === "disconnect") { obd.status = "off"; obdCmd("disconnect"); }
+    else if (a === "voice") { obd.voice = obd.voice === false; obdCmd("voice", obd.voice ? "on" : "off"); }
+    else if (a === "scan") obdCmd("scan");
+    else if (a === "clear") {
+      if (((obd.values || {}).speed || 0) > 0) return;
+      if (Date.now() - obClearArmed < 4000) { obClearArmed = 0; obdCmd("clear"); obClearPending = true; }
+      else { obClearArmed = Date.now(); setTimeout(() => has("obd-open") && renderObd(), 4100); }
+    }
+    renderObd();
+  });
+  let obClearPending = false;
+  $("obClose").addEventListener("click", closeObd);
+  $("ccCar").addEventListener("click", openObd);
+  $("dvCar").addEventListener("click", openObd);
+  // The Drive map's chip: engine temperature, battery and fuel, red when something's wrong.
+  function renderCarChip() {
+    const v = obd.values || {}, on = obd.status === "connected" && obdSupport() === 2;
+    $("dvCar").hidden = !on;
+    if (!on) return;
+    const parts = [];
+    const add = (k, txt) => parts.push(`<span class="${obLevel(k, v[k], v)}">${txt}</span>`);
+    if (v.coolant != null) add("coolant", `${Math.round(v.coolant)}°`);
+    const batt = v.battery != null ? v.battery : v.ecuVolt;
+    if (batt != null) parts.push(`<span class="${obLevel("battery", batt, v)}">${batt.toFixed(1)}V</span>`);
+    if (v.fuel != null) add("fuel", `${Math.round(v.fuel)}%`);
+    const bad = obd.mil || (obd.codes || []).length || /bad/.test(parts.join(""));
+    $("dvCar").classList.toggle("bad", !!bad);
+    $("dvCar").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13l1.8-5a2 2 0 0 1 1.9-1.4h9.6a2 2 0 0 1 1.9 1.4l1.8 5v4h-17z"/></svg>${parts.join("")}`;
+  }
+  window.onObd = () => {
+    const before = obd.cleared;
+    readObd();
+    if (obClearPending && obd.cleared) { toast(T(obd.cleared === "ok" ? "obCleared" : "obClearFail")); obClearPending = false; }
+    if (has("obd-open")) renderObd();
+    renderCarChip();
+  };
+  window.onObdAlert = (text) => { if (text) toast(text); };
+  // Keep the chip fresh while Drive is on screen.
+  setInterval(() => { if (!paused && screen === 1 && obdSupport() === 2) obdCmd("state"); }, 9000);
+  setTimeout(() => { readObd(); renderCarChip(); if (obdSupport() === 2) obdCmd("state"); }, 1500);
+
   /* ---------------- toast: a short note at the bottom ---------------- */
   let toastTimer = null;
   function toast(text) {
@@ -1969,6 +2150,7 @@
     clearTimeout(azTimer); // nothing changes on screen while another app is in front
   };
   window.onTvBack = () => {
+    if (has("obd-open")) return closeObd();
     if (has("xfer-open")) return closeXfer();
     if (has("cc-open")) return closeCC();
     if (has("picker-open")) return closePicker();

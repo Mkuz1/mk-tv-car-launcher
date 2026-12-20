@@ -665,3 +665,62 @@ body.navigating .dv-bar { display: none; }
 body.navigating .dv-speed, body.navigating .dv-round { bottom: 96px; }
 body.rtl .nv-text, body.rtl .nv-eta, body.rtl .nv-bot button { font-family: "Amiri", serif; }
 .nv-top[hidden], .nv-bot[hidden] { display: none; }
+
+/* ---------------- Car status (OBD2, via MK Car Helper) ---------------- */
+.cc-conn { grid-template-columns: repeat(3, 1fr); }
+.cc-conn .cc-tg svg { width: 70px; height: 70px; padding: 17px; }
+#ccCar svg { background: rgba(255,255,255,0.16); }
+.dv-obd {
+  position: absolute; z-index: 3; left: 18px; top: 18px; height: 52px; padding: 0 18px 0 14px; border-radius: 999px;
+  display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--glass-solid); box-shadow: var(--glass-rim), 0 10px 24px rgba(0,0,0,.35); color: #fff;
+}
+.dv-obd[hidden] { display: none; }
+.dv-obd svg { width: 26px; height: 26px; color: #30D158; }
+.dv-obd.bad svg { color: #FF453A; }
+.dv-obd span.warn { color: #FFD60A; }
+.dv-obd span.bad { color: #FF6961; }
+#obd { position: absolute; inset: 0; z-index: 21; background: rgba(0,0,0,0.45); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+body.obd-open #obd { opacity: 1; pointer-events: auto; }
+#obd .ob-panel { width: 1240px; background: #1d2027; }
+body.obd-open .ob-panel { transform: translate(-50%, -50%); }
+.ob-body { flex: 1; min-height: 0; display: flex; gap: 22px; margin-top: 16px; }
+.ob-vals { flex: 1.5; min-width: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 88px; gap: 10px; align-content: start; overflow-y: auto; }
+.ob-tile { border-radius: 22px; padding: 12px 16px; background: rgba(255,255,255,0.08); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.ob-tile span { font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-tile b { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.ob-tile small { font-size: 17px; font-weight: 600; color: var(--ink-2); margin-inline-start: 5px; }
+.ob-tile.warn { background: rgba(255,214,10,0.16); } .ob-tile.warn b { color: #FFD60A; }
+.ob-tile.bad { background: rgba(255,69,58,0.2); } .ob-tile.bad b { color: #FF6961; }
+.ob-codes { flex: 1; min-width: 0; border-radius: 28px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.ob-ch { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ob-h { font-size: 22px; font-weight: 800; }
+.ob-mil { font-size: 15px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(48,209,88,0.18); color: #30D158; white-space: nowrap; }
+.ob-mil.on { background: rgba(255,159,10,0.22); color: #FF9F0A; }
+.ob-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.ob-code { display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px; border-radius: 18px; background: rgba(255,255,255,0.08); font-size: 17px; line-height: 1.35; }
+.ob-code > b { font-size: 19px; font-variant-numeric: tabular-nums; color: #FF9F0A; flex: 0 0 auto; }
+.ob-code span { font-size: 14px; color: var(--ink-2); }
+.ob-none { font-size: 18px; color: var(--ink-2); padding: 8px 2px; }
+.ob-when { font-size: 15px; color: var(--ink-2); }
+.ob-hint { font-size: 16px; line-height: 1.45; color: var(--ink-2); margin: 0; }
+.ob-msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+.ob-msg p { font-size: 24px; line-height: 1.45; max-width: 760px; margin: 0; }
+.ob-msg .xf-btns { justify-content: center; }
+.ob-pick { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.ob-devs { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 84px; gap: 12px; align-content: start; }
+.ob-dev { border-radius: 22px; padding: 12px 18px; background: rgba(255,255,255,0.1); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; text-align: start; min-width: 0; }
+.ob-dev b { font-size: 19px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-dev span { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ob-dev.on { background: rgba(10,132,255,0.35); }
+.ob-dev:active, .ob-tile:active { transform: scale(.97); }
+.ob-foot { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.ob-foot[hidden] { display: none; }
+.ob-dname { flex: 1; min-width: 0; font-size: 17px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-dname b { color: #fff; }
+.ob-foot .pk-btn, .ob-body .pk-btn { height: 52px; padding: 0 22px; font-size: 18px; }
+body.rtl .ob-panel, body.rtl .ob-panel .pk-btn { font-family: "Amiri", serif; }
+body.rtl .ob-tile b, body.rtl .ob-code > b, body.rtl .ob-dev span, body.rtl .dv-obd { font-family: "Inter", "Roboto", system-ui, sans-serif; direction: ltr; }
+body.rtl .ob-tile b { text-align: right; }
+.ob-codes { background: rgba(255,255,255,0.06); }
+body.rtl .ob-tile span { line-height: 1.2; }

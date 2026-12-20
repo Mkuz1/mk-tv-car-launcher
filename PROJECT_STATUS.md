@@ -1,6 +1,6 @@
 # MK TV & Car Launcher (MK Launcher): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-18._
+_Source of truth for this app's claude.ai chat. As of 2026-12-20._
 
 Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Android TV, a touch home screen with azkar and prayer times for Android car head units, and a phone launcher with swipeable pages, widgets and folders.
 
@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.9.7** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; helper 1.3.x |
+| Version | **2.9.8** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -19,6 +19,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 - `build.yml` runs on every push and publishes a GitHub release when the `versionName` on main has no release yet. For docs-only commits, put `[skip ci]` in the commit message.
 
 ## Recent changes
+
+- 2026-12-20: **Car 2.9.8 + MK Car Helper 1.4.0: Car status (OBD2).** With an ELM327 Bluetooth adapter: live speed, RPM, engine/oil temperature, battery, fuel and more; fault codes every 30 s with Arabic/English explanations (`app/assets/dtc.js`); check-engine light; clear codes (stopped, two taps); spoken alerts for overheating, battery/charging, low fuel and new codes; a chip on the Drive map. Bluetooth lives in the helper (`Obd.java`, `ObdSetup.java`), so the car APK's manifest stays as head units accept it. First of 11 features planned from a competitor review (next: speed-limit warning, car paperwork reminders, drive lock, more saved places, TV art wall, prayer-time screen, azkar counter, occasions countdown, Hijri ±1 / 12-24 h / tomorrow's high, `mklnchr.pages.dev/tv` short link).
 
 - 2026-12-18: **Build files (GitHub Actions artifacts) now expire sooner** so the account's artifact storage stops filling up (it blocked MK Draw and MK Board builds on 18 Dec): 3 days for builds and screenshots, 7 days for store files (Play bundle, Microsoft Store package). Releases are unaffected; download a store file within 7 days of its run. Old artifacts were deleted by hand the same day.
 - 2026-12-18: The design is now called **MK Glass** (its old name was another company's design term) in all text, site, store copy and comments (Mohamad's choice). Code identifiers unchanged; no change to how the app looks or works.
@@ -32,7 +34,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Open items
 
-- None known.
+- Car status not yet tried on a real car and adapter.
+- Split fix (2.9.7) not yet confirmed on the head unit.
 
 ## Rules for every MK app (decided in the MK APPS project)
 
@@ -45,4 +48,4 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-11-27. Update this file with every change to the app._
+_Last updated 2026-12-20. Update this file with every change to the app._

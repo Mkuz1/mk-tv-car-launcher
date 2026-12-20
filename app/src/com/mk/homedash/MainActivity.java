@@ -36,6 +36,14 @@ public class MainActivity extends Activity {
                 js("window.openCC && window.openCC()");
                 return;
             }
+            if ("com.mk.carlauncher.OBD".equals(i.getAction())) {
+                String st = i.getStringExtra("state");
+                if (st != null) Bridge.obdState = st;
+                String alert = i.getStringExtra("alert");
+                if (alert != null) js("window.onObdAlert && window.onObdAlert(" + org.json.JSONObject.quote(alert) + ")");
+                js("window.onObd && window.onObd()");
+                return;
+            }
             if ("com.mk.carlauncher.NOTIFS".equals(i.getAction())) {
                 String list = i.getStringExtra("list");
                 Bridge.notifs = list == null ? "[]" : list;
@@ -64,6 +72,7 @@ public class MainActivity extends Activity {
             IntentFilter mf = new IntentFilter("com.mk.carlauncher.MEDIA_STATE");
             mf.addAction("com.mk.carlauncher.NOTIFS");
             mf.addAction("com.mk.carlauncher.OPEN_CC");
+            mf.addAction("com.mk.carlauncher.OBD");
             // From the MK Car Helper (another app).
             if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(media, mf, 2 /* RECEIVER_EXPORTED */);
             else registerReceiver(media, mf);
@@ -259,6 +268,11 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         // Home pressed while already home: jump back to the top row.
+        if (car && "obd".equals(intent.getStringExtra("open"))) {
+            // A car alert's notification: show Car status instead of going Home.
+            js("window.openObd && window.openObd()");
+            return;
+        }
         js("window.onTvHome && window.onTvHome()");
         homeIntentAt = System.currentTimeMillis(); // Home pressed: leave split screen, don't restore it
         leaveSplit();

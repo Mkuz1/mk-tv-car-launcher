@@ -23,6 +23,7 @@ public class SplitService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         instance = this;
+        Obd.get(this).autostart(); // car health: reconnect to the OBD adapter chosen before
     }
 
     @Override

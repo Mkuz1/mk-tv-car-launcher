@@ -79,6 +79,18 @@
     quickState: () => JSON.stringify({ wifi: true, bt: 0, volume: 9, maxVolume: 15, brightness: 0.6, canWrite: false }),
     setWifi: (on) => { console.log("wifi", on); return true; },
     setBluetooth: (on) => { console.log("bt", on); return true; },
+    // Car status (OBD2): ?obd=nodevice|connecting|noecu|off|none shows the other screens.
+    obdSupport: () => (/obd=none/.test(location.search) ? 0 : 2),
+    obdState: () => JSON.stringify(window.__obd || (window.__obd = {
+      status: (location.search.match(/obd=(\w+)/) || [])[1] || "connected", mil: true, vin: "JTMHV05J804123456", voice: true,
+      scannedAt: Date.now() - 4 * 60000, cleared: "", at: Date.now(), address: "00:1D:A5:68:98:8B", device: "OBDII",
+      values: { speed: 0, rpm: 760, coolant: 104, oil: 98, battery: 14.2, fuel: 18, load: 22, intake: 41, ambient: 37, throttle: 14, runtime: 1260, sinceCleared: 340, odometer: 84213 },
+      codes: [{ code: "P0420", kind: "stored" }, { code: "P0171", kind: "pending" }],
+      devices: [{ name: "OBDII", address: "00:1D:A5:68:98:8B" }, { name: "Galaxy Buds", address: "A4:C1:38:00:11:22" }, { name: "V-LINK", address: "11:22:33:44:55:66" }],
+    })),
+    obdCommand: (c, a) => { console.log("obd", c, a); if (c === "clear") { window.__obd.codes = []; window.__obd.mil = false; window.__obd.cleared = "ok"; setTimeout(() => window.onObd && window.onObd(), 300); } },
+    obdSetup: () => console.log("obdSetup"),
+    bluetoothSettings: () => console.log("btSettings"),
     setVolume: (v) => console.log("volume", v),
     setSystemBrightness: (f) => false,
     openWriteSettings: () => console.log("write settings"),

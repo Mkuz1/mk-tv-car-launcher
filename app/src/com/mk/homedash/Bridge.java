@@ -303,6 +303,48 @@ public class Bridge {
     }
 
     /* Car: the Control Center's notifications (from the helper) and quick controls. */
+    /* ---------- Car health (OBD2 adapter, read by MK Car Helper 1.4+) ---------- */
+
+    static volatile String obdState = "{}";
+
+    /** The last car health report from the helper: status, values, fault codes, paired devices. */
+    @JavascriptInterface
+    public String obdState() {
+        return obdState;
+    }
+
+    /** 0: no helper; 1: a helper too old for car health; 2: ready. */
+    @JavascriptInterface
+    public int obdSupport() {
+        int v = helperVersion(context);
+        return v == 0 ? 0 : v < 7 ? 1 : 2;
+    }
+
+    /** state | pick (arg: address) | connect | disconnect | forget | scan | clear | voice (arg: on/off). */
+    @JavascriptInterface
+    public void obdCommand(String cmd, String arg, String lang) {
+        if (helperVersion(context) < 7) return;
+        context.sendBroadcast(new Intent(SplitReceiver.OBD).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+                .putExtra("cmd", cmd).putExtra("arg", arg).putExtra("lang", lang));
+    }
+
+    /** The helper's permission screen (Bluetooth on Android 12+, notifications on 13+). */
+    @JavascriptInterface
+    public void obdSetup() {
+        try {
+            context.startActivity(new Intent().setClassName(SplitReceiver.PACKAGE, "com.mk.homedash.ObdSetup")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            Log.w("HomeDash", "obd setup: " + e);
+        }
+    }
+
+    /** Android's Bluetooth settings, to pair the adapter. */
+    @JavascriptInterface
+    public void bluetoothSettings() {
+        startFirst(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS), new Intent(Settings.ACTION_SETTINGS));
+    }
+
     static volatile String notifs = "[]";
 
     @JavascriptInterface

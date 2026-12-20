@@ -1,4 +1,8 @@
-### What's new (2.9.7)
+### What's new (2.9.8)
+
+- Car: **Car status** (Control Center → Car status). Plug a cheap ELM327 Bluetooth OBD2 adapter into the car, pair it, and the launcher shows live speed, RPM, engine and oil temperature, battery voltage, fuel, engine load and more. It checks the car for fault codes every 30 seconds and explains each one in Arabic or English, shows the check-engine light, and can clear the codes when you ask (car stopped, tap twice). Spoken alerts (Arabic or English) warn about an overheating engine, a weak battery or charging problem, low fuel and new fault codes, even when another app is on screen. A small chip on the Drive map shows engine temperature, battery and fuel. Needs MK Car Helper 1.4.0 (Bluetooth lives in the helper; the car launcher itself is unchanged).
+
+### 2.9.7
 
 - Car: split screen stays together. If Android closes the second app after a while (to free memory) and Home falls into its place, the launcher opens that app again beside the first. The home screen and its map now sleep while other apps are on screen, so the apps in front get the memory. Pressing Home still leaves split screen, now also on Android 9 when Home was squeezed next to a strip of the first app.
 
