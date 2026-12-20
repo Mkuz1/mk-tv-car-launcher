@@ -138,6 +138,12 @@ window.applyCarLocation = function (C, loc) {
     merge(C, overrides);
     if ("latitude" in overrides || "longitude" in overrides) C.location = "manual";
   }
+  // TV: what was chosen on the TV itself (MK settings): clock, Hijri date, occasions, family message, prayer screen.
+  if (C.flavor === "tv") {
+    let mine = null;
+    try { mine = JSON.parse(TV.getPref("tv.prefs")); } catch (e) {}
+    if (mine && typeof mine === "object") Object.assign(C, mine);
+  }
   const own = (k) => overrides && k in overrides;
   C.prayerFixed = own("prayer");
 

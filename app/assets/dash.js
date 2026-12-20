@@ -1,11 +1,16 @@
 // Pieces shared by the screensaver and the car home screen's Dashboard:
 // time formatting, prayer names, weather icons and the day reminders.
 window.DASH = (function () {
+  // 12 h by default; CONFIG.hour24 (TV: MK settings → Clock) shows 24 h without AM/PM.
+  const h24 = () => !!(window.CONFIG && window.CONFIG.hour24);
   function hm(d) {
+    if (h24()) return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     const h = d.getHours() % 12 || 12;
     return h + ":" + String(d.getMinutes()).padStart(2, "0");
   }
-  const ampm = (d) => (d.getHours() < 12 ? "AM" : "PM");
+  const ampm = (d) => (h24() ? "" : d.getHours() < 12 ? "AM" : "PM");
+  // The date the Hijri calendar is read from: CONFIG.hijriOffset (−1, 0, +1 days) follows the local moon sighting.
+  const hijriDate = (d) => new Date(d.getTime() + ((window.CONFIG && window.CONFIG.hijriOffset) || 0) * 86400000);
   const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
   const PRAYERS = [
@@ -75,15 +80,59 @@ window.DASH = (function () {
       chips.push(`${BOOK}<span class="ar">الجمعة · سورة الكهف</span><span class="dot"></span><span class="en">Read Surat Al-Kahf</span>`);
     }
     if (C.reminders.whiteDays && hijriDayFmt) {
-      const d = parseInt(hijriDayFmt.format(now), 10);
-      const month = hijriMonthFmt.format(now);
+      const d = parseInt(hijriDayFmt.format(hijriDate(now)), 10);
+      const month = hijriMonthFmt.format(hijriDate(now));
       if (d >= 13 && d <= 15) {
         chips.push(`${MOON}<span class="ar">الأيام البيض · ${toArabicDigits(d)} ${month}</span><span class="dot"></span><span class="en">White Day fast (${d}th)</span>`);
       } else if (d === 12) {
         chips.push(`${MOON}<span class="ar">الأيام البيض تبدأ غداً</span><span class="dot"></span><span class="en">White Days fast starts tomorrow</span>`);
       }
     }
+    if (C.occasions !== false) { const o = occasion(now, C); if (o) chips.push(o); }
     return chips;
+  }
+
+  // Occasions: Ramadan, the two Eids, the Day of Arafah, the Hijri new year (and UAE National Day
+  // in the UAE). The next one within 60 days, counted down; on the day itself, a greeting.
+  let hijriPartsFmt = null;
+  try { hijriPartsFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric" }); } catch (e) {}
+  const OCCASIONS = [
+    { h: [9, 1], en: "Ramadan", ar: "رمضان", today: ["Ramadan Mubarak", "رمضان مبارك"] },
+    { h: [10, 1], en: "Eid al-Fitr", ar: "عيد الفطر", today: ["Eid Mubarak", "عيدكم مبارك"] },
+    { h: [12, 9], en: "Day of Arafah", ar: "يوم عرفة", today: ["Day of Arafah · fast if you can", "يوم عرفة · صيامه يكفّر سنتين"] },
+    { h: [12, 10], en: "Eid al-Adha", ar: "عيد الأضحى", today: ["Eid Mubarak", "عيدكم مبارك"] },
+    { h: [1, 1], en: "Islamic New Year", ar: "رأس السنة الهجرية", today: ["Happy Hijri New Year", "كل عام وأنتم بخير"] },
+    { g: [12, 2], country: "AE", en: "UAE National Day", ar: "اليوم الوطني", today: ["Happy National Day", "عيد الاتحاد سعيد"] },
+  ];
+  const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z"/></svg>';
+  let occKey = "", occVal = null;
+  function hijriMD(d) {
+    const p = hijriPartsFmt.formatToParts(hijriDate(d));
+    return [+p.find((x) => x.type === "month").value, +p.find((x) => x.type === "day").value];
+  }
+  function occasion(now, C) {
+    if (!hijriPartsFmt) return null;
+    const key = now.toDateString() + (C.hijriOffset || 0) + C.country;
+    if (key === occKey) return occVal;
+    occKey = key;
+    occVal = null;
+    const [hm0, hd0] = hijriMD(now);
+    if (hm0 === 9 && hd0 > 1) {
+      occVal = `${MOON}<span class="ar">رمضان · اليوم ${toArabicDigits(hd0)}</span><span class="dot"></span><span class="en">Ramadan, day ${hd0}</span>`;
+      return occVal;
+    }
+    for (let i = 0; i <= 60; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
+      const [m, day] = hijriMD(d);
+      const o = OCCASIONS.find((x) => (x.h ? x.h[0] === m && x.h[1] === day : x.g[0] === d.getMonth() + 1 && x.g[1] === d.getDate())
+        && (!x.country || x.country === C.country));
+      if (!o) continue;
+      if (i === 0) occVal = `${STAR}<span class="ar">${o.today[1]}</span><span class="dot"></span><span class="en">${o.today[0]}</span>`;
+      else if (i === 1) occVal = `${STAR}<span class="ar">${o.ar} غداً</span><span class="dot"></span><span class="en">${o.en} tomorrow</span>`;
+      else occVal = `${STAR}<span class="ar">${o.ar} بعد ${toArabicDigits(i)} ${i <= 10 ? "أيام" : "يومًا"}</span><span class="dot"></span><span class="en">${o.en} in ${i} days</span>`;
+      break;
+    }
+    return occVal;
   }
 
   // The logo text with "&" drawn in gold.
@@ -108,5 +157,5 @@ window.DASH = (function () {
     }, 5000);
   }
 
-  return { hm, ampm, toArabicDigits, PRAYERS, nextPrayer, inMinutes, WMO, weatherIcon, weatherUrl, dayName, dayReminders, logoHtml, checkLocation };
+  return { hm, ampm, hijriDate, occasion, toArabicDigits, PRAYERS, nextPrayer, inMinutes, WMO, weatherIcon, weatherUrl, dayName, dayReminders, logoHtml, checkLocation };
 })();

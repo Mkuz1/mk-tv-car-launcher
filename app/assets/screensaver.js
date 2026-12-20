@@ -55,7 +55,7 @@
     if (now.getDate() !== lastDay) {
       lastDay = now.getDate();
       $("date").textContent = dateFmt.format(now);
-      $("hijri").textContent = hijriFmt ? hijriFmt.format(now) : "";
+      $("hijri").textContent = hijriFmt ? hijriFmt.format(window.DASH.hijriDate(now)) : "";
       computePrayers(now);
     }
     renderPrayers(now);

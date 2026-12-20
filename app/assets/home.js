@@ -27,7 +27,7 @@
   /* ---------------- clock + Wi-Fi ---------------- */
   function tickClock() {
     const d = new Date();
-    $("clock").textContent = (d.getHours() % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0");
+    $("clock").textContent = window.DASH.hm(d);
   }
   function wifiIcon(net) {
     if (net.type === "ethernet") {
@@ -65,7 +65,7 @@
     if (now.toDateString() !== glDay) {
       glDay = now.toDateString();
       $("glDate").textContent = glDateFmt.format(now);
-      $("glHijri").textContent = glHijriFmt ? glHijriFmt.format(now) : "";
+      $("glHijri").textContent = glHijriFmt ? glHijriFmt.format(D.hijriDate(now)) : "";
       glToday = prayerTimes(now, C);
       const t = new Date(now); t.setDate(t.getDate() + 1);
       glTomorrow = prayerTimes(t, C);
@@ -86,6 +86,10 @@
       li.classList.toggle("past", glToday[k] <= now && k !== next.key);
     }
     $("glChips").innerHTML = D.dayReminders(now, glToday, C).map((c) => `<div class="gl-chip">${c}</div>`).join("");
+    // The family message (MK settings → Family message), under the dates.
+    $("glMsg").textContent = C.familyMessage || "";
+    $("glMsg").hidden = !C.familyMessage;
+    if (now.getMinutes() === 0 || force) { const w = weatherCache.get(); if (w) renderGlanceWeather(w.data); }
   }
 
   // Shares the screensaver's cached forecast, so the two don't each fetch it.
@@ -99,7 +103,10 @@
     $("glTemp").textContent = Math.round(c.temperature_2m) + "°";
     $("glCity").textContent = C.city || "Weather";
     $("glCond").textContent = (D.WMO[c.weather_code] || "") + (stale ? " · offline" : "");
-    $("glHL").textContent = `H ${Math.round(dd.temperature_2m_max[0])}°  ·  L ${Math.round(dd.temperature_2m_min[0])}°`;
+    // In the evening (after Maghrib, or 6 pm), tomorrow's forecast instead of today's.
+    const now = new Date(), evening = glToday ? now >= glToday.maghrib : now.getHours() >= 18;
+    const i = evening && dd.temperature_2m_max.length > 1 ? 1 : 0;
+    $("glHL").textContent = `${i ? "Tomorrow  " : ""}H ${Math.round(dd.temperature_2m_max[i])}°  ·  L ${Math.round(dd.temperature_2m_min[i])}°`;
   }
   async function loadGlanceWeather() {
     if (!C.homeGlance) return;
@@ -276,7 +283,7 @@
   const view = { main: { idx: 0 }, folder: { idx: 0 } };
   const cur = () => view[ctx];
   const list = () => (ctx === "main" ? items : folderList());
-  const TOP = ["tbWifi", "tbSettings"];
+  const TOP = ["tbArt", "tbTasbih", "tbWifi", "tbSettings"];
   const ROW_H = 169 + 96, COL_W = 300 + 52, GRID_LEFT = 106;
   const GRID_TOP = 620, FOLDER_TOP = 310;
 
@@ -534,6 +541,7 @@
   });
 
   function openTop(id) {
+    if (window.TVX && window.TVX.top(id)) return;
     try { if (id === "tbWifi") TV.openWifiSettings(); else TV.openSettings(); } catch (e) {}
   }
   // A remote with a pointer, or a touch screen, clicks the buttons directly.

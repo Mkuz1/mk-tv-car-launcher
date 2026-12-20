@@ -73,7 +73,8 @@
       if (v) document.querySelectorAll("[data-version]").forEach((el) => { el.textContent = el.textContent.replace(/\d+(\.\d+)+/, v); });
       if (rel.published_at) $("#relDate").textContent = new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
       cards.forEach((c) => {
-        const a = (rel.assets || []).find((x) => x.name.startsWith(c.dataset.asset) && x.name.endsWith(".apk"));
+        const apks = (rel.assets || []).filter((x) => x.name.startsWith(c.dataset.asset) && x.name.endsWith(".apk"));
+        const a = apks.find((x) => /-v\d/.test(x.name)) || apks[0]; // the versioned name, not the short-link copy
         if (!a) return;
         c.querySelector(".dl-btn").href = a.browser_download_url;
         c.querySelector(".dl-size").textContent = size(a.size);

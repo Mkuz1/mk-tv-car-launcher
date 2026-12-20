@@ -111,4 +111,4 @@ jobs:
             echo "$SUMS"
             echo '```'
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" out/mk-*-"$TAG".apk "out/google-play-bundles-$TAG.zip" out/versions.json --target "$GITHUB_SHA" --title "MK TV & Car Launcher ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" out/mk-*-"$TAG".apk out/mk-tv-launcher.apk out/mk-car-launcher.apk out/mk-phone-launcher.apk out/mk-split-helper.apk "out/google-play-bundles-$TAG.zip" out/versions.json --target "$GITHUB_SHA" --title "MK TV & Car Launcher ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"

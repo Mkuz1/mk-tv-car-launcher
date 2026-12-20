@@ -11,6 +11,7 @@ public class DashboardDream extends DreamService {
     @Override
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
+        PrayerAlert.dreamVisible = true;
         setInteractive(false); // any button press wakes the TV back to what was on screen
         setFullscreen(true);
         setScreenBright(true);
@@ -20,6 +21,7 @@ public class DashboardDream extends DreamService {
 
     @Override
     public void onDetachedFromWindow() {
+        PrayerAlert.dreamVisible = false;
         if (web != null) {
             web.destroy();
             web = null;

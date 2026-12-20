@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.9.9** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
+| Version | **2.10.0** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -19,6 +19,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 - `build.yml` runs on every push and publishes a GitHub release when the `versionName` on main has no release yet. For docs-only commits, put `[skip ci]` in the commit message.
 
 ## Recent changes
+
+- 2026-12-20: **2.10.0: TV features** (`app/assets/tvextras.js`): art wall (drawn heritage art, nature scenes, own photos), tasbih counter, TV MK settings (12/24 h, Hijri ±1, occasions countdown, family message, optional prayer-time screen `PrayerScreen.java` with a synthesized chime; TV manifest gains `SYSTEM_ALERT_WINDOW`, the `PrayerScreen` activity and the `PrayerAlert` receiver). Occasions countdown also on the car (`dash.js`). Short install links `mklnchr.pages.dev/tv|car|phone|helper` (`site/_redirects`), backed by unversioned APK copies now attached to every release (`build.yml`). This completes the 11 features from the competitor review.
 
 - 2026-12-20: **Car 2.9.9: MK settings panel** (sidebar/Control Center Settings → MK settings): speed warning (beep + spoken speed from the launcher's GPS listener in `CarLocation.java`, works with other apps in front), car papers reminders (registration, insurance, inspection, service), unlimited saved places with Google Maps or Waze (Drive screen → Places), and lock-while-driving (default on, >10 km/h). Features 2–5 of the 11; car APK manifest unchanged.
 
@@ -37,6 +39,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 ## Open items
 
 - Car status not yet tried on a real car and adapter.
+- TV prayer-time screen over other apps needs "Display over other apps" allowed on the TV; not yet tried on a real Google TV.
+- Short links work from the first release with unversioned assets (2.10.0) on.
 - Split fix (2.9.7) not yet confirmed on the head unit.
 
 ## Rules for every MK app (decided in the MK APPS project)

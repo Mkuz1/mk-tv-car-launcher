@@ -239,3 +239,63 @@ body.folder-open .fd-platter { transform: scale(1); }
   transform: rotate(45deg); border-radius: 4px;
   background: rgba(78,80,86,0.55); box-shadow: inset -1px -1px 0 rgba(255,255,255,0.18);
 }
+
+/* ---------------- family message ---------------- */
+.gl-msg { margin-top: 14px; font-size: 24px; line-height: 1.35; color: var(--gold); max-width: 520px; font-weight: 600; }
+
+/* ---------------- TV extras: MK settings, art wall, tasbih (tvextras.js) ---------------- */
+.tvx { position: absolute; inset: 0; z-index: 50; opacity: 0; transition: opacity .35s ease; }
+.tvx.on { opacity: 1; }
+.ar { font-family: "Amiri", serif; }
+#tvSet { background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+.ts-panel { width: 1240px; max-height: 1000px; border-radius: 44px; padding: 32px 44px; background: rgba(28,30,36,.96); transform: scale(.96); transition: transform .4s var(--spring); }
+#tvSet.on .ts-panel { transform: none; }
+.ts-title { font-size: 40px; font-weight: 800; margin-bottom: 22px; display: flex; align-items: baseline; gap: 18px; }
+.ts-title span { font-family: "Amiri", serif; font-size: 34px; color: var(--gold); font-weight: 700; }
+#tsRows { display: flex; flex-direction: column; gap: 10px; }
+.ts-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 26px; border-radius: 24px; background: rgba(255,255,255,.06); transition: background .2s, transform .2s var(--ease); }
+.ts-row.focused { background: rgba(255,255,255,.95); color: #111; transform: scale(1.015); }
+.ts-l { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; min-width: 0; }
+.ts-l b { font-size: 27px; }
+.ts-l .ar { font-size: 26px; color: var(--gold); }
+.ts-row.focused .ts-l .ar { color: #8A6420; }
+.ts-l small { flex-basis: 100%; font-size: 19px; color: var(--ink-2); margin-top: 2px; }
+.ts-row.focused .ts-l small { color: #555; }
+.ts-v { flex: 0 0 auto; font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 14px; }
+.ts-arrows { opacity: .35; font-size: 34px; line-height: 1; }
+.ts-row.focused .ts-arrows { opacity: .7; }
+
+#art { background: #000; overflow: hidden; }
+.art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; }
+.art-img.front { opacity: 1; }
+.art-img.drift { animation: artDrift var(--drift, 64s) linear forwards; }
+@keyframes artDrift { from { transform: scale(1); } to { transform: scale(1.14); } }
+.art-cap { position: absolute; left: 70px; bottom: 60px; display: flex; align-items: baseline; gap: 18px; font-size: 30px; text-shadow: 0 2px 14px rgba(0,0,0,.7); opacity: 0; transform: translateY(10px); transition: opacity .6s, transform .6s var(--ease); }
+.art-cap.on { opacity: 1; transform: none; }
+.art-cap .ar { font-size: 34px; color: var(--gold); }
+.art-cap span:last-child { font-size: 22px; color: var(--ink-2); }
+.art-cats { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); border-radius: 36px; padding: 22px; display: flex; gap: 14px; align-items: center; background: rgba(20,22,28,.7); }
+.ac-t { font-size: 24px; color: var(--ink-2); padding: 0 14px; }
+.ac-i { padding: 16px 30px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,255,255,.08); }
+.ac-i b { font-size: 26px; } .ac-i .ar { font-size: 24px; color: var(--gold); }
+.ac-i.cur { box-shadow: inset 0 0 0 2px var(--gold); }
+.ac-i.focused { background: #fff; color: #111; } .ac-i.focused .ar { color: #8A6420; }
+
+#tasbih { background: radial-gradient(ellipse at 50% 30%, #12403A 0%, #0B1A1E 60%, #07090D 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.tb-ring { position: relative; width: 420px; height: 420px; }
+.tb-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.tb-track { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 10; }
+.tb-prog { fill: none; stroke: var(--gold); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .35s var(--ease); }
+#tasbih.done .tb-prog { stroke: #6FE3A5; }
+.tb-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 150px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tb-num.pulse { animation: tbPulse .28s var(--ease); }
+@keyframes tbPulse { 40% { transform: scale(1.08); } }
+.tb-of { position: absolute; left: 0; right: 0; bottom: 100px; text-align: center; font-size: 26px; color: var(--ink-2); }
+.tb-text { font-family: "Amiri", serif; font-size: 84px; font-weight: 700; color: #fff; margin-top: 12px; text-align: center; max-width: 1600px; line-height: 1.4; }
+.tb-en { font-size: 28px; color: var(--gold); }
+.tb-dots { display: flex; gap: 12px; margin-top: 10px; }
+.tb-dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.2); }
+.tb-dots i.on { background: var(--gold); }
+.tb-hint { position: absolute; bottom: 44px; font-size: 21px; color: rgba(255,255,255,.45); }
+body.tvx-full #mkUpd { display: none !important; }
+.tvx[hidden], .art-cats[hidden] { display: none !important; }

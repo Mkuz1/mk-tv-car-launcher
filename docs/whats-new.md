@@ -1,4 +1,12 @@
-### What's new (2.9.9)
+### What's new (2.10.0)
+
+- TV: **Art wall** (picture button in the top bar): full-screen pictures that drift slowly; ◀ ▶ to browse, OK to choose Heritage (minarets, desert night, Sadu weave, Najdi house, palms, eight-point star), Nature or your own photos.
+- TV: **Tasbih counter** (beads button): OK counts one, with a ring that fills; SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34 follow each other by themselves, and more adhkar with ◀ ▶.
+- TV: **MK settings** (gear button): 12 or 24-hour clock, Hijri date −1 / +1 day, occasions countdown, a family message on the home screen, and an optional **prayer-time screen** ("It's time for Asr" over the whole screen, with a soft tone or silent; off by default; allow "Show over other apps" so it also appears over YouTube).
+- TV and car: **occasions countdown** next to the dates (Ramadan, Eid al-Fitr, Day of Arafah, Eid al-Adha, Hijri new year, UAE National Day in the UAE). TV: tomorrow's forecast in the evening.
+- Install on a TV by typing **mklnchr.pages.dev/tv** in Downloader or a TV browser (also /car, /phone and /helper).
+
+### 2.9.9
 
 - Car: **MK settings** (Settings in the sidebar or the Control Center → MK settings):
   - **Speed warning**: pick 60–140 km/h or any speed; a beep and the speed spoken when you go faster, even with Maps or another app in front. The speed on the Drive map turns red.

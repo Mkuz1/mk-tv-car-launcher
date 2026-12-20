@@ -19,6 +19,8 @@
 
     <header id="topbar" class="glass">
       <div id="clock"></div>
+      <button class="tb" id="tbArt" aria-label="Art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg></button>
+      <button class="tb" id="tbTasbih" aria-label="Tasbih"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="1.8"/><circle cx="17.3" cy="6.7" r="1.8"/><circle cx="19.5" cy="12" r="1.8"/><circle cx="17.3" cy="17.3" r="1.8"/><circle cx="6.7" cy="6.7" r="1.8"/><circle cx="4.5" cy="12" r="1.8"/><circle cx="6.7" cy="17.3" r="1.8"/><path d="M12 19.5v2.5"/></svg></button>
       <button class="tb" id="tbWifi" aria-label="Wi-Fi"></button>
       <button class="tb" id="tbSettings" aria-label="Settings">
         <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.48.48 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.21l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54a7.36 7.36 0 0 0-1.62.94l-2.39-.96a.48.48 0 0 0-.59.21L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58a7.4 7.4 0 0 0 0 1.88l-2.03 1.58a.48.48 0 0 0-.12.61l1.92 3.32c.12.21.37.3.59.21l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7.36 7.36 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.21l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
@@ -32,6 +34,7 @@
         <div class="gl-date" id="glDate"></div>
         <div class="gl-hijri" id="glHijri" dir="rtl"></div>
         <div class="gl-chips" id="glChips"></div>
+        <div class="gl-msg" id="glMsg" hidden></div>
       </div>
       <div class="gl-sep"></div>
       <div class="gl-col gl-prayer">
@@ -64,6 +67,21 @@
       <div id="popItems"></div>
       <div class="pop-tail"></div>
     </div>
+    <!-- MK settings, the art wall and the tasbih counter (tvextras.js) -->
+    <div id="tvSet" class="tvx" hidden><div class="ts-panel glass"><div class="ts-title">MK settings <span>إعدادات MK</span></div><div id="tsRows"></div></div></div>
+    <div id="art" class="tvx" hidden>
+      <img class="art-img" id="artA" alt=""><img class="art-img" id="artB" alt="">
+      <div class="art-cap" id="artCap"></div>
+      <div class="art-cats glass" id="artCats" hidden></div>
+    </div>
+    <div id="tasbih" class="tvx" hidden>
+      <div class="tb-ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" class="tb-track"/><circle cx="100" cy="100" r="88" class="tb-prog" id="tbProg"/></svg>
+        <div class="tb-num" id="tbNum">0</div><div class="tb-of" id="tbOf"></div></div>
+      <div class="tb-text" id="tbText" dir="rtl"></div>
+      <div class="tb-en" id="tbEn"></div>
+      <div class="tb-dots" id="tbDots"></div>
+      <div class="tb-hint">OK +1  ·  ◀ ▶ another dhikr  ·  ▼ ▼ start again  ·  Back to close</div>
+    </div>
   </main>
 
   <script src="bridge-mock.js"></script>
@@ -71,6 +89,7 @@
   <script src="praytimes.js"></script>
   <script src="dash.js"></script>
   <script src="home.js"></script>
+  <script src="tvextras.js"></script>
   <script src="update.js"></script>
 </body>
 </html>

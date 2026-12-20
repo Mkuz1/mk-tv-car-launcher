@@ -25,6 +25,8 @@ public class PrayerAlert extends BroadcastReceiver {
 
     /** True while the home screen is in front (MainActivity onResume/onPause). */
     static volatile boolean homeVisible = false;
+    /** True while the TV screensaver (DashboardDream) is showing. */
+    static volatile boolean dreamVisible = false;
 
     /** Replaces the scheduled alerts with [{at, title, text, minutes}] (at in ms). */
     static void schedule(Context ctx, String json) {
@@ -40,7 +42,12 @@ public class PrayerAlert extends BroadcastReceiver {
                 Intent it = new Intent(ctx, PrayerAlert.class)
                         .putExtra("title", a.optString("title"))
                         .putExtra("text", a.optString("text"))
-                        .putExtra("minutes", a.optInt("minutes", 10));
+                        .putExtra("minutes", a.optInt("minutes", 10))
+                        .putExtra("screen", a.optBoolean("screen", false))
+                        .putExtra("tone", a.optBoolean("tone", true))
+                        .putExtra("ar", a.optString("ar"))
+                        .putExtra("en", a.optString("en"))
+                        .putExtra("sub", a.optString("sub"));
                 PendingIntent pi = PendingIntent.getBroadcast(ctx, FIRST_CODE + n, it,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 if (Build.VERSION.SDK_INT >= 31) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
@@ -59,8 +66,31 @@ public class PrayerAlert extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
+        if (intent.getBooleanExtra("screen", false)) { prayerScreen(ctx, intent); return; }
         if (homeVisible) return; // the home screen shows its own banner
         show(ctx, intent.getStringExtra("title"), intent.getStringExtra("text"), intent.getIntExtra("minutes", 10), NOTIFICATION_ID);
+    }
+
+    /**
+     * TV, at prayer time: the full-screen PrayerScreen. Android lets it open over other apps only
+     * with "Display over other apps" allowed (or while the home screen or screensaver shows);
+     * otherwise a silent banner.
+     */
+    private static void prayerScreen(Context ctx, Intent in) {
+        boolean may = homeVisible || dreamVisible || Build.VERSION.SDK_INT < 29
+                || (Build.VERSION.SDK_INT >= 23 && android.provider.Settings.canDrawOverlays(ctx));
+        if (may) {
+            try {
+                ctx.startActivity(new Intent(ctx, PrayerScreen.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .putExtra("ar", in.getStringExtra("ar")).putExtra("en", in.getStringExtra("en"))
+                        .putExtra("sub", in.getStringExtra("sub")).putExtra("tone", in.getBooleanExtra("tone", true)));
+                return;
+            } catch (Exception e) {
+                android.util.Log.w("HomeDash", "prayer screen failed: " + e);
+            }
+        }
+        show(ctx, in.getStringExtra("title"), in.getStringExtra("text"), 10, NOTIFICATION_ID);
     }
 
     /** A silent banner (no sound, no vibration) that goes away by itself after some minutes. */

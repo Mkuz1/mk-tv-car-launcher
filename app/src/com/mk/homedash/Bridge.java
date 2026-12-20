@@ -167,6 +167,22 @@ public class Bridge {
         return true;
     }
 
+    /** TV: whether the prayer screen may open over other apps ("Display over other apps"). */
+    @JavascriptInterface
+    public boolean canOverlay() {
+        return android.os.Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(context);
+    }
+
+    /** Opens "Display over other apps" for this app (the app's info page where the TV has no such screen). */
+    @JavascriptInterface
+    public void overlaySettings() {
+        Intent i = new Intent("android.settings.action.MANAGE_OVERLAY_PERMISSION", Uri.parse("package:" + context.getPackageName()));
+        if (i.resolveActivity(context.getPackageManager()) == null) {
+            i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.getPackageName()));
+        }
+        start(i);
+    }
+
     /** The speed warning was changed on the page: CarLocation reads it again. */
     @JavascriptInterface
     public void speedLimitChanged() {
