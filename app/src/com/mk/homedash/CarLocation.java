@@ -45,6 +45,10 @@ final class CarLocation implements LocationListener {
     static volatile float bearing = -1, speed = 0;
     static volatile long fixAt = 0;
     static volatile double lat = 0, lon = 0; // live, for the Drive map following the car
+    /** Kilometres driven, counted from GPS fixes (for "next service" without an OBD adapter); saved as car.gpsKm. */
+    static volatile double gpsKm = -1;
+    private Location lastFix;
+    private double savedKm = 0;
 
     /* Speed warning: car.speedLimit (km/h, 0 = off) and car.speedVoice in the page's preferences. */
     static volatile boolean reloadLimit = true;
@@ -117,6 +121,7 @@ final class CarLocation implements LocationListener {
         lat = l.getLatitude();
         lon = l.getLongitude();
         checkSpeed();
+        countKm(l);
         // The position itself is saved (and the city looked up) every 2 minutes or 1 km at most.
         if (saved != null && System.currentTimeMillis() - savedAt < SAVE_EVERY_MS && saved.distanceTo(l) < SAVE_DISTANCE_M) return;
         saved = l;
@@ -199,6 +204,28 @@ final class CarLocation implements LocationListener {
             if (voice) speak(arabic ? "انتبه، السرعة " + kmh : "Slow down, " + kmh + " kilometres per hour");
         } catch (Exception e) {
             Log.w("HomeDash", "speed warning: " + e);
+        }
+    }
+
+    /** Adds the distance since the last good fix while the car moves (no jumps, no standing-still drift). */
+    private void countKm(Location l) {
+        try {
+            SharedPreferences p = activity.getSharedPreferences("home", Context.MODE_PRIVATE);
+            if (gpsKm < 0) { gpsKm = num(p.getString("car.gpsKm", null), 0); savedKm = gpsKm; }
+            boolean good = l.hasAccuracy() && l.getAccuracy() <= 30;
+            if (!good) return;
+            if (lastFix != null && l.hasSpeed() && l.getSpeed() > 1.5f) {
+                float d = lastFix.distanceTo(l);
+                long dt = Math.max(1, (l.getTime() - lastFix.getTime()) / 1000);
+                if (d < 2000 && d / dt < 70) gpsKm += d / 1000.0;
+            }
+            lastFix = l;
+            if (gpsKm - savedKm >= 0.2) {
+                savedKm = gpsKm;
+                p.edit().putString("car.gpsKm", String.valueOf(Math.round(gpsKm * 100) / 100.0)).apply();
+            }
+        } catch (Exception e) {
+            Log.w("HomeDash", "km count: " + e);
         }
     }
 

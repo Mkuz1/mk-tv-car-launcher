@@ -260,6 +260,12 @@
     const albumUrls = album.photos.map((u) => u + "=w2560-h1440");
     const own = albumUrls.concat(pushed);
     photos = own.length && !C.mixScenes ? own : own.concat(C.scenes);
+    // MK settings on the TV → Screensaver pictures: nature (as always), heritage, both, or only your photos.
+    const art = window.HERITAGE_ART ? window.HERITAGE_ART.list.map((p) => p.src()) : [];
+    const pick = C.screensaverPictures || "nature";
+    if (pick === "heritage" && art.length) photos = art;
+    else if (pick === "both") photos = photos.concat(art);
+    else if (pick === "photos" && own.length) photos = own;
     for (let i = photos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [photos[i], photos[j]] = [photos[j], photos[i]]; }
     photoIdx = 0;
     // Album list changed since the last read (e.g. ./tv.sh albums add): read again now.

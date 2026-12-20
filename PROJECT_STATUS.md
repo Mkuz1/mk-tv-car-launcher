@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.10.0** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
+| Version | **2.10.1** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -19,6 +19,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 - `build.yml` runs on every push and publishes a GitHub release when the `versionName` on main has no release yet. For docs-only commits, put `[skip ci]` in the commit message.
 
 ## Recent changes
+
+- 2026-12-20: **2.10.1** (Mohamad's requests): registration renamed **Mulkiah**; next service by **km** (OBD odometer, else a typed reading plus GPS-counted km in `CarLocation.java`, pref `car.gpsKm`); TV keeps the nature backgrounds as default, with a Screensaver pictures setting (nature / heritage / both / own photos); heritage art moved to `app/assets/heritage.js` for the art wall and the screensaver.
 
 - 2026-12-20: **2.10.0: TV features** (`app/assets/tvextras.js`): art wall (drawn heritage art, nature scenes, own photos), tasbih counter, TV MK settings (12/24 h, Hijri ±1, occasions countdown, family message, optional prayer-time screen `PrayerScreen.java` with a synthesized chime; TV manifest gains `SYSTEM_ALERT_WINDOW`, the `PrayerScreen` activity and the `PrayerAlert` receiver). Occasions countdown also on the car (`dash.js`). Short install links `mklnchr.pages.dev/tv|car|phone|helper` (`site/_redirects`), backed by unversioned APK copies now attached to every release (`build.yml`). This completes the 11 features from the competitor review.
 

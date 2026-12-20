@@ -1,4 +1,9 @@
-### What's new (2.10.0)
+### What's new (2.10.1)
+
+- Car: the registration is now called **Mulkiah**. **Next service is by kilometres**: set the km it's due at; the launcher reads the odometer from the car (OBD adapter) or counts the km with GPS from a reading you type once, and reminds you at 1,000, 500 and 200 km before and every day once it's due.
+- TV: the **nature backgrounds stay the default**. MK settings → Screensaver pictures: Nature (as now), Heritage, Nature + heritage, or your own photos; the art wall opens on Nature.
+
+### 2.10.0
 
 - TV: **Art wall** (picture button in the top bar): full-screen pictures that drift slowly; ◀ ▶ to browse, OK to choose Heritage (minarets, desert night, Sadu weave, Najdi house, palms, eight-point star), Nature or your own photos.
 - TV: **Tasbih counter** (beads button): OK counts one, with a ring that fills; SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34 follow each other by themselves, and more adhkar with ◀ ▶.
@@ -10,7 +15,7 @@
 
 - Car: **MK settings** (Settings in the sidebar or the Control Center → MK settings):
   - **Speed warning**: pick 60–140 km/h or any speed; a beep and the speed spoken when you go faster, even with Maps or another app in front. The speed on the Drive map turns red.
-  - **Car papers**: registration (Istimara), insurance, inspection and next service dates, with reminders 30, 14, 7, 3 and 1 days before and every day after.
+  - **Car papers**: Mulkiah (registration), insurance, inspection and next service dates, with reminders 30, 14, 7, 3 and 1 days before and every day after.
   - **Saved places**: as many as you like, under the new **Places** button on the Drive screen; navigate with Google Maps or Waze.
   - **Lock while driving** (on by default): above 10 km/h app menus, moving or removing apps and settings wait until the car stops.
 

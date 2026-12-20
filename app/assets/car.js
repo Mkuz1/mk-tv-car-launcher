@@ -72,8 +72,11 @@
       csSpeed: "Speed warning", csPapers: "Car papers", csPlaces: "Saved places", csDriving: "While driving",
       spOff: "Off", spHint: "A beep (and the speed, spoken) when the car goes faster than this, even with Maps or another app in front. It uses the GPS speed.",
       spCustom: "Other…", spCustomPrompt: "Speed warning (km/h)", spVoice: "Say the speed", spOn: (n) => `Warning above ${n} km/h`,
-      ppReg: "Registration (Istimara)", ppIns: "Insurance", ppInsp: "Inspection", ppService: "Next service",
-      ppHint: "Set the expiry dates. The launcher reminds you 30, 14, 7, 3 and 1 days before, and every day after a date has passed.",
+      ppReg: "Mulkiah (registration)", ppIns: "Insurance", ppInsp: "Inspection", ppService: "Next service",
+      svAt: "Next service at", svOdo: "Odometer now", svSet: "Set", svAtPrompt: "Next service at (km)", svOdoPrompt: "Odometer now (km, as on the dashboard)",
+      svLeft: (n) => `${n} km left`, svOver: (n) => `Overdue by ${n} km`, svFromCar: "Read from the car (OBD)", svFromGps: "Your reading plus the distance counted by GPS",
+      svNeedOdo: "Set the odometer once so the launcher can count the km", svDue: (n) => `Service due in ${n} km`, svDueOver: (n) => (n === "0" ? "Service is due now" : `Service is overdue by ${n} km`),
+      ppHint: "Set the expiry dates. The launcher reminds you 30, 14, 7, 3 and 1 days before, and every day after a date has passed. The service reminder counts kilometres: at 1,000, 500 and 200 km before, and every day once it's due.",
       ppNone: "Not set", ppLeft: (d) => (d === 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`), ppPast: (d) => (d === 1 ? "1 day ago" : `${d} days ago`), ppClear: "Clear",
       ppDue: (x, d) => (d < 0 ? `${x} expired ${-d} day${d === -1 ? "" : "s"} ago` : d === 0 ? `${x} expires today` : `${x} expires in ${d} day${d === 1 ? "" : "s"}`),
       plHint: "Places you go often. They're under Places on the Drive screen.", plHere: "Add where the car is", plAddr: "Add an address",
@@ -151,8 +154,11 @@
       csSpeed: "تنبيه السرعة", csPapers: "أوراق السيارة", csPlaces: "الأماكن المحفوظة", csDriving: "أثناء القيادة",
       spOff: "إيقاف", spHint: "صفّارة (ونطق السرعة) عندما تتجاوز السيارة هذه السرعة، حتى والخرائط أو أي تطبيق آخر في المقدمة. تعتمد على سرعة GPS.",
       spCustom: "أخرى…", spCustomPrompt: "تنبيه السرعة (كم/س)", spVoice: "نطق السرعة", spOn: (n) => `تنبيه فوق ${n} كم/س`,
-      ppReg: "الاستمارة", ppIns: "التأمين", ppInsp: "الفحص الدوري", ppService: "الصيانة القادمة",
-      ppHint: "حدّد تواريخ الانتهاء. يذكّرك المشغّل قبلها بـ 30 و14 و7 و3 أيام ويوم واحد، وكل يوم بعد انتهائها.",
+      ppReg: "الملكية", ppIns: "التأمين", ppInsp: "الفحص الدوري", ppService: "الصيانة القادمة",
+      svAt: "الصيانة القادمة عند", svOdo: "عداد المسافة الآن", svSet: "تعيين", svAtPrompt: "الصيانة القادمة عند (كم)", svOdoPrompt: "عداد المسافة الآن (كم، كما في لوحة العدادات)",
+      svLeft: (n) => `باقي ${n} كم`, svOver: (n) => `متأخرة ${n} كم`, svFromCar: "من السيارة (OBD)", svFromGps: "قراءتك مضافًا إليها المسافة المحسوبة بالـ GPS",
+      svNeedOdo: "عيّن عداد المسافة مرة واحدة ليحسب المشغّل الكيلومترات", svDue: (n) => `الصيانة بعد ${n} كم`, svDueOver: (n) => (n === "0" ? "حان موعد الصيانة" : `الصيانة متأخرة ${n} كم`),
+      ppHint: "حدّد تواريخ الانتهاء. يذكّرك المشغّل قبلها بـ 30 و14 و7 و3 أيام ويوم واحد، وكل يوم بعد انتهائها. تذكير الصيانة بالكيلومترات: قبلها بـ 1000 و500 و200 كم، وكل يوم بعد موعدها.",
       ppNone: "غير محدد", ppLeft: (d) => (d === 0 ? "اليوم" : d === 1 ? "غدًا" : `بعد ${d} يوم`), ppPast: (d) => `قبل ${d} يوم`, ppClear: "مسح",
       ppDue: (x, d) => (d < 0 ? `انتهت ${x} قبل ${-d} يوم` : d === 0 ? `تنتهي ${x} اليوم` : `تنتهي ${x} بعد ${d} يوم`),
       plHint: "أماكن تذهب إليها كثيرًا. تجدها في «الأماكن» بشاشة القيادة.", plHere: "أضف موقع السيارة الآن", plAddr: "أضف عنوانًا",
@@ -2008,7 +2014,18 @@
     toast(T("notWhileDriving"));
     return true;
   }
-  const PAPERS = [["reg", "ppReg"], ["ins", "ppIns"], ["insp", "ppInsp"], ["service", "ppService"]];
+  const PAPERS = [["reg", "ppReg"], ["ins", "ppIns"], ["insp", "ppInsp"]];
+  // Next service by kilometres: the odometer from the OBD adapter when there is one, otherwise
+  // the reading you typed plus the distance the GPS has counted since (CarLocation, car.gpsKm).
+  const gpsKmNow = () => { try { const m = JSON.parse(TV.carMotion()); if (m && m.km >= 0) return m.km; } catch (e) {} return +store.get("car.gpsKm", 0) || 0; };
+  function odoNow() {
+    const b = store.get("car.odoBase", null);
+    if (!b) return null;
+    return { km: Math.round(b.km + Math.max(0, gpsKmNow() - b.gps)), obd: !!b.obd };
+  }
+  function setOdo(km, obd) { store.set("car.odoBase", { km, gps: gpsKmNow(), obd: !!obd, at: Date.now() }); }
+  const kmFmt = (n) => Math.round(n).toLocaleString("en-US");
+  function serviceLeft() { const at = store.get("car.serviceKm", 0), o = odoNow(); return at && o ? at - o.km : null; }
   const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const daysTo = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Math.round((new Date(y, m - 1, d).getTime() - dayStart(new Date())) / 86400000); };
   const papers = () => store.get("car.papers", {});
@@ -2027,7 +2044,8 @@
   const csBtn = (act, label, on, extra = "") => `<button class="pk-btn${on ? " main" : ""}" data-cs="${act}" ${extra}>${escapeHtml(label)}</button>`;
   function renderSettings() {
     const tabs = [["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"]];
-    const due = PAPERS.some(([k]) => papers()[k] && daysTo(papers()[k]) <= 30);
+    const sl = serviceLeft();
+    const due = PAPERS.some(([k]) => papers()[k] && daysTo(papers()[k]) <= 30) || (sl != null && sl <= 1000);
     $("csTabs").innerHTML = tabs.map(([k, t]) => `<button class="cs-tab${k === csTab ? " on" : ""}${k === "papers" && due ? " due" : ""}" data-tab="${k}">${escapeHtml(T(t))}</button>`).join("");
     let h = "";
     if (csTab === "speed") {
@@ -2044,7 +2062,13 @@
         const cls = d == null ? "" : d < 0 ? "bad" : d <= 30 ? "warn" : "";
         return `<div class="cs-item ${cls}"><div><b>${escapeHtml(T(t))}</b><span>${escapeHtml(d == null ? T("ppNone") : d < 0 ? T("ppPast", -d) : T("ppLeft", d))}</span></div>
           <input type="date" data-paper="${k}" value="${v || ""}">${v ? csBtn("paperClear", T("ppClear"), false, `data-k="${k}"`) : ""}</div>`;
-      }).join("")}</div>`;
+      }).join("")}${(() => {
+        const at = store.get("car.serviceKm", 0), o = odoNow(), left = serviceLeft();
+        const cls = left == null ? "" : left <= 0 ? "bad" : left <= 1000 ? "warn" : "";
+        return `<div class="cs-item ${cls}"><div><b>${escapeHtml(T("svAt"))}${at ? ": " + kmFmt(at) + " km" : ""}</b><span>${escapeHtml(!at ? T("ppNone") : left == null ? T("svNeedOdo") : left <= 0 ? T("svOver", kmFmt(-left)) : T("svLeft", kmFmt(left)))}</span></div>
+            ${csBtn("svAt", T("svSet"))}${at ? csBtn("svClear", T("ppClear")) : ""}</div>
+          <div class="cs-item"><div><b>${escapeHtml(T("svOdo"))}${o ? ": " + kmFmt(o.km) + " km" : ""}</b><span>${escapeHtml(!o ? T("ppNone") : o.obd ? T("svFromCar") : T("svFromGps"))}</span></div>${csBtn("svOdo", T("svSet"))}</div>`;
+      })()}</div>`;
     } else if (csTab === "places") {
       const list = places(), app = navApp();
       h = `<div class="cs-row"><span>${escapeHtml(T("plApp"))}</span><div class="cs-chips">${csBtn("navApp", T("plGoogle"), app === "google", 'data-v="google"')}${csBtn("navApp", T("plWaze"), app === "waze", 'data-v="waze"')}</div></div>
@@ -2078,6 +2102,9 @@
     else if (a === "limitCustom") askText(T("spCustomPrompt"), String(store.get("car.speedLimit", 0) || ""), (t) => { const n = parseInt(t, 10); if (n > 0 && n < 300) setLimit(n); });
     else if (a === "voice") { store.set("car.speedVoice", !store.get("car.speedVoice", true)); try { TV.speedLimitChanged(); } catch (e2) {} renderSettings(); }
     else if (a === "paperClear") { const all = papers(); delete all[b.dataset.k]; store.set("car.papers", all); renderSettings(); }
+    else if (a === "svAt") askText(T("svAtPrompt"), String(store.get("car.serviceKm", 0) || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) { store.set("car.serviceKm", n); store.set("car.serviceTier", 0); } renderSettings(); });
+    else if (a === "svClear") { store.set("car.serviceKm", 0); renderSettings(); }
+    else if (a === "svOdo") askText(T("svOdoPrompt"), String((odoNow() || {}).km || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) setOdo(n, false); renderSettings(); });
     else if (a === "navApp") { store.set("car.navApp", b.dataset.v); renderSettings(); }
     else if (a === "placeDel") { const l = places(); l.splice(+b.dataset.i, 1); store.set("car.places", l); renderSettings(); }
     else if (a === "placeUp") { const l = places(), i = +b.dataset.i; if (i > 0) { [l[i - 1], l[i]] = [l[i], l[i - 1]]; store.set("car.places", l); } renderSettings(); }
@@ -2145,6 +2172,22 @@
   }
   setTimeout(checkPapers, 6000);
   setInterval(checkPapers, 3 * 3600000);
+  // Service by km: a note when 1,000, 500 and 200 km are left, and once a day when it's due.
+  function checkService() {
+    const left = serviceLeft();
+    if (left == null) return;
+    const tiers = [1000, 500, 200, 0], tier = tiers.filter((t) => left <= t).length;
+    const today = new Date().toISOString().slice(0, 10), was = store.get("car.serviceTier", 0);
+    const daily = left <= 0 && store.get("car.serviceDay", "") !== today;
+    if (tier <= was && !daily) return;
+    store.set("car.serviceTier", tier);
+    if (left <= 0) store.set("car.serviceDay", today);
+    const text = left > 0 ? T("svDue", kmFmt(left)) : T("svDueOver", kmFmt(-left));
+    toast(text, 9000);
+    try { TV.notifyTravelDua(T("ppService"), text); } catch (e) {}
+  }
+  setTimeout(checkService, 8000);
+  setInterval(checkService, 10 * 60000);
 
   /* ---------------- Car status: the OBD2 adapter, read by MK Car Helper 1.4+ ---------------- */
   // The helper keeps the Bluetooth link, polls the car, checks fault codes and gives the spoken
@@ -2152,7 +2195,12 @@
   let obd = {}, obdTimer = null, obClearArmed = 0, obShowDevices = false;
   const obdCmd = (c, a) => { try { TV.obdCommand(c, a || "", lang); } catch (e) {} };
   const obdSupport = () => { try { return TV.obdSupport(); } catch (e) { return 0; } };
-  const readObd = () => { try { obd = JSON.parse(TV.obdState()) || {}; } catch (e) { obd = {}; } };
+  const readObd = () => {
+    try { obd = JSON.parse(TV.obdState()) || {}; } catch (e) { obd = {}; }
+    // The car's own odometer (OBD PID A6, newer cars) keeps the service count exact.
+    const km = obd.status === "connected" && obd.values && obd.values.odometer;
+    if (km > 0) { const b = store.get("car.odoBase", null); if (!b || !b.obd || Math.abs(b.km + (gpsKmNow() - b.gps) - km) >= 1) setOdo(km, true); }
+  };
   const OB_VALUES = [
     ["speed", "obSpeed", "km/h", 0], ["rpm", "obRpm", "rpm", 0], ["coolant", "obCoolant", "°C", 0], ["oil", "obOil", "°C", 0],
     ["battery", "obBattery", "V", 1], ["fuel", "obFuel", "%", 0], ["load", "obLoad", "%", 0], ["throttle", "obThrottle", "%", 0],
