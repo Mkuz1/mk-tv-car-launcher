@@ -1,4 +1,8 @@
-### What's new (2.10.2)
+### What's new (2.10.3)
+
+- Car: the Drive map now **moves with the car** without a Google Maps key too: the map slides under the arrow as you drive and loads a fresh one every 700 m (it used to stay put for almost a kilometre). With a key the live map follows the car as before.
+
+### 2.10.2
 
 - Car: **Trip computer** (MK settings → Trips, or tap the trip chip next to the speed on the Drive map): distance, time, average and top speed of the trip you're on, today's and this month's km, and your recent trips. Trips are counted from the GPS and end after the car stands still for 5 minutes. It opens while driving.
 - Car: **Fuel cost** (MK settings → Fuel cost): add each fill-up (amount paid, and litres if you like) and see what you spend this month and last, cost per km and L/100 km. Currency AED, SAR, QAR, KWD, BHD, OMR, JOD, EGP, USD or EUR. Trips show what they cost.

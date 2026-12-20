@@ -450,7 +450,7 @@ body.drawer-open #screenDots { opacity: 0; pointer-events: none; }
    a tap opens Google Maps, a swipe changes screen. */
 .dv-maps { position: absolute; left: 50%; top: 50%; width: var(--map-d, 2000px); height: var(--map-d, 2000px);
   margin: calc(var(--map-d, 2000px) / -2) 0 0 calc(var(--map-d, 2000px) / -2); transition: transform 1.2s linear; will-change: transform; pointer-events: none; }
-.dv-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #3a3f36; opacity: 0; transition: opacity .5s; }
+.dv-frame { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; border: 0; display: block; background: #3a3f36; opacity: 0; transition: opacity .5s, transform 2s linear; will-change: transform; }
 .dv-frame.on { opacity: 1; }
 .dv-car { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: 1; pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
 .dv-car svg { width: 100%; height: 100%; display: block; }

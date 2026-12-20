@@ -1542,7 +1542,7 @@
   // map, satellite with the traffic layer, following the car smoothly and turned to the direction
   // of travel, and navigation in the widget (route, next turn, distance, arrival, rerouting).
   // Without a key: Google's embedded map around the car, reloaded only now and then.
-  const mapS = { heading: 0, loadedAt: null, front: "mapA", api: null, gmap: null, traffic: null };
+  const mapS = { heading: 0, loadedAt: null, front: "mapA", api: null, gmap: null, traffic: null, centers: {} };
   function carPos() {
     let m = null;
     try { m = JSON.parse(TV.carMotion()); } catch (e) {}
@@ -1598,13 +1598,30 @@
       if (nav) navTick(p);
       return;
     }
-    // Embedded map: a new one only when the car has gone well off it, at most every 45 s.
+    // Embedded map: it can't be moved from here, so the whole picture slides under the car as it
+    // drives (the frames are twice the map's size); a new one when the car has gone 700 m off it.
+    slideFrames(p);
     const c = mapS.loadedAt;
-    if (!force && c && (distM(c, p) < 900 || Date.now() - c.at < 45000)) return;
+    if (!force && c && (distM(c, p) < 700 || Date.now() - c.at < 20000)) return;
     const next = mapS.front === "mapA" ? "mapB" : "mapA", el = $(next);
-    mapS.loadedAt = { lat: p.lat, lon: p.lon, at: Date.now() };
-    el.onload = () => { $(mapS.front).classList.remove("on"); el.classList.add("on"); mapS.front = next; };
+    const at = { lat: p.lat, lon: p.lon, at: Date.now() };
+    mapS.loadedAt = at;
+    el.onload = () => { mapS.centers[next] = at; slideFrames(carPos(), next); $(mapS.front).classList.remove("on"); el.classList.add("on"); mapS.front = next; };
     el.src = `https://maps.google.com/maps?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&t=h&layer=t&z=16&hl=${lang}&output=embed`;
+  }
+  // Pixels per degree at zoom 16 (256 px tiles): the map moves by the car's offset from its centre.
+  const PX_DEG = 65536 * 256 / 360;
+  function slideFrames(p, instant) {
+    for (const id of ["mapA", "mapB"]) {
+      const c = mapS.centers[id], el = $(id);
+      if (!c) continue;
+      const k = Math.cos(c.lat * Math.PI / 180);
+      const lat2y = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
+      const dx = (p.lon - c.lon) * PX_DEG, dy = (lat2y(p.lat) - lat2y(c.lat)) * PX_DEG;
+      if (Math.hypot(dx, dy) > 3000 * Math.max(k, 0.5)) continue;
+      el.style.transition = id === instant ? "opacity .5s" : "";
+      el.style.transform = `translate(${(-dx).toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    }
   }
 
   // Navigation in the widget (Google Maps API): the route on the map, the next turn on top, time,
