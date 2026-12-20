@@ -753,3 +753,28 @@ body.rtl .cs-panel, body.rtl .cs-panel .pk-btn { font-family: "Amiri", serif; }
 .dv-speed.over { background: #D7261B; animation: spOver 1s ease-in-out infinite; }
 .dv-speed.over span { color: rgba(255,255,255,.85); }
 @keyframes spOver { 50% { transform: scale(1.08); } }
+/* Trip computer chip on the Drive map, next to the speed */
+.dv-trip {
+  position: absolute; z-index: 3; left: 122px; bottom: 116px; height: 52px; padding: 0 18px 0 14px; border-radius: 999px;
+  display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff;
+  background: var(--glass-solid); box-shadow: var(--glass-rim), 0 10px 24px rgba(0,0,0,.35);
+}
+.dv-trip[hidden] { display: none; }
+.dv-trip svg { width: 24px; height: 24px; color: #64D2FF; }
+.dv-trip span { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+body.rtl .dv-trip { font-family: "Inter", "Roboto", system-ui, sans-serif; direction: ltr; }
+body.rtl .tr-tile b, body.rtl .cs-item b.tr-km { direction: ltr; text-align: right; unicode-bidi: isolate; }
+body.rtl .cs-item b.tr-km { align-items: flex-start; }
+/* Trips, Fuel cost and About tabs */
+.tr-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tr-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 22px; background: rgba(255,255,255,0.08); min-width: 0; }
+.tr-tile.now { background: rgba(100,210,255,0.16); }
+.tr-tile span { font-size: 16px; color: var(--ink-2); font-weight: 600; }
+.tr-tile b { font: 800 34px "Inter", "Roboto", system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-tile small { font-size: 15px; color: var(--ink-2); line-height: 1.3; }
+.cs-item b.tr-km { flex: none; display: flex; flex-direction: column; align-items: flex-end; font: 800 22px "Inter", "Roboto", system-ui, sans-serif; }
+.cs-item b.tr-km small { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.ab-head { display: flex; flex-direction: column; gap: 4px; padding: 6px 4px 4px; }
+.ab-head b { font-size: 30px; font-weight: 800; }
+.ab-head span { font-size: 18px; color: var(--ink-2); }
+.ab-app i { flex: none; width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font: 700 36px "Amiri", serif; font-style: normal; }

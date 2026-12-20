@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.util.Log;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.List;
@@ -214,12 +215,15 @@ final class CarLocation implements LocationListener {
             if (gpsKm < 0) { gpsKm = num(p.getString("car.gpsKm", null), 0); savedKm = gpsKm; }
             boolean good = l.hasAccuracy() && l.getAccuracy() <= 30;
             if (!good) return;
+            double add = 0;
+            long dtMs = 0;
             if (lastFix != null && l.hasSpeed() && l.getSpeed() > 1.5f) {
                 float d = lastFix.distanceTo(l);
                 long dt = Math.max(1, (l.getTime() - lastFix.getTime()) / 1000);
-                if (d < 2000 && d / dt < 70) gpsKm += d / 1000.0;
+                if (d < 2000 && d / dt < 70) { add = d / 1000.0; gpsKm += add; dtMs = dt * 1000; }
             }
             lastFix = l;
+            trip(p, add, dtMs, l.hasSpeed() ? l.getSpeed() : 0);
             if (gpsKm - savedKm >= 0.2) {
                 savedKm = gpsKm;
                 p.edit().putString("car.gpsKm", String.valueOf(Math.round(gpsKm * 100) / 100.0)).apply();
@@ -227,6 +231,52 @@ final class CarLocation implements LocationListener {
         } catch (Exception e) {
             Log.w("HomeDash", "km count: " + e);
         }
+    }
+
+    /*
+     * Trip computer: a trip starts when the car moves and ends after it has stood still (or had
+     * no GPS, e.g. switched off) for 5 minutes. The trip in progress is car.trip, the last 200
+     * finished ones car.trips (newest first): {start, end, km, moving (ms), max (km/h)}.
+     */
+    private static final long TRIP_GAP_MS = 5 * 60 * 1000;
+    private JSONObject cur;
+    private long tripSavedAt = 0;
+
+    private void trip(SharedPreferences p, double km, long dtMs, float mps) {
+        try {
+            long now = System.currentTimeMillis();
+            if (cur == null) {
+                String saved = p.getString("car.trip", null);
+                if (saved != null && !"null".equals(saved)) cur = new JSONObject(saved);
+            }
+            if (cur != null && now - cur.optLong("last", now) > TRIP_GAP_MS) endTrip(p);
+            boolean moving = mps > 2f;
+            if (cur == null && !moving) return;
+            if (cur == null) cur = new JSONObject().put("start", now).put("km", 0).put("moving", 0).put("max", 0).put("last", now);
+            if (km > 0) cur.put("km", Math.round((cur.optDouble("km") + km) * 1000) / 1000.0);
+            if (moving) {
+                cur.put("last", now);
+                if (dtMs > 0 && dtMs < 60000) cur.put("moving", cur.optLong("moving") + dtMs);
+                cur.put("max", Math.max(cur.optInt("max"), Math.round(mps * 3.6f)));
+            }
+            if (now - tripSavedAt > 15000) { tripSavedAt = now; p.edit().putString("car.trip", cur.toString()).apply(); }
+        } catch (Exception e) {
+            Log.w("HomeDash", "trip: " + e);
+        }
+    }
+
+    private void endTrip(SharedPreferences p) throws Exception {
+        JSONObject t = cur;
+        cur = null;
+        SharedPreferences.Editor ed = p.edit().putString("car.trip", "null");
+        if (t.optDouble("km") >= 0.3) {
+            t.put("end", t.optLong("last"));
+            t.remove("last");
+            JSONArray old = new JSONArray(p.getString("car.trips", "[]")), list = new JSONArray().put(t);
+            for (int i = 0; i < old.length() && list.length() < 200; i++) list.put(old.get(i));
+            ed.putString("car.trips", list.toString());
+        }
+        ed.apply();
     }
 
     private static double num(String json, double d) {

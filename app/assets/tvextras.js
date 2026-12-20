@@ -71,14 +71,35 @@
       note: () => "“It's time for Asr” over the whole screen at each prayer" },
     { k: "overlay", en: "Show over other apps", ar: "الظهور فوق التطبيقات", type: "action", when: () => C.prayerScreen !== "off",
       note: () => (canOverlay() ? "Allowed: the prayer screen also opens over YouTube and other apps" : "Press OK and allow MK TV Launcher, so the prayer screen opens over other apps") },
+    { k: "ramadanMode", en: "Ramadan mode", ar: "وضع رمضان", opts: [["auto", "In Ramadan"], ["on", "Always (voluntary fasts)"], ["off", "Off"]],
+      note: () => ramadanNote() },
+    { k: "imsakMinutes", en: "Imsak", ar: "الإمساك", when: () => value({ k: "ramadanMode" }) !== "off",
+      opts: [[0, "At Fajr"], [5, "5 min before Fajr"], [10, "10 min before Fajr"], [15, "15 min before Fajr"], [20, "20 min before Fajr"]],
+      note: () => "When suhoor ends; a reminder 15 minutes before it" },
     { k: "screensaverPictures", en: "Screensaver pictures", ar: "صور شاشة التوقف", opts: [["nature", "Nature (as now)"], ["heritage", "Heritage"], ["both", "Nature + heritage"], ["photos", "My photos"]],
       note: () => "My photos: your shared albums; nature is used until there are some" },
     { k: "artSeconds", en: "Art wall", ar: "معرض الصور", opts: [[30, "New picture every 30 s"], [60, "Every minute"], [300, "Every 5 minutes"]] },
     { k: "android", en: "Android settings", ar: "إعدادات أندرويد", type: "action", note: () => "Wi-Fi, display, sound, apps" },
+    { k: "app:com.mushaf.myapp", en: "Mushaf app", ar: "تطبيق المصحف", type: "action", app: true,
+      note: () => "Our Madinah Mushaf (Hafs, 604 pages) with reciters · free on Google Play" },
+    { k: "app:com.koussa.islamicazkar", en: "Islamic Azkar app", ar: "تطبيق أذكار إسلامية", type: "action", app: true,
+      note: () => "Our Hisn al-Muslim azkar, prayer times and widgets · free on Google Play" },
+    { k: "about", en: "About", ar: "حول", type: "info",
+      note: () => `MK Launcher ${appVersion()} by Koussa · all our apps at koussa.net · please download and share them` },
   ];
+  const appVersion = () => { try { return JSON.parse(TV.appVersion()).version || ""; } catch (e) { return ""; } };
+  const hasApp = (p) => { try { return TV.hasApp(p); } catch (e) { return false; } };
+  function ramadanNote() {
+    const mode = value({ k: "ramadanMode" });
+    if (mode === "off") return "Iftar and suhoor countdowns, and reminders before Maghrib and Imsak";
+    const r = D.ramadan(new Date(), todayTimes(), C);
+    const now = r ? r.chip.replace(/<[^>]+>/g, " ").split("  ").pop().trim() : "";
+    return mode === "auto" && !D.inRamadan(new Date()) ? "Starts by itself on 1 Ramadan: Iftar and suhoor countdowns and reminders" : now || "Countdowns on the home screen and screensaver";
+  }
+  const todayTimes = () => (typeof window.prayerTimes === "function" ? window.prayerTimes(new Date(), C) : null);
   const canOverlay = () => { try { return TV.canOverlay(); } catch (e) { return false; } };
   const rows = () => ROWS.filter((r) => !r.when || r.when());
-  const DEFAULTS = { screensaverPictures: "nature", hour24: false, hijriOffset: 0, occasions: true, prayerScreen: "off", artSeconds: 60 };
+  const DEFAULTS = { screensaverPictures: "nature", hour24: false, hijriOffset: 0, occasions: true, prayerScreen: "off", artSeconds: 60, ramadanMode: "auto", imsakMinutes: 10 };
   function value(r) {
     const v = C[r.k] == null ? DEFAULTS[r.k] : C[r.k];
     return r.k === "occasions" ? v !== false : r.k === "hour24" ? !!v : v;
@@ -90,10 +111,14 @@
       let val = "";
       if (r.opts) { const o = r.opts.find(([v]) => v === value(r)) || r.opts[0]; val = `<span class="ts-arrows">‹</span>${esc(o[1])}<span class="ts-arrows">›</span>`; }
       else if (r.type === "text") val = C.familyMessage ? "Edit" : "Write";
+      else if (r.app) val = hasApp(r.k.slice(4)) ? "Open" : "Get it on Google Play";
+      else if (r.type === "info") val = "koussa.net";
       else val = "Open";
       const note = r.note ? r.note() : "";
       return `<div class="ts-row${i === row ? " focused" : ""}"><div class="ts-l"><b>${esc(r.en)}</b><span class="ar">${esc(r.ar)}</span>${note ? `<small>${esc(note)}</small>` : ""}</div><div class="ts-v">${val}</div></div>`;
     }).join("");
+    const f = $("tsRows").querySelector(".focused");
+    if (f) f.scrollIntoView({ block: "nearest" });
   }
   function setKey(k) {
     const list = rows(), r = list[row];
@@ -103,7 +128,8 @@
       const i = r.opts.findIndex(([v]) => v === value(r));
       const n = (i + (k === "left" ? -1 : 1) + r.opts.length) % r.opts.length;
       setPref(r.k, r.opts[n][0]);
-      if (r.k === "prayerScreen") schedulePrayers();
+      if (r.k === "prayerScreen" || r.k === "ramadanMode" || r.k === "imsakMinutes") schedulePrayers();
+      if (r.k === "ramadanMode" || r.k === "imsakMinutes") { try { window.onTvResume && window.onTvResume(); } catch (e) {} }
       if (r.k === "hour24") { try { $("clock").textContent = D.hm(new Date()); } catch (e) {} }
     } else if (k === "ok" && r.type === "text") {
       window.__tvxPrompt = true;
@@ -115,23 +141,36 @@
       try { TV.promptText("Family message (shown on the home screen)", C.familyMessage || ""); } catch (e) { window.__tvxPrompt = false; }
     } else if (k === "ok" && r.k === "overlay") { try { TV.overlaySettings(); } catch (e) {} }
     else if (k === "ok" && r.k === "android") { try { TV.openSettings(); } catch (e) {} }
+    else if (k === "ok" && r.app) {
+      const pkg = r.k.slice(4);
+      if (!(hasApp(pkg) && (() => { try { return TV.launch(pkg); } catch (e) { return false; } })())) { try { TV.openStore(pkg); } catch (e) {} }
+    } else if (k === "ok" && r.type === "info") { try { TV.openUrl("https://www.koussa.net"); } catch (e) {} }
     renderSet();
   }
   function openSet() { row = 0; renderSet(); show("set"); }
 
   /* ---------------- prayer-time screen ---------------- */
   // Each of the five prayers today and tomorrow, as alarms; PrayerAlert opens PrayerScreen.
+  // Ramadan mode adds two silent reminders a day: 10 minutes before Iftar and 15 before Imsak.
   function schedulePrayers() {
-    if (C.prayerScreen === "off" || typeof window.prayerTimes !== "function") { try { TV.schedulePrayerAlerts("[]"); } catch (e) {} return; }
+    if (typeof window.prayerTimes !== "function") return;
+    const screen = C.prayerScreen !== "off", rm = value({ k: "ramadanMode" });
+    const imsakMin = value({ k: "imsakMinutes" });
+    const fasting = (d) => rm === "on" || (rm === "auto" && D.inRamadan(d));
     const now = new Date(), list = [];
     for (let i = 0; i < 2; i++) {
       const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
       const t = window.prayerTimes(day, C);
-      for (const [k, en, ar] of D.PRAYERS) {
+      if (screen) for (const [k, en, ar] of D.PRAYERS) {
         if (k === "sunrise" || !t[k] || t[k] <= now) continue;
         list.push({ at: +t[k], minutes: 0, screen: true, tone: C.prayerScreen === "tone",
           title: `It's time for ${en}`, text: `حان الآن وقت صلاة ${ar}`,
           ar: `صلاة ${ar}`, en: `It's time for ${en} prayer`, sub: `${D.hm(t[k])} ${D.ampm(t[k])}${C.city ? "  ·  " + C.city : ""}` });
+      }
+      if (rm !== "off" && fasting(day) && t.maghrib && t.fajr) {
+        const iftar = +t.maghrib - 10 * 60000, imsak = +t.fajr - imsakMin * 60000, preImsak = imsak - 15 * 60000;
+        if (iftar > +now) list.push({ at: iftar, minutes: 10, title: `Iftar in 10 minutes · ${D.hm(t.maghrib)} ${D.ampm(t.maghrib)}`, text: "باقٍ عشر دقائق على الإفطار" });
+        if (preImsak > +now) list.push({ at: preImsak, minutes: 15, title: `Suhoor ends in 15 minutes · Imsak ${D.hm(new Date(imsak))} ${D.ampm(new Date(imsak))}`, text: "باقٍ ربع ساعة على الإمساك" });
       }
     }
     try { TV.schedulePrayerAlerts(JSON.stringify(list)); } catch (e) {}

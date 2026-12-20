@@ -79,7 +79,7 @@ window.DASH = (function () {
     if (C.reminders.kahf && ((dow === 4 && now >= today.maghrib) || (dow === 5 && now < today.maghrib))) {
       chips.push(`${BOOK}<span class="ar">الجمعة · سورة الكهف</span><span class="dot"></span><span class="en">Read Surat Al-Kahf</span>`);
     }
-    if (C.reminders.whiteDays && hijriDayFmt) {
+    if (C.reminders.whiteDays && hijriDayFmt && !inRamadan(now)) {
       const d = parseInt(hijriDayFmt.format(hijriDate(now)), 10);
       const month = hijriMonthFmt.format(hijriDate(now));
       if (d >= 13 && d <= 15) {
@@ -88,8 +88,44 @@ window.DASH = (function () {
         chips.push(`${MOON}<span class="ar">الأيام البيض تبدأ غداً</span><span class="dot"></span><span class="en">White Days fast starts tomorrow</span>`);
       }
     }
+    const r = ramadan(now, today, C);
+    if (r) chips.unshift(r.chip);
     if (C.occasions !== false) { const o = occasion(now, C); if (o) chips.push(o); }
     return chips;
+  }
+
+  // Ramadan mode (TV: MK settings): the countdown to Iftar (Maghrib) during the fast, and after
+  // Maghrib to the end of suhoor (Imsak, a few minutes before Fajr). "auto" only in Ramadan,
+  // "on" every day (voluntary fasts), "off" never. Car and phone: off unless set.
+  const inRamadan = (d) => { try { return hijriMD(d)[0] === 9; } catch (e) { return false; } };
+  function ramadan(now, today, C) {
+    const mode = C.ramadanMode || (C.flavor === "tv" ? "auto" : "off");
+    if (mode === "off" || !today || !today.fajr || !today.maghrib || typeof window.prayerTimes !== "function") return null;
+    const fasting = (d) => mode === "on" || inRamadan(d);
+    const imsakMin = C.imsakMinutes == null ? 10 : C.imsakMinutes;
+    const when = (t) => `${hm(t)} ${ampm(t)}`;
+    const arWhen = (t) => toArabicDigits(hm(t)) + (C.hour24 ? "" : t.getHours() < 12 ? " ص" : " م");
+    const mins = (t) => Math.max(1, Math.ceil((t - now) / 60000));
+    const arIn = (t) => { const m = mins(t), h = Math.floor(m / 60); return toArabicDigits(h ? `${h} س ${m % 60} د` : `${m} ${m >= 3 && m <= 10 ? "دقائق" : "دقيقة"}`); };
+    const chip = (ar, en) => `${MOON}<span class="ar">${ar}</span><span class="dot"></span><span class="en">${en}</span>`;
+    const imsak = (fajr) => new Date(+fajr - imsakMin * 60000);
+    if (now < today.fajr && fasting(now)) {
+      const im = imsak(today.fajr);
+      if (now < im) return { kind: "suhoor", at: im, chip: chip(`الإمساك ${arWhen(im)} · بعد ${arIn(im)}`, `Suhoor ends in ${inMinutes(mins(im))} · Imsak ${when(im)}`) };
+      return { kind: "imsak", at: today.fajr, chip: chip(`حان الإمساك · الفجر ${arWhen(today.fajr)}`, `Imsak: stop eating · Fajr ${when(today.fajr)}`) };
+    }
+    if (now < today.maghrib && fasting(now)) {
+      return { kind: "iftar", at: today.maghrib, chip: chip(`الإفطار ${arWhen(today.maghrib)} · بعد ${arIn(today.maghrib)}`, `Iftar in ${inMinutes(mins(today.maghrib))} · ${when(today.maghrib)}`) };
+    }
+    const tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+    if (now >= today.maghrib && fasting(tom)) {
+      const t = window.prayerTimes(tom, C), im = t && t.fajr ? imsak(t.fajr) : null;
+      if (!im) return null;
+      const first = now - today.maghrib < 45 * 60000 && fasting(now);
+      return { kind: "suhoor", at: im, chip: chip(first ? `تقبّل الله صيامكم · الإمساك ${arWhen(im)}` : `الإمساك ${arWhen(im)} · بعد ${arIn(im)}`,
+        first ? `Iftar time · Imsak tomorrow ${when(im)}` : `Suhoor ends in ${inMinutes(mins(im))} · Imsak ${when(im)}`) };
+    }
+    return null;
   }
 
   // Occasions: Ramadan, the two Eids, the Day of Arafah, the Hijri new year (and UAE National Day
@@ -157,5 +193,5 @@ window.DASH = (function () {
     }, 5000);
   }
 
-  return { hm, ampm, hijriDate, occasion, toArabicDigits, PRAYERS, nextPrayer, inMinutes, WMO, weatherIcon, weatherUrl, dayName, dayReminders, logoHtml, checkLocation };
+  return { hm, ampm, hijriDate, occasion, ramadan, inRamadan, toArabicDigits, PRAYERS, nextPrayer, inMinutes, WMO, weatherIcon, weatherUrl, dayName, dayReminders, logoHtml, checkLocation };
 })();

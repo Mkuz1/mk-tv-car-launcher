@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.10.1** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
+| Version | **2.10.2** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper 1.4.0 |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -19,6 +19,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 - `build.yml` runs on every push and publishes a GitHub release when the `versionName` on main has no release yet. For docs-only commits, put `[skip ci]` in the commit message.
 
 ## Recent changes
+
+- 2026-12-20: **2.10.2** (Mohamad's requests): car **trip computer** (`CarLocation.java` counts trips from GPS fixes: pref `car.trip` for the one in progress, `car.trips` last 200; a trip ends after 5 min standing still) with a Trips tab and a trip chip on the Drive map; car **fuel cost** log (`car.fuel`, `car.currency`; full-to-full cost/km and L/100 km); TV **Ramadan mode** (`DASH.ramadan` in `dash.js`; MK settings `ramadanMode` auto/on/off, `imsakMinutes`; Iftar/suhoor countdown chip on the TV home and screensaver, silent reminders 10 min before Iftar and 15 min before Imsak via `PrayerAlert`; car/phone off). Both launchers now recommend our **Mushaf** (`com.mushaf.myapp`) and **Islamic Azkar** (`com.koussa.islamicazkar`) on Google Play and link **www.koussa.net** (car: MK settings → About; TV: last rows of MK settings); new bridge calls `hasApp`, `openStore`. Car manifest unchanged.
 
 - 2026-12-20: **2.10.1** (Mohamad's requests): registration renamed **Mulkiah**; next service by **km** (OBD odometer, else a typed reading plus GPS-counted km in `CarLocation.java`, pref `car.gpsKm`); TV keeps the nature backgrounds as default, with a Screensaver pictures setting (nature / heritage / both / own photos); heritage art moved to `app/assets/heritage.js` for the art wall and the screensaver.
 
@@ -40,6 +42,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Open items
 
+- Trip computer, fuel log and Ramadan reminders not yet tried on the real head unit / TV.
 - Car status not yet tried on a real car and adapter.
 - TV prayer-time screen over other apps needs "Display over other apps" allowed on the TV; not yet tried on a real Google TV.
 - Short links work from the first release with unversioned assets (2.10.0) on.

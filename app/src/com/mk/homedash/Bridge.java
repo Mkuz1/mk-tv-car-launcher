@@ -906,6 +906,36 @@ public class Bridge {
         return (b.getPixel(x, y) >>> 24) > 200;
     }
 
+    /** True when the package is installed (the "Our apps" cards: Open, or Get it on Google Play). */
+    @JavascriptInterface
+    public boolean hasApp(String pkg) {
+        try {
+            context.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** The app's Google Play page: the Play Store app when there is one, otherwise the web page. */
+    @JavascriptInterface
+    public void openStore(final String pkg) {
+        main.post(new Runnable() {
+            @Override public void run() {
+                try {
+                    context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    try {
+                        context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+        });
+    }
+
     /** Opens a web page or any other link (phone search: "Search the web"). */
     @JavascriptInterface
     public void openUrl(String url) {

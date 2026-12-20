@@ -1,4 +1,11 @@
-### What's new (2.10.1)
+### What's new (2.10.2)
+
+- Car: **Trip computer** (MK settings → Trips, or tap the trip chip next to the speed on the Drive map): distance, time, average and top speed of the trip you're on, today's and this month's km, and your recent trips. Trips are counted from the GPS and end after the car stands still for 5 minutes. It opens while driving.
+- Car: **Fuel cost** (MK settings → Fuel cost): add each fill-up (amount paid, and litres if you like) and see what you spend this month and last, cost per km and L/100 km. Currency AED, SAR, QAR, KWD, BHD, OMR, JOD, EGP, USD or EUR. Trips show what they cost.
+- TV: **Ramadan mode** (MK settings, on by itself in Ramadan): "Iftar in 2h 14m" on the home screen and screensaver, then after Maghrib the time left for suhoor until Imsak (Imsak 0–20 minutes before Fajr, 10 by default), with reminders 10 minutes before Iftar and 15 before Imsak. "Always" for voluntary fasts.
+- TV and car: **our other free apps**, the **Mushaf** and **Islamic Azkar**, open on Google Play from MK settings (car: About), and **koussa.net** for all our apps.
+
+### 2.10.1
 
 - Car: the registration is now called **Mulkiah**. **Next service is by kilometres**: set the km it's due at; the launcher reads the odometer from the car (OBD adapter) or counts the km with GPS from a reading you type once, and reminds you at 1,000, 500 and 200 km before and every day once it's due.
 - TV: the **nature backgrounds stay the default**. MK settings → Screensaver pictures: Nature (as now), Heritage, Nature + heritage, or your own photos; the art wall opens on Nature.

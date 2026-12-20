@@ -70,6 +70,18 @@
       xfJoin: "Car Wi-Fi", xfOpen: "Open files", xfHotFail: "Couldn't create the car's Wi-Fi (turn on Location and try again)",
       places: "Places", mkSettings: "MK settings", androidSettings: "Android settings",
       csSpeed: "Speed warning", csPapers: "Car papers", csPlaces: "Saved places", csDriving: "While driving",
+      csTrips: "Trips", csFuel: "Fuel cost", csAbout: "About",
+      trNow: "This trip", trNone: "No trips yet. They're counted from the GPS as you drive: a trip ends after the car stands still for 5 minutes.",
+      trToday: "Today", trMonth: "This month", trLast: "Recent trips", trClear: "Clear history", trCleared: "Trip history cleared",
+      trAvg: "avg", trMax: "max", trTrips: (n) => (n === 1 ? "1 trip" : `${n} trips`), trCost: (c) => `about ${c}`,
+      trHint: "Trip distances come from the GPS, so they can differ a little from the car's trip meter. Costs use your fuel log.",
+      fuAdd: "Add fill-up", fuPaid: (c) => `Amount paid (${c})`, fuLitres: "Litres (optional)", fuNone: "No fill-ups yet. Add one each time you fill the tank to see your consumption and cost per km.",
+      fuThis: "This month", fuPrev: "Last month", fuUse: "Consumption", fuPerKm: "Cost per km", fuNeed: "Needs two full fill-ups with the odometer set",
+      fuDel: "Delete", fuCurrency: "Currency", fuHint: "Fill the tank to full each time for accurate figures. The km come from the odometer in Car papers (or the OBD adapter).",
+      fuOdo: (n) => `at ${n} km`, fuL: (n) => `${n} L`,
+      abTitle: "MK Launcher", abBy: "Made by Koussa", abMore: "More apps from us", abMoreSub: "Free on Google Play. If you like this launcher, you'll like these too.",
+      abMushaf: "Mushaf", abMushafSub: "The Madinah Mushaf (Hafs, 604 pages) with reciters and bookmarks", abAzkar: "Islamic Azkar", abAzkarSub: "Hisn al-Muslim azkar, prayer times and home-screen widgets",
+      abGet: "Get it on Google Play", abOpen: "Open", abSite: "All our apps: koussa.net", abShare: "Please download and share our apps; it helps us keep making them free.",
       spOff: "Off", spHint: "A beep (and the speed, spoken) when the car goes faster than this, even with Maps or another app in front. It uses the GPS speed.",
       spCustom: "Other…", spCustomPrompt: "Speed warning (km/h)", spVoice: "Say the speed", spOn: (n) => `Warning above ${n} km/h`,
       ppReg: "Mulkiah (registration)", ppIns: "Insurance", ppInsp: "Inspection", ppService: "Next service",
@@ -152,6 +164,18 @@
       xfJoin: "شبكة السيارة", xfOpen: "فتح الملفات", xfHotFail: "تعذّر إنشاء شبكة السيارة (شغّل الموقع وحاول مجدداً)",
       places: "الأماكن", mkSettings: "إعدادات MK", androidSettings: "إعدادات أندرويد",
       csSpeed: "تنبيه السرعة", csPapers: "أوراق السيارة", csPlaces: "الأماكن المحفوظة", csDriving: "أثناء القيادة",
+      csTrips: "الرحلات", csFuel: "تكلفة الوقود", csAbout: "حول",
+      trNow: "هذه الرحلة", trNone: "لا توجد رحلات بعد. تُحسب من GPS أثناء القيادة، وتنتهي الرحلة بعد توقف السيارة 5 دقائق.",
+      trToday: "اليوم", trMonth: "هذا الشهر", trLast: "الرحلات الأخيرة", trClear: "مسح السجل", trCleared: "تم مسح سجل الرحلات",
+      trAvg: "متوسط", trMax: "أقصى", trTrips: (n) => (n === 1 ? "رحلة واحدة" : `${n} رحلات`), trCost: (c) => `حوالي ${c}`,
+      trHint: "مسافات الرحلات من GPS، لذا قد تختلف قليلاً عن عداد الرحلة في السيارة. التكلفة من سجل الوقود.",
+      fuAdd: "إضافة تعبئة", fuPaid: (c) => `المبلغ المدفوع (${c})`, fuLitres: "اللترات (اختياري)", fuNone: "لا توجد تعبئات بعد. أضف تعبئة كلما ملأت الخزان لترى الاستهلاك والتكلفة لكل كم.",
+      fuThis: "هذا الشهر", fuPrev: "الشهر الماضي", fuUse: "الاستهلاك", fuPerKm: "التكلفة لكل كم", fuNeed: "يحتاج تعبئتين كاملتين مع ضبط عداد المسافة",
+      fuDel: "حذف", fuCurrency: "العملة", fuHint: "املأ الخزان بالكامل كل مرة لأرقام دقيقة. الكيلومترات من عداد المسافة في أوراق السيارة (أو جهاز OBD).",
+      fuOdo: (n) => `عند ${n} كم`, fuL: (n) => `${n} لتر`,
+      abTitle: "MK Launcher", abBy: "من تطوير Koussa", abMore: "تطبيقات أخرى من تطويرنا", abMoreSub: "مجانية على Google Play. إذا أعجبك هذا المشغّل فستعجبك هذه أيضاً.",
+      abMushaf: "المصحف", abMushafSub: "مصحف المدينة (حفص، 604 صفحات) مع القرّاء والعلامات", abAzkar: "أذكار إسلامية", abAzkarSub: "أذكار حصن المسلم ومواقيت الصلاة وأدوات الشاشة الرئيسية",
+      abGet: "حمّله من Google Play", abOpen: "فتح", abSite: "كل تطبيقاتنا: koussa.net", abShare: "حمّل تطبيقاتنا وشاركها، فهذا يساعدنا على الاستمرار في تقديمها مجاناً.",
       spOff: "إيقاف", spHint: "صفّارة (ونطق السرعة) عندما تتجاوز السيارة هذه السرعة، حتى والخرائط أو أي تطبيق آخر في المقدمة. تعتمد على سرعة GPS.",
       spCustom: "أخرى…", spCustomPrompt: "تنبيه السرعة (كم/س)", spVoice: "نطق السرعة", spOn: (n) => `تنبيه فوق ${n} كم/س`,
       ppReg: "الملكية", ppIns: "التأمين", ppInsp: "الفحص الدوري", ppService: "الصيانة القادمة",
@@ -1652,6 +1676,16 @@
     const lim = store.get("car.speedLimit", 0);
     $("dvSpeed").classList.toggle("over", !!(fresh && lim && m.speed * 3.6 >= lim + 3));
   }
+  // The trip in progress, next to the speed (tap: Trips).
+  let tripShownAt = 0;
+  function renderTrip() {
+    if (Date.now() - tripShownAt < 5000) return;
+    tripShownAt = Date.now();
+    const t = curTrip();
+    $("dvTrip").hidden = !t || t.km < 0.1;
+    if (t) $("dvTrip").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c2-6 12-8 14-14"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg><b>${km1(t.km)}</b><span>${escapeHtml(durFmt(Date.now() - t.start))}</span>`;
+  }
+  $("dvTrip").addEventListener("click", () => openSettings("trips"));
 
   // Now Playing: what plays in any app, from the MK Car Helper (Notification access); the buttons
   // work even without it (media keys go to the app playing).
@@ -1738,6 +1772,7 @@
     if (paused || screen !== 1) return;
     renderProgress();
     renderSpeed();
+    renderTrip();
     if (++tickN % 2 === 0) showMap(); // follows the car every 2 s
     if (tickN % 4 === 0) cmd("state"); // what's playing now, even if an app didn't announce a change
   }, 1000);
@@ -2031,9 +2066,42 @@
   const papers = () => store.get("car.papers", {});
   const places = () => store.get("car.places", []);
   const navApp = () => store.get("car.navApp", "google");
+  /* Trip computer (CarLocation.java counts trips from the GPS: car.trip now, car.trips history). */
+  const TRIP_GAP = 5 * 60 * 1000;
+  const curTrip = () => { const t = store.get("car.trip", null); return t && t.start && Date.now() - t.last < TRIP_GAP ? t : null; };
+  const allTrips = () => { const l = store.get("car.trips", []); const c = store.get("car.trip", null); return c && c.start && Date.now() - c.last >= TRIP_GAP && c.km >= 0.3 ? [{ ...c, end: c.last }].concat(l) : l; };
+  const durFmt = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `${m} ${lang === "ar" ? "د" : "min"}` : `${Math.floor(m / 60)}${lang === "ar" ? "س" : "h"} ${m % 60}${lang === "ar" ? "د" : "m"}`; };
+  const km1 = (n) => (n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString("en-US")) + (lang === "ar" ? " كم" : " km");
+  const avgKmh = (t) => (t.moving > 60000 ? Math.round(t.km / (t.moving / 3600000)) : 0);
+  const sum = (l) => l.reduce((a, t) => a + (t.km || 0), 0);
+  const tripStats = (t, end) => [durFmt((end || t.end || Date.now()) - t.start), avgKmh(t) ? `${T("trAvg")} ${avgKmh(t)} km/h` : "", t.max ? `${T("trMax")} ${t.max} km/h` : ""].filter(Boolean).join(" · ");
+  /* Fuel log: car.fuel [{at, cost, litres, km}], newest first. */
+  const CURRENCIES = ["AED", "SAR", "QAR", "KWD", "BHD", "OMR", "JOD", "EGP", "USD", "EUR"];
+  const ccy = () => store.get("car.currency", "AED");
+  const money = (n) => `${!n ? "0" : n >= 100 ? Math.round(n).toLocaleString("en-US") : n.toFixed(n < 1 ? 2 : 1)} ${ccy()}`;
+  const fuels = () => store.get("car.fuel", []);
+  // Full-to-full: what was put in after the first fill-up was burnt over the km between them.
+  function fuelStats() {
+    const l = fuels().filter((f) => f.km > 0).sort((a, b) => a.km - b.km);
+    if (l.length < 2) return null;
+    const dist = l[l.length - 1].km - l[0].km;
+    if (dist < 50) return null;
+    const after = l.slice(1), cost = after.reduce((a, f) => a + f.cost, 0), litres = after.reduce((a, f) => a + (f.litres || 0), 0);
+    const allL = after.every((f) => f.litres > 0);
+    return { perKm: cost / dist, use: allL ? (litres / dist) * 100 : 0 };
+  }
+  const monthSpend = (back) => { const d = new Date(), y = d.getFullYear(), m = d.getMonth() - back, from = new Date(y, m, 1).getTime(), to = new Date(y, m + 1, 1).getTime(); return fuels().filter((f) => f.at >= from && f.at < to).reduce((a, f) => a + f.cost, 0); };
+  const tripDate = (t) => new Date(t).toLocaleDateString(lang === "ar" ? "ar-AE-u-nu-latn" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const timeFmt = (t) => `${D.hm(new Date(t))} ${ampm(new Date(t))}`;
+  // Our other apps, on Google Play.
+  const OUR_APPS = [["com.mushaf.myapp", "abMushaf", "abMushafSub", "ق", "#0E3B2E", "#E2BC74"], ["com.koussa.islamicazkar", "abAzkar", "abAzkarSub", "ذ", "#1B2F5B", "#9FD3FF"]];
+  const hasApp = (p) => { try { return TV.hasApp(p); } catch (e) { return false; } };
+  const openStore = (p) => { try { TV.openStore(p); } catch (e) { try { TV.openUrl("https://play.google.com/store/apps/details?id=" + p); } catch (e2) {} } };
   let csTab = "speed";
+  // Read-only tabs that can open while driving.
+  const DRIVE_OK = ["trips", "about"];
   function openSettings(tab) {
-    if (lockedNow()) return;
+    if (!DRIVE_OK.includes(tab) && lockedNow()) return;
     if (has("cc-open")) closeCC();
     closeDrawer(true);
     if (tab) csTab = tab;
@@ -2043,7 +2111,7 @@
   function closeSettings() { document.body.classList.remove("cset-open"); }
   const csBtn = (act, label, on, extra = "") => `<button class="pk-btn${on ? " main" : ""}" data-cs="${act}" ${extra}>${escapeHtml(label)}</button>`;
   function renderSettings() {
-    const tabs = [["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"]];
+    const tabs = [["trips", "csTrips"], ["fuel", "csFuel"], ["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"], ["about", "csAbout"]];
     const sl = serviceLeft();
     const due = PAPERS.some(([k]) => papers()[k] && daysTo(papers()[k]) <= 30) || (sl != null && sl <= 1000);
     $("csTabs").innerHTML = tabs.map(([k, t]) => `<button class="cs-tab${k === csTab ? " on" : ""}${k === "papers" && due ? " due" : ""}" data-tab="${k}">${escapeHtml(T(t))}</button>`).join("");
@@ -2075,6 +2143,36 @@
         <div class="cs-list">${list.length ? list.map((p, i) => `<div class="cs-item"><div><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.addr || `${p.lat}, ${p.lon}`)}</span></div>${i ? csBtn("placeUp", "↑", false, `data-i="${i}"`) : ""}${csBtn("placeDel", T("plDel"), false, `data-i="${i}"`)}</div>`).join("") : `<div class="ob-none">${escapeHtml(T("plNone"))}</div>`}</div>
         <div class="xf-btns">${csBtn("placeHere", T("plHere"))}${csBtn("placeAddr", T("plAddr"), true)}</div>
         <p class="ob-hint">${escapeHtml(T("plHint"))}</p>`;
+    } else if (csTab === "trips") {
+      const now = curTrip(), list = allTrips(), fs = fuelStats();
+      const d0 = dayStart(new Date()), m0 = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+      const withNow = now ? [now].concat(list) : list;
+      const today = withNow.filter((t) => t.start >= d0), month = withNow.filter((t) => t.start >= m0);
+      const costOf = (km) => (fs ? " · " + T("trCost", money(km * fs.perKm)) : "");
+      const tile = (label, km, n) => `<div class="tr-tile"><span>${escapeHtml(label)}</span><b>${km1(km)}</b><small>${escapeHtml(T("trTrips", n) + costOf(km))}</small></div>`;
+      h = !withNow.length ? `<div class="ob-none">${escapeHtml(T("trNone"))}</div>` : `
+        <div class="tr-tiles">${now ? `<div class="tr-tile now"><span>${escapeHtml(T("trNow"))}</span><b>${km1(now.km)}</b><small>${escapeHtml(tripStats(now, Date.now()))}</small></div>` : ""}${tile(T("trToday"), sum(today), today.length)}${tile(T("trMonth"), sum(month), month.length)}</div>
+        <div class="cs-h">${escapeHtml(T("trLast"))}</div>
+        <div class="cs-list">${list.slice(0, 10).map((t) => `<div class="cs-item"><div><b>${escapeHtml(tripDate(t.start) + " · " + timeFmt(t.start))}</b><span>${escapeHtml(tripStats(t))}</span></div><b class="tr-km">${km1(t.km)}${fs ? `<small>${escapeHtml(money(t.km * fs.perKm))}</small>` : ""}</b></div>`).join("")}</div>
+        ${list.length ? `<div class="xf-btns">${csBtn("tripClear", T("trClear"))}</div>` : ""}`;
+      h += `<p class="ob-hint">${escapeHtml(T("trHint"))}</p>`;
+    } else if (csTab === "fuel") {
+      const l = fuels(), fs = fuelStats();
+      h = `<div class="tr-tiles"><div class="tr-tile"><span>${escapeHtml(T("fuThis"))}</span><b>${money(monthSpend(0))}</b><small>${escapeHtml(T("fuPrev") + ": " + money(monthSpend(1)))}</small></div>
+          <div class="tr-tile"><span>${escapeHtml(T("fuPerKm"))}</span><b>${fs ? money(fs.perKm) : "–"}</b><small>${escapeHtml(fs ? "" : T("fuNeed"))}</small></div>
+          <div class="tr-tile"><span>${escapeHtml(T("fuUse"))}</span><b>${fs && fs.use ? fs.use.toFixed(1) + " L/100 km" : "–"}</b><small>${escapeHtml(fs && fs.use ? (100 / fs.use).toFixed(1) + " km/L" : fs ? "" : T("fuNeed"))}</small></div></div>
+        <div class="xf-btns">${csBtn("fuelAdd", T("fuAdd"), true)}</div>
+        <div class="cs-list">${l.length ? l.slice(0, 12).map((f, i) => `<div class="cs-item"><div><b>${escapeHtml(tripDate(f.at) + " · " + money(f.cost))}</b><span>${escapeHtml([f.litres ? T("fuL", f.litres) : "", f.litres ? (f.cost / f.litres).toFixed(2) + " " + ccy() + "/L" : "", f.km ? T("fuOdo", kmFmt(f.km)) : ""].filter(Boolean).join(" · "))}</span></div>${csBtn("fuelDel", T("fuDel"), false, `data-i="${i}"`)}</div>`).join("") : `<div class="ob-none">${escapeHtml(T("fuNone"))}</div>`}</div>
+        <div class="cs-row"><span>${escapeHtml(T("fuCurrency"))}</span><div class="cs-chips">${CURRENCIES.map((c) => csBtn("currency", c, c === ccy(), `data-v="${c}"`)).join("")}</div></div>
+        <p class="ob-hint">${escapeHtml(T("fuHint"))}</p>`;
+    } else if (csTab === "about") {
+      let v = "";
+      try { v = JSON.parse(TV.appVersion()).version || ""; } catch (e) {}
+      h = `<div class="ab-head"><b>${escapeHtml(T("abTitle"))} ${escapeHtml(v)}</b><span>${escapeHtml(T("abBy"))}</span></div>
+        <div class="cs-h">${escapeHtml(T("abMore"))}</div><p class="ob-hint">${escapeHtml(T("abMoreSub"))}</p>
+        <div class="cs-list">${OUR_APPS.map(([p, n, d, g, bg, fg]) => `<div class="cs-item ab-app"><i style="background:${bg};color:${fg}">${g}</i><div><b>${escapeHtml(T(n))}</b><span>${escapeHtml(T(d))}</span></div>${hasApp(p) ? csBtn("appOpen", T("abOpen"), false, `data-p="${p}"`) : csBtn("appGet", T("abGet"), true, `data-p="${p}"`)}</div>`).join("")}</div>
+        <div class="xf-btns">${csBtn("site", T("abSite"))}</div>
+        <p class="ob-hint">${escapeHtml(T("abShare"))}</p>`;
     } else {
       const on = store.get("car.driveLock", true) !== false;
       h = `<div class="cs-row"><span>${escapeHtml(T("dlLock"))}</span>${csBtn("lock", T(on ? "dlOn" : "dlOff"), on)}</div><p class="ob-hint">${escapeHtml(T("dlHint"))}</p>`;
@@ -2094,7 +2192,7 @@
   $("cset").addEventListener("click", (e) => {
     if (e.target === $("cset")) return closeSettings();
     const tab = e.target.closest("[data-tab]");
-    if (tab) { csTab = tab.dataset.tab; return renderSettings(); }
+    if (tab) { if (!DRIVE_OK.includes(tab.dataset.tab) && lockedNow()) return; csTab = tab.dataset.tab; return renderSettings(); }
     const b = e.target.closest("[data-cs]");
     if (!b) return;
     const a = b.dataset.cs;
@@ -2105,6 +2203,22 @@
     else if (a === "svAt") askText(T("svAtPrompt"), String(store.get("car.serviceKm", 0) || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) { store.set("car.serviceKm", n); store.set("car.serviceTier", 0); } renderSettings(); });
     else if (a === "svClear") { store.set("car.serviceKm", 0); renderSettings(); }
     else if (a === "svOdo") askText(T("svOdoPrompt"), String((odoNow() || {}).km || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) setOdo(n, false); renderSettings(); });
+    else if (a === "tripClear") { store.set("car.trips", []); if (!curTrip()) store.set("car.trip", null); toast(T("trCleared")); renderSettings(); }
+    else if (a === "currency") { store.set("car.currency", b.dataset.v); renderSettings(); }
+    else if (a === "fuelDel") { const l = fuels(); l.splice(+b.dataset.i, 1); store.set("car.fuel", l); renderSettings(); }
+    else if (a === "fuelAdd") askText(T("fuPaid", ccy()), "", (t) => {
+      const cost = parseFloat(String(t || "").replace(",", ".").replace(/[^\d.]/g, ""));
+      if (!(cost > 0)) return;
+      setTimeout(() => askText(T("fuLitres"), "", (t2) => {
+        const litres = parseFloat(String(t2 || "").replace(",", ".").replace(/[^\d.]/g, "")) || 0;
+        const o = odoNow();
+        store.set("car.fuel", [{ at: Date.now(), cost: Math.round(cost * 100) / 100, litres: Math.round(litres * 100) / 100, km: o ? o.km : 0 }].concat(fuels()).slice(0, 300));
+        renderSettings();
+      }), 300);
+    })
+    else if (a === "appGet") openStore(b.dataset.p);
+    else if (a === "appOpen") { try { TV.launch(b.dataset.p); } catch (e2) {} }
+    else if (a === "site") { try { TV.openUrl("https://www.koussa.net"); } catch (e2) {} }
     else if (a === "navApp") { store.set("car.navApp", b.dataset.v); renderSettings(); }
     else if (a === "placeDel") { const l = places(); l.splice(+b.dataset.i, 1); store.set("car.places", l); renderSettings(); }
     else if (a === "placeUp") { const l = places(), i = +b.dataset.i; if (i > 0) { [l[i - 1], l[i]] = [l[i], l[i - 1]]; store.set("car.places", l); } renderSettings(); }
