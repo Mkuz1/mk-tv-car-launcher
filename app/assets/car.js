@@ -104,6 +104,13 @@
       obStored: "Stored", obPending: "Pending", obScan: "Check now", obClear: "Clear codes", obClearAgain: "Tap again to clear",
       obClearStop: "Stop the car to clear codes", obClearNote: "Clearing turns the light off; a code comes back if the fault is still there. This doesn't replace a mechanic's check.",
       obCleared: "Fault codes cleared", obClearFail: "The car didn't clear the codes (turn the ignition on, engine off)",
+      odHome: "Overview", odIssues: "Issues", odLive: "Readings", odAdapterTab: "Adapter",
+      odOk: "Your car looks healthy", odOkSub: "No fault codes, and every reading is normal.", odStop: "Stop safely",
+      odSoon: (n) => (n === 1 ? "1 thing to fix soon" : `${n} things to fix soon`), odLater: (n) => (n === 1 ? "1 minor thing, nothing urgent" : `${n} minor things, nothing urgent`),
+      odSee: "See what's wrong", odDrive: "Can I keep driving?", odMeans: "What it means", odCauses: "Common causes", odTodo: "What to do",
+      odMech: (c) => `Show your mechanic this code: ${c}`, odPendingNote: "Pending: the car noticed this once. It becomes a stored code (and may light the check-engine lamp) if it happens again.",
+      odLiveTag: "From the live readings", odNone: "Nothing to fix. The car is checked for new fault codes every 30 seconds.", odType: "Connection", odClassic: "Bluetooth", odBleType: "Bluetooth LE",
+      odVin: "VIN", odStatus: "Status", odAlso: (n) => `and ${n} more`,
       obAdapter: "Adapter", obChange: "Change adapter", obConnect: "Connect", obDisconnect: "Disconnect", obVoiceOn: "Spoken alerts: on", obVoiceOff: "Spoken alerts: off",
       obNoHelper: "Car status needs MK Car Helper 1.4 or newer. Install it from Updates and switch on MK Split Screen in Accessibility.",
       obOldHelper: "Update MK Car Helper to 1.4 for car status.", obUpdates: "Updates",
@@ -202,6 +209,14 @@
       obStored: "مخزّن", obPending: "معلّق", obScan: "افحص الآن", obClear: "مسح الرموز", obClearAgain: "اضغط مرة أخرى للمسح",
       obClearStop: "أوقف السيارة لمسح الرموز", obClearNote: "المسح يطفئ اللمبة، ويعود الرمز إذا كان العطل ما زال موجودًا. هذا لا يغني عن فحص الفني.",
       obCleared: "تم مسح رموز الأعطال", obClearFail: "لم تمسح السيارة الرموز (شغّل الكهرباء والمحرك مطفأ)",
+      odHome: "نظرة عامة", odIssues: "المشاكل", odLive: "القراءات", odAdapterTab: "القطعة",
+      odOk: "سيارتك بحالة جيدة", odOkSub: "لا توجد رموز أعطال، وكل القراءات طبيعية.", odStop: "توقف بأمان",
+      odSoon: (n) => (n === 1 ? "مشكلة تحتاج إصلاحًا قريبًا" : n === 2 ? "مشكلتان تحتاجان إصلاحًا قريبًا" : `${n} مشاكل تحتاج إصلاحًا قريبًا`),
+      odLater: (n) => (n === 1 ? "ملاحظة بسيطة، لا شيء عاجل" : `${n} ملاحظات بسيطة، لا شيء عاجل`),
+      odSee: "اعرف ما المشكلة", odDrive: "هل أستطيع الاستمرار في القيادة؟", odMeans: "ماذا يعني", odCauses: "الأسباب الشائعة", odTodo: "ماذا تفعل",
+      odMech: (c) => `أعطِ الميكانيكي هذا الرمز: ${c}`, odPendingNote: "معلّق: لاحظت السيارة هذا مرة واحدة، ويصبح رمزًا مخزّنًا (وقد تضيء لمبة المحرك) إذا تكرر.",
+      odLiveTag: "من القراءات المباشرة", odNone: "لا شيء يحتاج إصلاحًا. تُفحص السيارة بحثًا عن أعطال جديدة كل 30 ثانية.", odType: "الاتصال", odClassic: "بلوتوث", odBleType: "بلوتوث LE",
+      odVin: "رقم الشاصي", odStatus: "الحالة", odAlso: (n) => (n === 1 ? "ومشكلة أخرى" : `و${n} مشاكل أخرى`),
       obAdapter: "القطعة", obChange: "تغيير القطعة", obConnect: "اتصال", obDisconnect: "قطع الاتصال", obVoiceOn: "التنبيه الصوتي: يعمل", obVoiceOff: "التنبيه الصوتي: متوقف",
       obNoHelper: "حالة السيارة تحتاج MK Car Helper 1.4 أو أحدث. ثبّته من التحديثات وفعّل MK Split Screen في إمكانية الوصول.",
       obOldHelper: "حدّث MK Car Helper إلى 1.4 لعرض حالة السيارة.", obUpdates: "التحديثات",
@@ -2331,7 +2346,7 @@
   /* ---------------- Car status: the OBD2 adapter, read by MK Car Helper 1.4+ ---------------- */
   // The helper keeps the Bluetooth link, polls the car, checks fault codes and gives the spoken
   // alerts (even when another app is in front); this page shows what it reports.
-  let obd = {}, obdTimer = null, obClearArmed = 0, obShowDevices = false;
+  let obd = {}, obdTimer = null, obClearArmed = 0, obShowDevices = false, obTab = "home", obSel = "";
   const obdCmd = (c, a) => { try { TV.obdCommand(c, a || "", lang); } catch (e) {} };
   const obdSupport = () => { try { return TV.obdSupport(); } catch (e) { return 0; } };
   const readObd = () => {
@@ -2363,7 +2378,7 @@
   function openObd() {
     if (has("cc-open")) closeCC();
     closeDrawer(true);
-    obShowDevices = false;
+    obShowDevices = false; obTab = "home"; obSel = "";
     document.body.classList.add("obd-open");
     readObd();
     renderObd();
@@ -2373,9 +2388,98 @@
   }
   window.openObd = openObd;
   function closeObd() { document.body.classList.remove("obd-open"); clearInterval(obdTimer); }
-  const obBtn = (id, label, main) => `<button class="pk-btn${main ? " main" : ""}" data-ob="${id}">${escapeHtml(label)}</button>`;
+  const obBtn = (id, label, main, attr) => `<button class="pk-btn${main ? " main" : ""}" data-ob="${id}"${attr ? " " + attr : ""}>${escapeHtml(label)}</button>`;
   function obMessage(text, buttons) {
     return `<div class="ob-msg"><p>${escapeHtml(text)}</p>${buttons ? `<div class="xf-btns">${buttons}</div>` : ""}</div>`;
+  }
+  /* The Car status screen: overview (health + gauges), issues explained, all readings, adapter. */
+  const SEV_ICON = {
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 2.5h7.6l5.7 5.7v7.6l-5.7 5.7H8.2l-5.7-5.7V8.2z"/><path d="M12 7.5v5.5M12 16.6v.1"/></svg>',
+    soon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17v.1"/></svg>',
+    later: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.1"/></svg>',
+    wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6.5 17v2M17.5 17v2M3.5 13l1.8-5a2 2 0 0 1 1.9-1.4h9.6a2 2 0 0 1 1.9 1.4l1.8 5v4h-17z"/></svg>',
+  };
+  // Everything worth telling the driver: warnings from the live readings, then the fault codes.
+  function obIssues() {
+    const I = window.OBD_INFO, v = obd.values || {}, out = [];
+    if (!I) return out;
+    const running = (v.rpm || 0) > 400, batt = v.battery != null ? v.battery : v.ecuVolt;
+    const live = (key, val) => out.push({ id: "live:" + key, live: true, ...I.live(key, val, lang) });
+    if (v.coolant >= 110) live("coolant", Math.round(v.coolant)); else if (v.coolant >= 103) live("coolantWarm", Math.round(v.coolant));
+    if (v.oil >= 130) live("oil", Math.round(v.oil));
+    if (batt > 5 && running && batt < 12.8) live("charging", batt.toFixed(1));
+    if (batt > 5 && !running && batt < 11.9) live("battery", batt.toFixed(1));
+    if (v.fuel > 0 && v.fuel <= 10) live("fuel", Math.round(v.fuel));
+    for (const c of obd.codes || []) {
+      const d = window.dtcText ? window.dtcText(c.code, lang) : { text: "" };
+      out.push({ id: "code:" + c.code, code: c.code, pending: c.kind === "pending", title: d.text || c.code, ...I.code(c.code, lang) });
+    }
+    if (obd.mil && !(obd.codes || []).length) live("milOnly", "");
+    return out.sort((a, b) => I.RANK[a.sev] - I.RANK[b.sev] || (a.pending ? 1 : 0) - (b.pending ? 1 : 0));
+  }
+  const sevName = (s) => (window.OBD_INFO ? window.OBD_INFO.SEV[s][lang === "ar" ? "ar" : "en"] : s);
+  function gauge(label, v, unit, min, max, lv, dec) {
+    const r = 74, C = 2 * Math.PI * r, arc = C * 0.75, has0 = v != null && !isNaN(v);
+    const f = has0 ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0;
+    const txt = has0 ? (dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US")) : "–";
+    return `<div class="od-g ${lv}"><div class="od-gw"><svg viewBox="0 0 180 180"><circle class="bg" cx="90" cy="90" r="${r}" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 90 90)"/>
+      <circle class="fg" cx="90" cy="90" r="${r}" stroke-dasharray="${(arc * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 90 90)"/></svg>
+      <div class="od-gv"><b>${txt}</b><small>${escapeHtml(unit)}</small></div></div><span>${escapeHtml(label)}</span></div>`;
+  }
+  function obDash(st, sub, dev) {
+    const vals = obd.values || {}, issues = st === "connected" ? obIssues() : [];
+    const worst = issues.length ? issues[0].sev : "ok";
+    const tabs = [["home", "odHome"], ["issues", "odIssues"], ["live", "odLive"], ["adapter", "odAdapterTab"]];
+    const nav = `<nav class="od-nav">${tabs.map(([k, t]) => `<button class="od-tab${obTab === k ? " on" : ""}" data-ob="tab" data-v="${k}"><span>${escapeHtml(T(t))}</span>${k === "issues" && issues.length ? `<i class="sev-${worst}">${issues.length}</i>` : ""}</button>`).join("")}
+      <div class="od-live${st === "connected" ? " on" : ""}"><i></i><span>${escapeHtml(st === "connected" ? dev : sub)}</span></div></nav>`;
+    let main = "";
+    if (obTab === "home") {
+      const n = issues.length, top = issues[0];
+      const head = st !== "connected" ? sub : !n ? T("odOk") : worst === "stop" ? T("odStop") : worst === "soon" ? T("odSoon", issues.filter((x) => x.sev !== "later").length) : T("odLater", n);
+      const line = st !== "connected" ? "" : !n ? T("odOkSub") : top.title + (n > 1 ? " · " + T("odAlso", n - 1) : "");
+      const icon = st !== "connected" ? SEV_ICON.wait : SEV_ICON[worst];
+      const batt = vals.battery != null ? vals.battery : vals.ecuVolt;
+      const mins = obd.scannedAt ? Math.floor((Date.now() - obd.scannedAt) / 60000) : -1;
+      main = `<div class="od-home">
+        <div class="od-health sev-${st === "connected" ? worst : "wait"}"><div class="od-hi">${icon}</div><h2>${escapeHtml(head)}</h2>${line ? `<p>${escapeHtml(line)}</p>` : ""}
+          ${top ? `<p class="od-hd">${escapeHtml(top.drive)}</p>` : ""}
+          <div class="od-hb">${n ? obBtn("tab", T("odSee"), true, 'data-v="issues"') : ""}<span class="ob-mil${obd.mil ? " on" : ""}">${escapeHtml(T(obd.mil ? "obMilOn" : "obMilOff"))}</span></div>
+          <small>${escapeHtml(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</small></div>
+        <div class="od-gauges">${gauge(T("obCoolant"), vals.coolant, "°C", 40, 130, obLevel("coolant", vals.coolant, vals))}${gauge(T("obBattery"), batt, "V", 10, 16, obLevel("battery", batt, vals), 1)}
+          ${gauge(T("obRpm"), vals.rpm, "rpm", 0, 7000, "")}${gauge(T("obFuel"), vals.fuel, "%", 0, 100, obLevel("fuel", vals.fuel, vals))}</div>
+        <div class="od-strip">${[["speed", "obSpeed", "km/h"], ["oil", "obOil", "°C"], ["load", "obLoad", "%"], ["intake", "obIntake", "°C"], ["ambient", "obAmbient", "°C"], ["odometer", "obOdometer", "km"]]
+          .filter(([k]) => vals[k] != null).map(([k, t, u]) => `<div class="${obLevel(k, vals[k], vals)}"><span>${escapeHtml(T(t))}</span><b>${obFmt(k, vals[k], 0)}<small>${u}</small></b></div>`).join("")}</div></div>`;
+    } else if (obTab === "issues") {
+      const sel = issues.find((x) => x.id === obSel) || issues[0];
+      const moving = (vals.speed || 0) > 0, armed = Date.now() - obClearArmed < 4000, hasCodes = (obd.codes || []).length > 0;
+      const list = issues.map((x) => `<button class="od-it sev-${x.sev}${sel && x.id === sel.id ? " on" : ""}" data-ob="sel" data-v="${escapeHtml(x.id)}"><i></i><div><b>${escapeHtml(x.title)}</b>
+        <span>${x.code ? `<em>${escapeHtml(x.code)}</em> · ` : ""}${escapeHtml(sevName(x.sev))}${x.pending ? " · " + escapeHtml(T("obPending")) : ""}</span></div></button>`).join("");
+      const li = (a) => a.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+      const det = !sel ? `<div class="od-empty">${SEV_ICON.ok}<p>${escapeHtml(st === "connected" ? T("odNone") : sub)}</p></div>` : `<div class="od-det">
+          <div class="od-dh">${sel.code ? `<b class="od-code">${escapeHtml(sel.code)}</b>` : `<span class="od-tag">${escapeHtml(T("odLiveTag"))}</span>`}<span class="od-sev sev-${sel.sev}">${escapeHtml(sevName(sel.sev))}</span>${sel.pending ? `<span class="od-tag">${escapeHtml(T("obPending"))}</span>` : ""}</div>
+          <h3>${escapeHtml(sel.title)}</h3>
+          <div class="od-q sev-${sel.sev}"><span>${escapeHtml(T("odDrive"))}</span><p>${escapeHtml(sel.drive)}</p></div>
+          <h4>${escapeHtml(T("odMeans"))}</h4><p>${escapeHtml(sel.means)}</p>
+          <div class="od-cols">${sel.causes.length ? `<div><h4>${escapeHtml(T("odCauses"))}</h4><ul>${li(sel.causes)}</ul></div>` : ""}<div><h4>${escapeHtml(T("odTodo"))}</h4><ul>${li(sel.todo)}</ul></div></div>
+          ${sel.pending ? `<p class="od-note">${escapeHtml(T("odPendingNote"))}</p>` : ""}${sel.code ? `<p class="od-note">${escapeHtml(T("odMech", sel.code))}</p>` : ""}</div>`;
+      main = `<div class="od-issues"><div class="od-side"><div class="od-list">${list || `<div class="ob-none">${escapeHtml(st === "connected" ? T("obNoCodes") : sub)}</div>`}</div>
+          <div class="xf-btns">${st === "connected" ? obBtn("scan", T("obScan")) : ""}${st === "connected" && hasCodes ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}</div>
+          ${armed ? `<p class="ob-hint">${escapeHtml(T("obClearNote"))}</p>` : ""}</div>${det}</div>`;
+    } else if (obTab === "live") {
+      const tiles = OB_VALUES.filter(([k]) => vals[k] != null || (k === "battery" && vals.ecuVolt != null)).map(([k, label, unit, dec]) => {
+        const v = k === "battery" && vals[k] == null ? vals.ecuVolt : vals[k];
+        return `<div class="ob-tile ${obLevel(k, v, vals)}"><span>${escapeHtml(T(label))}</span><b>${obFmt(k, v, dec)}<small>${unit === "min" ? T("obMin") : unit}</small></b></div>`;
+      }).join("");
+      main = `<div class="ob-vals od-vals">${tiles || `<div class="ob-none">${escapeHtml(st === "connected" ? "…" : sub)}</div>`}</div>`;
+    } else {
+      const row = (k, v) => `<div class="cs-item"><div><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div></div>`;
+      main = `<div class="od-adapter"><div class="cs-list">${row(T("obAdapter"), dev + (obd.address ? "  ·  " + obd.address : ""))}${row(T("odType"), obd.type === "ble" ? T("odBleType") : T("odClassic"))}
+          ${row(T("odStatus"), sub || "–")}${obd.vin ? row(T("odVin"), obd.vin) : ""}</div>
+        <div class="xf-btns">${obBtn("voice", T(obd.voice === false ? "obVoiceOff" : "obVoiceOn"))}${obBtn("change", T("obChange"))}${st === "off" ? obBtn("connect", T("obConnect"), true) : obBtn("disconnect", T("obDisconnect"))}</div>
+        <p class="ob-hint">${escapeHtml(T("obReadOnly"))}</p></div>`;
+    }
+    return `<div class="od">${nav}<div class="od-main">${main}</div></div>`;
   }
   function renderObd() {
     const sup = obdSupport(), st = obd.status, dev = obd.device || obd.address || "OBDII";
@@ -2399,30 +2503,9 @@
     } else {
       sub = st === "connected" ? T("obLive", dev) : st === "connecting" ? T("obConnecting", dev) : st === "noecu" ? T("obNoEcu")
         : st === "error" ? T("obError") : st === "off" ? T("obPaused") : "";
-      const vals = obd.values || {};
-      const tiles = OB_VALUES.filter(([k]) => vals[k] != null || (k === "battery" && vals.ecuVolt != null)).map(([k, label, unit, dec]) => {
-        const v = k === "battery" && vals[k] == null ? vals.ecuVolt : vals[k];
-        const lv = obLevel(k, v, vals);
-        return `<div class="ob-tile ${lv}"><span>${escapeHtml(T(label))}</span><b>${obFmt(k, v, dec)}<small>${unit === "min" ? T("obMin") : unit}</small></b></div>`;
-      }).join("");
-      const codes = (obd.codes || []).map((c) => {
-        const d = window.dtcText ? window.dtcText(c.code, lang) : { text: "" };
-        return `<div class="ob-code"><b>${escapeHtml(c.code)}</b><div><div>${escapeHtml(d.text)}</div><span>${escapeHtml(T(c.kind === "pending" ? "obPending" : "obStored"))}</span></div></div>`;
-      }).join("");
-      const mins = obd.scannedAt ? Math.floor((Date.now() - obd.scannedAt) / 60000) : -1;
-      const moving = (vals.speed || 0) > 0;
-      const armed = Date.now() - obClearArmed < 4000;
-      body = `<div class="ob-vals">${tiles || `<div class="ob-none">${escapeHtml(st === "connected" ? "…" : sub)}</div>`}</div>
-        <div class="ob-codes glass">
-          <div class="ob-ch"><span class="ob-h">${escapeHtml(T("obCodes"))}</span><span class="ob-mil${obd.mil ? " on" : ""}">${escapeHtml(T(obd.mil ? "obMilOn" : "obMilOff"))}</span></div>
-          <div class="ob-list">${codes || `<div class="ob-none">${escapeHtml(st === "connected" ? T("obNoCodes") : "")}</div>`}</div>
-          <div class="ob-when">${escapeHtml(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</div>
-          <div class="xf-btns">${st === "connected" ? obBtn("scan", T("obScan")) : ""}${st === "connected" && (obd.codes || []).length ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}</div>
-          ${armed ? `<p class="ob-hint">${escapeHtml(T("obClearNote"))}</p>` : ""}
-        </div>`;
-      foot = `<span class="ob-dname">${escapeHtml(T("obAdapter"))}: <b>${escapeHtml(dev)}</b></span>
-        ${obBtn("voice", T(obd.voice === false ? "obVoiceOff" : "obVoiceOn"))}${obBtn("change", T("obChange"))}${st === "off" ? obBtn("connect", T("obConnect"), true) : obBtn("disconnect", T("obDisconnect"))}`;
+      body = obDash(st, sub, dev);
     }
+    $("obd").classList.toggle("dash", !!body && body.startsWith('<div class="od"'));
     $("obSub").textContent = sub;
     $("obBody").innerHTML = body;
     $("obFoot").innerHTML = foot;
@@ -2440,6 +2523,8 @@
     else if (a === "scanble") { obd.bleScan = "scanning"; obBleAsked = true; obdCmd("scanBle"); }
     else if (a === "pick") { obShowDevices = false; obd.status = "connecting"; obd.address = b.dataset.a; obd.device = b.querySelector("b").textContent; obdCmd("pick", b.dataset.a); }
     else if (a === "change") { obShowDevices = true; }
+    else if (a === "tab") { obTab = b.dataset.v; }
+    else if (a === "sel") { obSel = b.dataset.v; }
     else if (a === "back") { obShowDevices = false; }
     else if (a === "connect") { obd.status = "connecting"; obdCmd("connect"); }
     else if (a === "disconnect") { obd.status = "off"; obdCmd("disconnect"); }

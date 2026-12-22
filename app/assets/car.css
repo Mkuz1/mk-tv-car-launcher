@@ -778,3 +778,84 @@ body.rtl .cs-item b.tr-km { align-items: flex-start; }
 .ab-head b { font-size: 30px; font-weight: 800; }
 .ab-head span { font-size: 18px; color: var(--ink-2); }
 .ab-app i { flex: none; width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font: 700 36px "Amiri", serif; font-style: normal; }
+
+/* Car status dashboard (2.10.5): tabs on the side, health card, gauges, issues explained. */
+#obd.dash .ob-panel { width: 1500px; height: 640px; }
+#obd.dash .ob-foot { display: none; }
+#obd.dash .ob-body { margin-top: 12px; }
+.od { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 22px; }
+.od-nav { flex: 0 0 210px; display: flex; flex-direction: column; gap: 8px; }
+.od-tab { height: 62px; border-radius: 20px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,0.06); color: var(--ink-2); font-size: 19px; font-weight: 700; text-align: start; }
+.od-tab.on { background: rgba(255,255,255,0.18); color: #fff; }
+.od-tab i { font-style: normal; min-width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: 15px; font-family: "Inter", system-ui, sans-serif; color: #111; }
+.od-tab:active { transform: scale(.97); }
+.od-live { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); padding: 0 6px; min-width: 0; }
+.od-live span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-live i { flex: 0 0 10px; height: 10px; border-radius: 5px; background: #8E8E93; }
+.od-live.on i { background: #30D158; box-shadow: 0 0 0 0 rgba(48,209,88,.6); animation: odPulse 2s infinite; }
+@keyframes odPulse { 70% { box-shadow: 0 0 0 9px rgba(48,209,88,0); } 100% { box-shadow: 0 0 0 0 rgba(48,209,88,0); } }
+.od-main { flex: 1; min-width: 0; min-height: 0; display: flex; }
+.sev-ok { --sev: #30D158; --sev2: rgba(48,209,88,0.22); --sev3: rgba(48,209,88,0.45); } .sev-stop { --sev: #FF453A; --sev2: rgba(255,69,58,0.24); --sev3: rgba(255,69,58,0.5); }
+.sev-soon { --sev: #FF9F0A; --sev2: rgba(255,159,10,0.22); --sev3: rgba(255,159,10,0.45); } .sev-later { --sev: #64D2FF; --sev2: rgba(100,210,255,0.2); --sev3: rgba(100,210,255,0.4); }
+.sev-wait { --sev: #8E8E93; --sev2: rgba(142,142,147,0.22); --sev3: rgba(142,142,147,0.4); }
+.od-tab i.sev-ok, .od-tab i.sev-stop, .od-tab i.sev-soon, .od-tab i.sev-later { background: var(--sev); }
+.od-home { flex: 1; min-width: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 16px; }
+.od-health { grid-row: 1 / 3; border-radius: 28px; padding: 24px 26px; display: flex; flex-direction: column; gap: 10px;
+  background: linear-gradient(160deg, var(--sev2), rgba(255,255,255,0.05) 70%); border: 1.5px solid var(--sev3); }
+.od-hi { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: var(--sev2); color: var(--sev); }
+.od-hi svg { width: 38px; height: 38px; }
+.od-health h2 { margin: 6px 0 0; font-size: 30px; line-height: 1.2; }
+.od-health p { margin: 0; font-size: 18px; line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.od-health p.od-hd { color: #fff; }
+.od-hb { margin-top: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.od-health small { font-size: 14px; color: var(--ink-2); }
+.od-gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+.od-g { border-radius: 26px; background: rgba(255,255,255,0.07); padding: 14px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; --gc: #0A84FF; }
+.od-g.warn { --gc: #FFD60A; } .od-g.bad { --gc: #FF453A; background: rgba(255,69,58,0.14); }
+.od-gw { position: relative; width: 156px; height: 140px; }
+.od-gw svg { width: 156px; height: 156px; }
+.od-gw circle { fill: none; stroke-width: 14; stroke-linecap: round; }
+.od-gw .bg { stroke: rgba(255,255,255,0.12); } .od-gw .fg { stroke: var(--gc); transition: stroke-dasharray .8s ease; }
+.od-gv { position: absolute; inset: 0 0 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Inter", system-ui, sans-serif; }
+.od-gv b { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.od-g.warn .od-gv b, .od-g.bad .od-gv b { color: var(--gc); }
+.od-gv small { font-size: 15px; color: var(--ink-2); font-weight: 600; margin-top: 4px; }
+.od-g > span { font-size: 17px; color: var(--ink-2); font-weight: 600; }
+.od-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.od-strip > div { border-radius: 18px; background: rgba(255,255,255,0.06); padding: 10px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.od-strip span { font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-strip b { font-size: 22px; font-family: "Inter", system-ui, sans-serif; font-variant-numeric: tabular-nums; direction: ltr; white-space: nowrap; }
+.od-strip small { font-size: 13px; color: var(--ink-2); margin-inline-start: 4px; }
+.od-strip .warn b { color: #FFD60A; } .od-strip .bad b { color: #FF6961; }
+.od-issues { flex: 1; min-width: 0; display: flex; gap: 18px; }
+.od-strip > div > span { flex: 1; min-width: 0; }
+.od-side { flex: 0 0 400px; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.od-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
+.od-it { display: flex; gap: 12px; align-items: stretch; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,0.06); text-align: start; color: #fff; }
+.od-it.on { background: rgba(255,255,255,0.16); }
+.od-it > i { flex: 0 0 6px; border-radius: 3px; background: var(--sev); }
+.od-it b { display: block; font-size: 18px; line-height: 1.3; }
+.od-it span { font-size: 14px; color: var(--ink-2); }
+.od-it em { font-style: normal; font-family: "Inter", system-ui, sans-serif; color: var(--sev); font-weight: 700; }
+.od-side .xf-btns { justify-content: flex-start; }
+.od-det { flex: 1; min-width: 0; overflow-y: auto; border-radius: 26px; background: rgba(255,255,255,0.05); padding: 20px 26px; scrollbar-width: none; }
+.od-dh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.od-code { font-family: "Inter", system-ui, sans-serif; font-size: 22px; letter-spacing: .5px; padding: 4px 12px; border-radius: 10px; background: rgba(255,255,255,0.12); }
+.od-sev { font-size: 15px; font-weight: 800; padding: 6px 12px; border-radius: 999px; color: var(--sev); background: var(--sev2); }
+.od-tag { font-size: 14px; font-weight: 700; color: var(--ink-2); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+.od-det h3 { margin: 12px 0 12px; font-size: 26px; line-height: 1.3; }
+.od-det h4 { margin: 14px 0 6px; font-size: 16px; color: var(--ink-2); font-weight: 700; }
+.od-det p, .od-det li { font-size: 18px; line-height: 1.5; margin: 0; }
+.od-det ul { margin: 0; padding-inline-start: 22px; }
+.od-q { border-radius: 18px; padding: 12px 16px; background: var(--sev2); border-inline-start: 5px solid var(--sev); }
+.od-q span { display: block; font-size: 15px; font-weight: 800; color: var(--sev); margin-bottom: 4px; }
+.od-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.od-note { margin-top: 12px !important; font-size: 15px !important; color: var(--ink-2); }
+.od-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #30D158; text-align: center; }
+.od-empty svg { width: 64px; height: 64px; }
+.od-empty p { color: var(--ink-2); font-size: 20px; max-width: 520px; margin: 0; line-height: 1.45; }
+.od-vals { flex: 1; }
+.od-adapter { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+.od-adapter .cs-item b { direction: ltr; unicode-bidi: plaintext; }
+body.rtl .od-gv, body.rtl .od-code, body.rtl .od-it em { font-family: "Inter", "Roboto", system-ui, sans-serif; direction: ltr; }
+body.rtl .od-det p, body.rtl .od-det li, body.rtl .od-health p { line-height: 1.6; }

@@ -1,4 +1,8 @@
-### What's new (2.10.4)
+### What's new (2.10.5)
+
+- Car: **Car status redesigned.** An overview with your car's health at a glance (all good, fix soon, or stop safely) and gauges for engine temperature, battery, RPM and fuel; an **Issues** tab that explains every fault code and warning in plain **Arabic** or English: how serious it is, whether you can keep driving, what it means, the usual causes and what to do; plus all readings and the adapter settings in their own tabs.
+
+### 2.10.4
 
 - Car: **Bluetooth LE OBD2 adapters** (the "Bluetooth 4.0 / for iPhone" kind that don't pair in Bluetooth settings) now work too. Car status → choose adapter → **Find Bluetooth LE adapter**, then tap yours. Needs **MK Car Helper 1.5.0**. On Android 11 and older, Android asks for Location once and Location must be on while searching (Android needs it for any Bluetooth LE search; the helper doesn't use your location). Classic paired adapters work as before.
 
