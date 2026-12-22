@@ -1,4 +1,8 @@
-### What's new (2.10.3)
+### What's new (2.10.4)
+
+- Car: **Bluetooth LE OBD2 adapters** (the "Bluetooth 4.0 / for iPhone" kind that don't pair in Bluetooth settings) now work too. Car status → choose adapter → **Find Bluetooth LE adapter**, then tap yours. Needs **MK Car Helper 1.5.0**. On Android 11 and older, Android asks for Location once and Location must be on while searching (Android needs it for any Bluetooth LE search; the helper doesn't use your location). Classic paired adapters work as before.
+
+### 2.10.3
 
 - Car: the Drive map now **moves with the car** without a Google Maps key too: the map slides under the arrow as you drive and loads a fresh one every 700 m (it used to stay put for almost a kilometre). With a key the live map follows the car as before.
 

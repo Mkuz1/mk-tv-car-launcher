@@ -9,16 +9,23 @@
      APK because some head units refuse apps that declare an accessibility service. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mk.splithelper"
-    android:versionCode="7"
-    android:versionName="1.4.0">
+    android:versionCode="8"
+    android:versionName="1.5.0">
 
-    <!-- Car health: the paired ELM327 OBD2 adapter over classic Bluetooth (no scanning, no location),
+    <!-- Car health: the ELM327 OBD2 adapter over classic Bluetooth (paired) or Bluetooth LE,
          and its spoken alerts as notifications. -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Bluetooth LE adapters aren't paired, so "Find Bluetooth LE adapter" scans for them (only
+         when asked): Android 12+ BLUETOOTH_SCAN, never used for location; before 12 Android
+         requires the Location permission for any Bluetooth scan. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <queries>
         <package android:name="com.mk.carlauncher" />

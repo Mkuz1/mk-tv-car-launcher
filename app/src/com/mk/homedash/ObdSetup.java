@@ -19,6 +19,13 @@ public class ObdSetup extends Activity {
         List<String> ask = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != 0)
             ask.add("android.permission.BLUETOOTH_CONNECT");
+        // "Find Bluetooth LE adapter": scanning needs its own permission (Location before Android 12).
+        if (getSharedPreferences("obd", 0).getBoolean("wantBle", false)) {
+            if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission("android.permission.BLUETOOTH_SCAN") != 0)
+                ask.add("android.permission.BLUETOOTH_SCAN");
+            else if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 31 && checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") != 0)
+                ask.add("android.permission.ACCESS_FINE_LOCATION");
+        }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
             ask.add("android.permission.POST_NOTIFICATIONS");
         if (ask.isEmpty()) { done(); return; }
@@ -31,6 +38,12 @@ public class ObdSetup extends Activity {
     }
 
     private void done() {
+        if (getSharedPreferences("obd", 0).getBoolean("wantBle", false)) {
+            getSharedPreferences("obd", 0).edit().putBoolean("wantBle", false).apply();
+            Obd.get(this).command("scanBle", null, null);
+            finish();
+            return;
+        }
         Obd.get(this).command("connect", null, null);
         finish();
     }

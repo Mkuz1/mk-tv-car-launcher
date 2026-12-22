@@ -80,7 +80,7 @@
     setWifi: (on) => { console.log("wifi", on); return true; },
     setBluetooth: (on) => { console.log("bt", on); return true; },
     // Car status (OBD2): ?obd=nodevice|connecting|noecu|off|none shows the other screens.
-    obdSupport: () => (/obd=none/.test(location.search) ? 0 : 2),
+    obdSupport: () => (/obd=none/.test(location.search) ? 0 : 3),
     obdState: () => JSON.stringify(window.__obd || (window.__obd = {
       status: (location.search.match(/obd=(\w+)/) || [])[1] || "connected", mil: true, vin: "JTMHV05J804123456", voice: true,
       scannedAt: Date.now() - 4 * 60000, cleared: "", at: Date.now(), address: "00:1D:A5:68:98:8B", device: "OBDII",
@@ -88,7 +88,8 @@
       codes: [{ code: "P0420", kind: "stored" }, { code: "P0171", kind: "pending" }],
       devices: [{ name: "OBDII", address: "00:1D:A5:68:98:8B" }, { name: "Galaxy Buds", address: "A4:C1:38:00:11:22" }, { name: "V-LINK", address: "11:22:33:44:55:66" }],
     })),
-    obdCommand: (c, a) => { console.log("obd", c, a); if (c === "clear") { window.__obd.codes = []; window.__obd.mil = false; window.__obd.cleared = "ok"; setTimeout(() => window.onObd && window.onObd(), 300); } },
+    obdCommand: (c, a) => { console.log("obd", c, a);
+      if (c === "scanBle") { window.__obd.bleScan = "scanning"; setTimeout(() => { window.__obd.ble = [{ name: "IOS-Vlink", address: "11:22:33:44:55:66", rssi: -60, obd: true }]; window.__obd.bleScan = "done"; window.onObd && window.onObd(); }, 1500); } if (c === "clear") { window.__obd.codes = []; window.__obd.mil = false; window.__obd.cleared = "ok"; setTimeout(() => window.onObd && window.onObd(), 300); } },
     openIn: (u, p) => { console.log('openIn', u, p); return true; },
     speedLimitChanged: () => {},
     obdSetup: () => console.log("obdSetup"),

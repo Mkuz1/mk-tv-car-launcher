@@ -6,6 +6,12 @@ import android.app.NotificationManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanResult;
+import android.location.LocationManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -32,8 +38,9 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 /**
- * In MK Car Helper: reads the car through an ELM327 Bluetooth OBD2 adapter (classic Bluetooth,
- * already paired in Android's Bluetooth settings). Polls speed, RPM, temperatures, battery, fuel
+ * In MK Car Helper: reads the car through an ELM327 Bluetooth OBD2 adapter: classic Bluetooth,
+ * already paired in Android's Bluetooth settings, or Bluetooth LE (found with "Find Bluetooth LE
+ * adapter", no pairing; BleLink). Polls speed, RPM, temperatures, battery, fuel
  * and more, checks the fault codes every 30 seconds, and warns out loud (with a notification) when
  * the engine runs hot, the battery or charging is weak, fuel is low or the check engine light comes
  * on. It only reads; the one command it sends to the car is "clear fault codes", when asked.
@@ -69,6 +76,7 @@ final class Obd {
 
     // The adapter.
     private BluetoothSocket socket;
+    private BleLink ble;
     private InputStream in;
     private OutputStream out;
     private boolean can = true;
@@ -100,12 +108,19 @@ final class Obd {
                 if (worker == null || !worker.isAlive()) { updateIdleStatus(); autostart(); }
                 send(true);
                 break;
-            case "pick":
+            case "pick": {
                 if (arg == null || arg.isEmpty()) return;
-                prefs.edit().putString("address", arg).putBoolean("paused", false).apply();
+                boolean le = arg.startsWith("ble:");
+                String addr = le ? arg.substring(4) : arg;
+                String name = null;
+                for (String[] d : bleFound) if (d[1].equals(addr)) name = d[0];
+                prefs.edit().putString("address", addr).putString("type", le ? "ble" : "classic")
+                        .putString("name", name).putBoolean("paused", false).apply();
                 queue.offer(new String[]{"reconnect"});
                 ensureWorker();
                 break;
+            }
+            case "scanBle": scanBle(); break;
             case "connect":
                 prefs.edit().putBoolean("paused", false).apply();
                 queue.offer(new String[]{"reconnect"});
@@ -207,6 +222,9 @@ final class Obd {
         BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
         try { bt.cancelDiscovery(); } catch (Exception ignored) { }
         BluetoothDevice d = bt.getRemoteDevice(prefs.getString("address", ""));
+        int type = BluetoothDevice.DEVICE_TYPE_UNKNOWN;
+        try { type = d.getType(); } catch (Exception ignored) { }
+        if ("ble".equals(prefs.getString("type", "")) || type == BluetoothDevice.DEVICE_TYPE_LE) { connectBle(d); return; }
         IOException last = null;
         for (int attempt = 0; attempt < 3; attempt++) {
             BluetoothSocket s = null;
@@ -222,12 +240,97 @@ final class Obd {
                 try { if (s != null) s.close(); } catch (IOException ignored) { }
             }
         }
+        // A paired adapter that only speaks Bluetooth LE (or both): try that before giving up.
+        if (type != BluetoothDevice.DEVICE_TYPE_CLASSIC && Build.VERSION.SDK_INT >= 21) {
+            try { connectBle(d); return; } catch (IOException e) { Log.w(TAG, "ble fallback: " + e); }
+        }
         throw last != null ? last : new IOException("connect failed");
+    }
+
+    private void connectBle(BluetoothDevice d) throws IOException {
+        if (Build.VERSION.SDK_INT < 21) throw new IOException("Bluetooth LE needs Android 5");
+        BleLink l = BleLink.open(ctx, d);
+        ble = l; in = l.in; out = l.out;
+    }
+
+    /* ---------- finding Bluetooth LE adapters (they don't pair in Android's settings) ---------- */
+
+    private final List<String[]> bleFound = new ArrayList<>(); // {name, address, rssi}
+    private volatile String bleScan = ""; // "" | scanning | done | permission | location | unsupported
+    private ScanCallback scanCb;
+
+    boolean hasScanPermission() {
+        if (Build.VERSION.SDK_INT >= 31) return ctx.checkSelfPermission("android.permission.BLUETOOTH_SCAN") == PackageManager.PERMISSION_GRANTED;
+        return Build.VERSION.SDK_INT < 23 || ctx.checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean locationOn() {
+        if (Build.VERSION.SDK_INT >= 31 || Build.VERSION.SDK_INT < 23) return true; // 12+: scanning doesn't need Location
+        try {
+            LocationManager lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 28) return lm.isLocationEnabled();
+            return lm.isProviderEnabled(LocationManager.GPS_PROVIDER) || lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void scanBle() {
+        final BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
+        if (Build.VERSION.SDK_INT < 21 || bt == null) { bleScan = "unsupported"; send(true); return; }
+        if (!hasScanPermission() || !hasPermission()) { bleScan = "permission"; prefs.edit().putBoolean("wantBle", true).apply(); send(true); return; }
+        if (!bt.isEnabled()) { status = "btoff"; send(true); return; }
+        if (!locationOn()) { bleScan = "location"; send(true); return; }
+        final BluetoothLeScanner sc = bt.getBluetoothLeScanner();
+        if (sc == null) { bleScan = "unsupported"; send(true); return; }
+        if (scanCb != null) return; // already looking
+        synchronized (bleFound) { bleFound.clear(); }
+        bleScan = "scanning";
+        watchUntil = System.currentTimeMillis() + 20000;
+        send(true);
+        scanCb = new ScanCallback() {
+            @Override public void onScanResult(int type, ScanResult r) {
+                BluetoothDevice d = r.getDevice();
+                String name = r.getScanRecord() != null ? r.getScanRecord().getDeviceName() : null;
+                if (name == null) { try { name = d.getName(); } catch (Exception ignored) { } }
+                if (name == null || name.trim().isEmpty()) return; // OBD adapters always name themselves
+                synchronized (bleFound) {
+                    for (String[] f : bleFound) if (f[1].equals(d.getAddress())) { f[2] = String.valueOf(r.getRssi()); return; }
+                    bleFound.add(new String[]{name.trim(), d.getAddress(), String.valueOf(r.getRssi())});
+                }
+                send(true);
+            }
+            @Override public void onScanFailed(int code) { bleScan = "done"; scanCb = null; send(true); }
+        };
+        try {
+            sc.startScan(scanCb);
+        } catch (Exception e) {
+            Log.w(TAG, "ble scan: " + e);
+            bleScan = "permission"; scanCb = null; send(true);
+            return;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override public void run() {
+                try { if (scanCb != null) sc.stopScan(scanCb); } catch (Exception ignored) { }
+                scanCb = null;
+                bleScan = "done";
+                send(true);
+            }
+        }, 12000);
+    }
+
+    /** Names that ELM327 adapters use, listed first. */
+    private static boolean obdName(String n) {
+        String u = n.toUpperCase(Locale.ROOT);
+        return u.contains("OBD") || u.contains("ELM") || u.contains("LINK") || u.contains("VGATE") || u.contains("ICAR") || u.contains("VEEPEAK")
+                || u.contains("KONNWEI") || u.contains("CARISTA") || u.contains("SCAN") || u.contains("DIAG") || u.contains("CAR");
     }
 
     private void close() {
         try { if (socket != null) socket.close(); } catch (IOException ignored) { }
-        socket = null; in = null; out = null;
+        if (ble != null) ble.close();
+        socket = null; ble = null; in = null; out = null;
         synchronized (values) { values.clear(); }
     }
 
@@ -599,6 +702,20 @@ final class Obd {
                 } catch (Exception ignored) { }
             }
             o.put("devices", devs);
+            if (addr.length() > 0 && !o.has("device") && prefs.getString("name", null) != null) o.put("device", prefs.getString("name", null));
+            JSONArray le = new JSONArray();
+            synchronized (bleFound) {
+                List<String[]> sorted = new ArrayList<>(bleFound);
+                java.util.Collections.sort(sorted, new java.util.Comparator<String[]>() {
+                    @Override public int compare(String[] a, String[] b) {
+                        boolean oa = obdName(a[0]), ob = obdName(b[0]);
+                        if (oa != ob) return oa ? -1 : 1;
+                        return Integer.parseInt(b[2]) - Integer.parseInt(a[2]);
+                    }
+                });
+                for (String[] f : sorted) le.put(new JSONObject().put("name", f[0]).put("address", f[1]).put("rssi", Integer.parseInt(f[2])).put("obd", obdName(f[0])));
+            }
+            o.put("ble", le).put("bleScan", bleScan).put("type", prefs.getString("type", "classic"));
             return o.toString();
         } catch (Exception e) {
             return "{}";

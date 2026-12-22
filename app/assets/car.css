@@ -707,7 +707,7 @@ body.obd-open .ob-panel { transform: translate(-50%, -50%); }
 .ob-msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
 .ob-msg p { font-size: 24px; line-height: 1.45; max-width: 760px; margin: 0; }
 .ob-msg .xf-btns { justify-content: center; }
-.ob-pick { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.ob-pick { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .ob-devs { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 84px; gap: 12px; align-content: start; }
 .ob-dev { border-radius: 22px; padding: 12px 18px; background: rgba(255,255,255,0.1); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; text-align: start; min-width: 0; }
 .ob-dev b { font-size: 19px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -111,6 +111,10 @@
       obPerm: "MK Car Helper needs permission to use Bluetooth.", obAllow: "Allow",
       obPick: "Choose your OBD2 adapter", obPickHint: "Plug the ELM327 Bluetooth adapter into the OBD port (usually under the steering wheel, on the left), start the car, then pair it in Bluetooth settings (PIN 1234 or 0000). Pick the Bluetooth version, not Wi-Fi: Wi-Fi adapters cut this screen off the internet.",
       obNoPaired: "No paired devices yet.", obBtSettings: "Bluetooth settings",
+      obBle: "Bluetooth LE adapter (no pairing)", obBleHint: "Some adapters (often sold for iPhone) don't pair in Bluetooth settings. Find them here: the adapter must be plugged in with the car on.",
+      obBleFind: "Find Bluetooth LE adapter", obBleAgain: "Search again", obBleScanning: "Searching…", obBleNone: "No Bluetooth LE adapter found. Check it's plugged in and the car is on, then search again.",
+      obBleLocation: "Turn on Location in Android settings: Android needs it to search for Bluetooth LE devices.", obBlePerm: "Allow MK Car Helper to find nearby devices, then search again.",
+      obBleOld: "Update MK Car Helper to 1.5 to use Bluetooth LE adapters.", obBleNo: "This screen has no Bluetooth LE.",
       obConnecting: (d) => `Connecting to ${d}…`, obNoEcu: "The adapter is connected, but the car isn't answering. Turn the ignition on.",
       obError: "Can't reach the adapter. Trying again…", obPaused: "Disconnected", obLive: (d) => `Live from ${d}`,
       obReadOnly: "Car status only reads the car. The one thing it sends is “clear fault codes”, when you ask.",
@@ -205,6 +209,10 @@
       obPerm: "يحتاج MK Car Helper إذنًا لاستخدام البلوتوث.", obAllow: "سماح",
       obPick: "اختر قطعة OBD2", obPickHint: "ركّب قطعة ELM327 بلوتوث في منفذ OBD (غالبًا تحت المقود على اليسار)، وشغّل السيارة، ثم اقرنها من إعدادات البلوتوث (الرمز 1234 أو 0000). اختر نسخة البلوتوث وليس Wi-Fi، لأن نسخة Wi-Fi تقطع الإنترنت عن الشاشة.",
       obNoPaired: "لا توجد أجهزة مقترنة بعد.", obBtSettings: "إعدادات البلوتوث",
+      obBle: "قطعة بلوتوث LE (بدون اقتران)", obBleHint: "بعض القطع (غالبًا المخصصة للآيفون) لا تقترن من إعدادات البلوتوث. ابحث عنها هنا: يجب أن تكون القطعة مركّبة والسيارة تعمل.",
+      obBleFind: "البحث عن قطعة بلوتوث LE", obBleAgain: "ابحث مجددًا", obBleScanning: "جارٍ البحث…", obBleNone: "لم يتم العثور على قطعة بلوتوث LE. تأكد أنها مركّبة والسيارة تعمل، ثم ابحث مجددًا.",
+      obBleLocation: "شغّل الموقع من إعدادات أندرويد: يحتاجه أندرويد للبحث عن أجهزة بلوتوث LE.", obBlePerm: "اسمح لـ MK Car Helper بالعثور على الأجهزة القريبة، ثم ابحث مجددًا.",
+      obBleOld: "حدّث MK Car Helper إلى 1.5 لاستخدام قطع بلوتوث LE.", obBleNo: "هذه الشاشة لا تدعم بلوتوث LE.",
       obConnecting: (d) => `جارٍ الاتصال بـ ${d}…`, obNoEcu: "القطعة متصلة لكن السيارة لا تستجيب. شغّل كهرباء السيارة.",
       obError: "تعذّر الوصول إلى القطعة. جارٍ إعادة المحاولة…", obPaused: "غير متصل", obLive: (d) => `مباشر من ${d}`,
       obReadOnly: "حالة السيارة تقرأ فقط. الأمر الوحيد الذي ترسله هو «مسح رموز الأعطال» عندما تطلبه.",
@@ -2380,9 +2388,14 @@
     else if (st === "permission") body = obMessage(T("obPerm"), obBtn("allow", T("obAllow"), true));
     else if (st === "nodevice" || obShowDevices) {
       const list = (obd.devices || []).map((d) => `<button class="ob-dev${d.address === obd.address ? " on" : ""}" data-ob="pick" data-a="${escapeHtml(d.address)}"><b>${escapeHtml(d.name)}</b><span>${escapeHtml(d.address)}</span></button>`).join("");
+      const bs = obd.bleScan || "", le = (obd.ble || []).map((d) => `<button class="ob-dev${d.address === obd.address ? " on" : ""}" data-ob="pick" data-a="ble:${escapeHtml(d.address)}"><b>${escapeHtml(d.name)}</b><span>${escapeHtml(d.address)} · BLE</span></button>`).join("");
+      const bleNote = sup < 3 ? T("obBleOld") : bs === "scanning" ? T("obBleScanning") : bs === "location" ? T("obBleLocation") : bs === "permission" ? T("obBlePerm")
+        : bs === "unsupported" ? T("obBleNo") : bs === "done" && !le ? T("obBleNone") : "";
       body = `<div class="ob-pick"><div class="ob-h">${escapeHtml(T("obPick"))}</div><p class="ob-hint">${escapeHtml(T("obPickHint"))}</p>
         <div class="ob-devs">${list || `<div class="ob-none">${escapeHtml(T("obNoPaired"))}</div>`}</div>
-        <div class="xf-btns">${obBtn("btsettings", T("obBtSettings"))}${obShowDevices && st !== "nodevice" ? obBtn("back", "✕") : ""}</div></div>`;
+        <div class="ob-h">${escapeHtml(T("obBle"))}</div><p class="ob-hint">${escapeHtml(T("obBleHint"))}</p>
+        ${le ? `<div class="ob-devs">${le}</div>` : ""}${bleNote ? `<p class="ob-hint">${escapeHtml(bleNote)}</p>` : ""}
+        <div class="xf-btns">${sup < 3 ? obBtn("updates", T("obUpdates")) : bs === "scanning" ? "" : obBtn("scanble", T(bs ? "obBleAgain" : "obBleFind"), !list && !le)}${obBtn("btsettings", T("obBtSettings"))}${obShowDevices && st !== "nodevice" ? obBtn("back", "✕") : ""}</div></div>`;
     } else {
       sub = st === "connected" ? T("obLive", dev) : st === "connecting" ? T("obConnecting", dev) : st === "noecu" ? T("obNoEcu")
         : st === "error" ? T("obError") : st === "off" ? T("obPaused") : "";
@@ -2424,6 +2437,7 @@
     else if (a === "bton") { try { TV.setBluetooth(true); } catch (e2) {} setTimeout(() => obdCmd("connect"), 2500); }
     else if (a === "allow") { try { TV.obdSetup(); } catch (e2) {} }
     else if (a === "btsettings") { try { TV.bluetoothSettings(); } catch (e2) {} }
+    else if (a === "scanble") { obd.bleScan = "scanning"; obBleAsked = true; obdCmd("scanBle"); }
     else if (a === "pick") { obShowDevices = false; obd.status = "connecting"; obd.address = b.dataset.a; obd.device = b.querySelector("b").textContent; obdCmd("pick", b.dataset.a); }
     else if (a === "change") { obShowDevices = true; }
     else if (a === "back") { obShowDevices = false; }
@@ -2444,7 +2458,7 @@
   $("dvCar").addEventListener("click", openObd);
   // The Drive map's chip: engine temperature, battery and fuel, red when something's wrong.
   function renderCarChip() {
-    const v = obd.values || {}, on = obd.status === "connected" && obdSupport() === 2;
+    const v = obd.values || {}, on = obd.status === "connected" && obdSupport() >= 2;
     $("dvCar").hidden = !on;
     if (!on) return;
     const parts = [];
@@ -2457,17 +2471,21 @@
     $("dvCar").classList.toggle("bad", !!bad);
     $("dvCar").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13l1.8-5a2 2 0 0 1 1.9-1.4h9.6a2 2 0 0 1 1.9 1.4l1.8 5v4h-17z"/></svg>${parts.join("")}`;
   }
+  // "Find Bluetooth LE adapter" without the scan permission yet: the helper asks for it, then searches.
+  let obBleAsked = false;
   window.onObd = () => {
     const before = obd.cleared;
     readObd();
     if (obClearPending && obd.cleared) { toast(T(obd.cleared === "ok" ? "obCleared" : "obClearFail")); obClearPending = false; }
+    if (obBleAsked && obd.bleScan === "permission") { obBleAsked = false; try { TV.obdSetup(); } catch (e) {} }
+    if (obd.bleScan && obd.bleScan !== "scanning" && obd.bleScan !== "permission") obBleAsked = false;
     if (has("obd-open")) renderObd();
     renderCarChip();
   };
   window.onObdAlert = (text) => { if (text) toast(text); };
   // Keep the chip fresh while Drive is on screen.
-  setInterval(() => { if (!paused && screen === 1 && obdSupport() === 2) obdCmd("state"); }, 9000);
-  setTimeout(() => { readObd(); renderCarChip(); if (obdSupport() === 2) obdCmd("state"); }, 1500);
+  setInterval(() => { if (!paused && screen === 1 && obdSupport() >= 2) obdCmd("state"); }, 9000);
+  setTimeout(() => { readObd(); renderCarChip(); if (obdSupport() >= 2) obdCmd("state"); }, 1500);
 
   /* ---------------- toast: a short note at the bottom ---------------- */
   let toastTimer = null;
