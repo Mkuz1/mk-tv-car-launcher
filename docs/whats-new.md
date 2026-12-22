@@ -1,4 +1,8 @@
-### What's new (2.10.5)
+### What's new (2.10.6)
+
+- Car: **Update now downloads MK Car Helper too** when it has a new version: both APKs are saved in Download before the file manager opens. Install MK Car Helper first, then the launcher.
+
+### 2.10.5
 
 - Car: **Car status redesigned.** An overview with your car's health at a glance (all good, fix soon, or stop safely) and gauges for engine temperature, battery, RPM and fuel; an **Issues** tab that explains every fault code and warning in plain **Arabic** or English: how serious it is, whether you can keep driving, what it means, the usual causes and what to do; plus all readings and the adapter settings in their own tabs.
 

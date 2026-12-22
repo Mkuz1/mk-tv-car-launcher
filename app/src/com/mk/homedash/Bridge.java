@@ -585,7 +585,7 @@ public class Bridge {
         try {
             Updater u = updater();
             return new JSONObject().put("can", u != null && u.available()).put("version", Updater.installedName(context, context.getPackageName()))
-                    .put("code", Updater.installedCode(context, context.getPackageName())).toString();
+                    .put("code", Updater.installedCode(context, context.getPackageName())).put("all", true).toString();
         } catch (Exception e) {
             return "{}";
         }
@@ -601,7 +601,9 @@ public class Bridge {
     @JavascriptInterface
     public void installUpdate(String which) {
         Updater u = updater();
-        if (u != null && u.available()) u.install("helper".equals(which) ? SplitReceiver.PACKAGE : context.getPackageName());
+        if (u == null || !u.available()) return;
+        if ("all".equals(which)) u.installAll();
+        else u.install("helper".equals(which) ? SplitReceiver.PACKAGE : context.getPackageName());
     }
 
     /** When the last split-screen pair was opened (ms). */

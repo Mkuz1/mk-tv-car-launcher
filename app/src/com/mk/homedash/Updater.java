@@ -111,6 +111,17 @@ final class Updater {
         return o;
     }
 
+    /**
+     * Car: saves every newer APK (MK Car Helper first, then this launcher) to Download in one go,
+     * then opens the file manager once. Done in one job because opening the file manager sends
+     * this app to the background, where its page sleeps and could not ask for the next one.
+     */
+    void installAll() {
+        if (busy) return;
+        if (canInstall()) { install(context.getPackageName()); return; }
+        saveForManualInstall(null);
+    }
+
     /** Downloads and installs the newest APK for pkg (this app, or the helper). */
     void install(final String pkg) {
         if (busy) return;
@@ -144,8 +155,11 @@ final class Updater {
         }).start();
     }
 
-    /** Car: the checked APK goes to Download, then the file manager (or the Downloads app) opens. */
-    private void saveForManualInstall(final String pkg) {
+    /**
+     * Car: the checked APK goes to Download, then the file manager (or the Downloads app) opens.
+     * With pkg null: every package with a newer version (the helper if installed, then this app).
+     */
+    private void saveForManualInstall(final String only) {
         if (android.os.Build.VERSION.SDK_INT < 29 && context instanceof android.app.Activity
                 && context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             ((android.app.Activity) context).requestPermissions(new String[] {android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 9);
@@ -158,18 +172,33 @@ final class Updater {
                 try {
                     JSONObject v = new JSONObject(new String(fetch(VERSIONS), "UTF-8"));
                     String tag = v.getString("tag");
-                    JSONObject a = v.getJSONObject("apps").getJSONObject(pkg);
-                    String file = a.getString("file"), sha = a.optString("sha256").toLowerCase(Locale.US);
+                    JSONObject apps = v.getJSONObject("apps");
+                    java.util.List<String> pkgs = new java.util.ArrayList<String>();
+                    if (only != null) pkgs.add(only);
+                    else for (String p : new String[] {SplitReceiver.PACKAGE, context.getPackageName()}) {
+                        JSONObject a = apps.optJSONObject(p);
+                        long have = installedCode(context, p);
+                        if (a != null && have >= 0 && a.optLong("code") > have) pkgs.add(p);
+                    }
+                    if (pkgs.isEmpty()) pkgs.add(context.getPackageName());
                     File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
                     dir.mkdirs();
-                    File apk = new File(dir, file), part = new File(dir, file + ".part");
-                    download("https://github.com/" + REPO + "/releases/download/" + tag + "/" + file, part);
-                    if (!sha.isEmpty() && !sha.equals(sha256(part))) { part.delete(); throw new Exception("the download is damaged; try again"); }
-                    apk.delete();
-                    if (!part.renameTo(apk)) throw new Exception("can't save " + file);
-                    android.media.MediaScannerConnection.scanFile(context, new String[] {apk.getAbsolutePath()}, null, null);
+                    StringBuilder paths = new StringBuilder();
+                    for (int k = 0; k < pkgs.size(); k++) {
+                        JSONObject a = apps.getJSONObject(pkgs.get(k));
+                        String file = a.getString("file"), sha = a.optString("sha256").toLowerCase(Locale.US);
+                        File apk = new File(dir, file), part = new File(dir, file + ".part");
+                        if (pkgs.size() > 1) status("step", (k + 1) + "/" + pkgs.size() + "/" + pkgs.get(k));
+                        download("https://github.com/" + REPO + "/releases/download/" + tag + "/" + file, part);
+                        if (!sha.isEmpty() && !sha.equals(sha256(part))) { part.delete(); throw new Exception("the download is damaged; try again"); }
+                        apk.delete();
+                        if (!part.renameTo(apk)) throw new Exception("can't save " + file);
+                        android.media.MediaScannerConnection.scanFile(context, new String[] {apk.getAbsolutePath()}, null, null);
+                        if (paths.length() > 0) paths.append('\n');
+                        paths.append(apk.getAbsolutePath());
+                    }
                     busy = false;
-                    status("saved", apk.getAbsolutePath());
+                    status("saved", paths.toString());
                     openFileManager();
                 } catch (Exception e) {
                     busy = false;

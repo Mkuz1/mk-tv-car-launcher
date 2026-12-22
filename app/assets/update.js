@@ -21,6 +21,8 @@
       ready: "Ready to install", saved: (f) => `Saved in Download: ${f}`,
       openIt: "Open it in your file manager (ES Explorer) to install, as you installed the app.",
       storage: "Allow storage access (Android just asked), then tap Update again.",
+      step: (n, k, t) => `${n} (${k} of ${t})`,
+      order: "Install MK Car Helper first, then MK Car Launcher.", openThem: "Open them in your file manager (ES Explorer) to install, as you installed the apps.",
     },
     ar: {
       title: "تحديث متوفر", latest: "لديك أحدث إصدار", checking: "جارٍ البحث عن تحديثات…",
@@ -32,6 +34,8 @@
       ready: "جاهز للتثبيت", saved: (f) => `حُفظ في مجلد التنزيلات: ${f}`,
       openIt: "افتحه بمدير الملفات (ES Explorer) لتثبيته، كما ثبّت التطبيق أول مرة.",
       storage: "اسمح بالوصول إلى التخزين (طلبه Android الآن)، ثم اضغط تحديث مرة أخرى.",
+      step: (n, k, t) => `${n} (${k} من ${t})`,
+      order: "ثبّت MK Car Helper أولاً، ثم MK Car Launcher.", openThem: "افتحهما بمدير الملفات (ES Explorer) لتثبيتهما، كما ثبّت التطبيقين أول مرة.",
     },
   };
   const T = (k, ...a) => { const v = S[ar() ? "ar" : "en"][k]; return typeof v === "function" ? v(...a) : v; };
@@ -114,8 +118,12 @@
     // The helper first: updating this app ends it.
     queue = [];
     saved = [];
-    if (info && info.helper && info.helper.newer) queue.push("helper");
-    if (info && info.self && info.self.newer) queue.push("self");
+    // One job in the app for everything that's newer (the car saves them all, then opens the file manager once).
+    if (me.all) queue.push("all");
+    else {
+      if (info && info.helper && info.helper.newer) queue.push("helper");
+      if (info && info.self && info.self.newer) queue.push("self");
+    }
     next();
   }
   function next() {
@@ -131,14 +139,18 @@
       const l = card.querySelector(".u-l");
       if (l) l.textContent = T("downloading", p);
       if (bar && p >= 0) bar.style.width = p + "%";
+    } else if (s.state === "step") {
+      const [k, t, pkg] = String(s.detail || "").split("/");
+      show(T("title"), [T("downloading", -1), T("step", NAMES[pkg] || pkg, k, t)], [[T("later"), hide]], true);
     } else if (s.state === "installing") {
       show(T("title"), [T("installing")], [[T("close"), hide]], true);
       if (card.querySelector(".u-bar b")) card.querySelector(".u-bar b").style.width = "100%";
     } else if (s.state === "saved") {
       // Car: the APK waits in Download for the file manager.
-      saved.push(String(s.detail || "").split("/").pop());
+      for (const p of String(s.detail || "").split("\n")) if (p) saved.push(p.split("/").pop());
       if (queue.length) return next();
-      show(T("ready"), saved.map((f) => T("saved", f)).concat(T("openIt")), [[T("close"), hide, true]]);
+      const both = saved.some((f) => /split-helper/.test(f)) && saved.length > 1;
+      show(T("ready"), saved.map((f) => T("saved", f)).concat(both ? [T("order"), T("openThem")] : T("openIt")), [[T("close"), hide, true]]);
     } else if (s.state === "storage") {
       show(T("title"), [T("storage")], [[T("later"), hide], [T("update"), start, true]]);
     } else if (s.state === "permission") {
