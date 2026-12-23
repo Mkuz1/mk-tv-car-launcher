@@ -234,21 +234,24 @@ final class Obd {
         BluetoothDevice d = bt.getRemoteDevice(prefs.getString("address", ""));
         int type = BluetoothDevice.DEVICE_TYPE_UNKNOWN;
         try { type = d.getType(); } catch (Exception ignored) { }
-        if ("ble".equals(prefs.getString("type", "")) || type == BluetoothDevice.DEVICE_TYPE_LE) { connectBle(d); return; }
+        String picked = prefs.getString("type", "");
+        if ("ble".equals(picked) || (type == BluetoothDevice.DEVICE_TYPE_LE && !"classic".equals(picked))) { connectBle(d); return; }
         stage = "link";
         int bond = BluetoothDevice.BOND_NONE;
         try { bond = d.getBondState(); } catch (Exception ignored) { }
         note("opening Bluetooth to " + d.getAddress() + (bond == BluetoothDevice.BOND_BONDED ? " (paired)" : " (not paired)"));
         IOException last = null;
-        String[] how = {"secure", "insecure", "channel 1"};
-        for (int attempt = 0; attempt < 3; attempt++) {
+        String[] how = {"secure", "insecure", "channel 1", "insecure channel 1", "secure, again"};
+        for (int attempt = 0; attempt < how.length; attempt++) {
+            if (attempt > 0) { try { Thread.sleep(1200); } catch (InterruptedException ignored) { } } // the stack needs a moment after a failed try
             BluetoothSocket s = null;
             final Thread me = Thread.currentThread();
             try {
-                if (attempt == 0) s = d.createRfcommSocketToServiceRecord(SPP);
+                if (attempt == 0 || attempt == 4) s = d.createRfcommSocketToServiceRecord(SPP);
                 else if (attempt == 1) s = d.createInsecureRfcommSocketToServiceRecord(SPP);
-                else s = (BluetoothSocket) d.getClass().getMethod("createRfcommSocket", int.class).invoke(d, 1);
-                note("try " + (attempt + 1) + " of 3 (" + how[attempt] + ")");
+                else if (attempt == 2) s = (BluetoothSocket) d.getClass().getMethod("createRfcommSocket", int.class).invoke(d, 1);
+                else s = (BluetoothSocket) d.getClass().getMethod("createInsecureRfcommSocket", int.class).invoke(d, 1);
+                note("try " + (attempt + 1) + " of " + how.length + " (" + how[attempt] + ")");
                 // Some head units' Bluetooth never returns from connect(): give each try 15 s.
                 final BluetoothSocket fs = s;
                 final boolean[] done = {false};
@@ -273,14 +276,27 @@ final class Obd {
             } catch (Exception e) {
                 last = e instanceof IOException ? (IOException) e : new IOException(e.toString());
                 note("try " + (attempt + 1) + " failed: " + last.getMessage());
+                if (prefs.getBoolean("paused", false)) break;
                 try { if (s != null) s.close(); } catch (IOException ignored) { }
             }
         }
-        // A paired adapter that only speaks Bluetooth LE (or both): try that before giving up.
-        if (type != BluetoothDevice.DEVICE_TYPE_CLASSIC && Build.VERSION.SDK_INT >= 21) {
-            try { connectBle(d); return; } catch (IOException e) { Log.w(TAG, "ble fallback: " + e); }
+        // A paired adapter that also speaks Bluetooth LE: try that before giving up. Not for a device
+        // of unknown type (head units often say that of a classic adapter), and the classic error is
+        // the one reported.
+        if ((type == BluetoothDevice.DEVICE_TYPE_DUAL || type == BluetoothDevice.DEVICE_TYPE_LE) && Build.VERSION.SDK_INT >= 21) {
+            try { connectBle(d); return; } catch (IOException e) { note("Bluetooth LE also failed: " + e.getMessage()); }
         }
-        throw last != null ? last : new IOException("connect failed");
+        throw new IOException(plain(last != null ? last.getMessage() : "connect failed"));
+    }
+
+    /** Android's Bluetooth errors, in words a driver can act on. */
+    private static String plain(String m) {
+        String l = m == null ? "" : m.toLowerCase(Locale.ROOT);
+        if (l.contains("read failed") || l.contains("socket might closed") || l.contains("connection refused") || l.contains("service discovery"))
+            return "the adapter refused the connection: is it powered (ignition on) and not connected to another phone or app?";
+        if (l.contains("timeout") || l.contains("timed out") || l.contains("no answer")) return "the adapter didn't answer: is it plugged in and the ignition on?";
+        if (l.contains("host is down")) return "the adapter is out of reach or switched off";
+        return m;
     }
 
     private void connectBle(BluetoothDevice d) throws IOException {

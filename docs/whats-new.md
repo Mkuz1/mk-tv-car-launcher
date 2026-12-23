@@ -1,4 +1,8 @@
-### What's new (2.10.7)
+### What's new (2.10.8)
+
+- Car: Car status **tries harder to connect to classic Bluetooth adapters** (five ways, a moment apart) and shows the real reason when it can't, in Arabic or English, instead of "BLE connect timed out". Needs MK Car Helper 1.5.2.
+
+### 2.10.7
 
 - Car: **Car status shows how connecting is going**: step 1 (Bluetooth to the adapter), step 2 (the adapter answers) and step 3 (the car answers), with tips for the step it's stuck on and a connection log on the Adapter tab. MK Car Helper 1.5.1 also stops a try that hangs after 15 seconds and moves on to the next way of connecting. Update both.
 

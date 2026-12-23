@@ -112,7 +112,7 @@
       odLiveTag: "From the live readings", odNone: "Nothing to fix. The car is checked for new fault codes every 30 seconds.", odType: "Connection", odClassic: "Bluetooth", odBleType: "Bluetooth LE",
       odVin: "VIN", odStatus: "Status", odElm: "Adapter chip", odLog: "Connection log", odTips: "If it doesn't connect",
       stLink: "Step 1 of 3: opening Bluetooth to the adapter…", stAdapter: "Step 2 of 3: the adapter is connected, checking it answers…", stCar: "Step 3 of 3: the adapter works, looking for the car…",
-      tipsLink: ["Turn the ignition on (or start the engine): most adapters only wake up then; its light should be on.", "Close any other OBD app, and make sure your phone isn't connected to the adapter: it talks to one device at a time.", "Some head units have their own OBD app in their Bluetooth app that grabs the adapter: turn that off.", "Still nothing: unplug the adapter for 10 seconds, plug it back in, and in Bluetooth settings remove it and pair it again (PIN 1234 or 0000)."],
+      tipsLink: ["Turn the ignition on (or start the engine): most adapters only wake up then; its light should be on.", "Close any other OBD app, and make sure your phone isn't connected to the adapter: it talks to one device at a time.", "Some head units have their own OBD app in their Bluetooth app that grabs the adapter: turn that off.", "Some head units can only hold one Bluetooth connection: disconnect your phone from the screen for a moment and see if the adapter connects.", "Still nothing: unplug the adapter for 10 seconds, plug it back in, and in Bluetooth settings remove it and pair it again (PIN 1234 or 0000)."],
       tipsAdapter: ["Unplug the adapter for 10 seconds and plug it back in.", "Some very cheap clones don't answer properly: another adapter may be needed."],
       tipsCar: ["Turn the ignition fully on or start the engine.", "Check the adapter is pushed all the way into the OBD port.", "Cars older than 2001 (petrol) or 2004 (diesel) may not support OBD2."], odAlso: (n) => `and ${n} more`,
       obAdapter: "Adapter", obChange: "Change adapter", obConnect: "Connect", obDisconnect: "Disconnect", obVoiceOn: "Spoken alerts: on", obVoiceOff: "Spoken alerts: off",
@@ -222,7 +222,7 @@
       odLiveTag: "من القراءات المباشرة", odNone: "لا شيء يحتاج إصلاحًا. تُفحص السيارة بحثًا عن أعطال جديدة كل 30 ثانية.", odType: "الاتصال", odClassic: "بلوتوث", odBleType: "بلوتوث LE",
       odVin: "رقم الشاصي", odStatus: "الحالة", odElm: "شريحة القطعة", odLog: "سجل الاتصال", odTips: "إذا لم يتصل",
       stLink: "الخطوة 1 من 3: فتح البلوتوث مع القطعة…", stAdapter: "الخطوة 2 من 3: القطعة متصلة، جارٍ التأكد أنها تستجيب…", stCar: "الخطوة 3 من 3: القطعة تعمل، جارٍ البحث عن السيارة…",
-      tipsLink: ["شغّل كهرباء السيارة (أو المحرك): أغلب القطع لا تعمل إلا عندها، ويجب أن يضيء ضوؤها.", "أغلق أي تطبيق OBD آخر وتأكد أن هاتفك غير متصل بالقطعة: فهي تتصل بجهاز واحد فقط.", "بعض الشاشات فيها تطبيق OBD خاص داخل تطبيق البلوتوث يحجز القطعة: أوقفه.", "إذا لم ينجح: افصل القطعة 10 ثوانٍ ثم أعد تركيبها، واحذفها من إعدادات البلوتوث واقرنها من جديد (الرمز 1234 أو 0000)."],
+      tipsLink: ["شغّل كهرباء السيارة (أو المحرك): أغلب القطع لا تعمل إلا عندها، ويجب أن يضيء ضوؤها.", "أغلق أي تطبيق OBD آخر وتأكد أن هاتفك غير متصل بالقطعة: فهي تتصل بجهاز واحد فقط.", "بعض الشاشات فيها تطبيق OBD خاص داخل تطبيق البلوتوث يحجز القطعة: أوقفه.", "بعض الشاشات لا تحتمل إلا اتصال بلوتوث واحدًا: افصل هاتفك عن الشاشة قليلًا وجرّب هل تتصل القطعة.", "إذا لم ينجح: افصل القطعة 10 ثوانٍ ثم أعد تركيبها، واحذفها من إعدادات البلوتوث واقرنها من جديد (الرمز 1234 أو 0000)."],
       tipsAdapter: ["افصل القطعة 10 ثوانٍ ثم أعد تركيبها.", "بعض القطع المقلّدة الرخيصة جدًا لا تستجيب جيدًا، وقد تحتاج قطعة أخرى."],
       tipsCar: ["شغّل كهرباء السيارة بالكامل أو المحرك.", "تأكد أن القطعة مركّبة بالكامل في منفذ OBD.", "السيارات الأقدم من 2001 (بنزين) أو 2004 (ديزل) قد لا تدعم OBD2."], odAlso: (n) => (n === 1 ? "ومشكلة أخرى" : `و${n} مشاكل أخرى`),
       obAdapter: "القطعة", obChange: "تغيير القطعة", obConnect: "اتصال", obDisconnect: "قطع الاتصال", obVoiceOn: "التنبيه الصوتي: يعمل", obVoiceOff: "التنبيه الصوتي: متوقف",
@@ -2435,6 +2435,14 @@
       <circle class="fg" cx="90" cy="90" r="${r}" stroke-dasharray="${(arc * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 90 90)"/></svg>
       <div class="od-gv"><b>${txt}</b><small>${escapeHtml(unit)}</small></div></div><span>${escapeHtml(label)}</span></div>`;
   }
+  // The helper's reasons, in the page's language.
+  const OB_ERR_AR = [
+    [/refused the connection/, "القطعة رفضت الاتصال: هل هي تعمل (كهرباء السيارة مشغّلة) وغير متصلة بهاتف أو تطبيق آخر؟"],
+    [/didn't answer: is it plugged/, "القطعة لا تستجيب: هل هي مركّبة وكهرباء السيارة مشغّلة؟"],
+    [/out of reach/, "القطعة بعيدة أو مطفأة"],
+    [/connected but doesn't answer/, "القطعة متصلة لكنها لا تستجيب"],
+  ];
+  const obErr = (e) => { if (lang !== "ar" || !e) return e || ""; const m = OB_ERR_AR.find(([r]) => r.test(e)); return m ? m[1] : e; };
   const obStageText = () => ({ link: T("stLink"), adapter: T("stAdapter"), car: T("stCar") })[obd.stage] || "";
   function obTips(st) {
     const k = st === "noecu" ? "tipsCar" : obd.stage === "adapter" ? "tipsAdapter" : obd.stage === "car" ? "tipsCar" : "tipsLink";
@@ -2450,7 +2458,7 @@
     if (obTab === "home") {
       const n = issues.length, top = issues[0];
       const head = st !== "connected" ? sub : !n ? T("odOk") : worst === "stop" ? T("odStop") : worst === "soon" ? T("odSoon", issues.filter((x) => x.sev !== "later").length) : T("odLater", n);
-      const line = st !== "connected" ? (st === "connecting" ? obStageText() : st === "error" && obd.error ? obd.error : "") : !n ? T("odOkSub") : top.title + (n > 1 ? " · " + T("odAlso", n - 1) : "");
+      const line = st !== "connected" ? (st === "connecting" ? obStageText() : st === "error" && obd.error ? obErr(obd.error) : "") : !n ? T("odOkSub") : top.title + (n > 1 ? " · " + T("odAlso", n - 1) : "");
       const icon = st !== "connected" ? SEV_ICON.wait : SEV_ICON[worst];
       const batt = vals.battery != null ? vals.battery : vals.ecuVolt;
       const mins = obd.scannedAt ? Math.floor((Date.now() - obd.scannedAt) / 60000) : -1;
@@ -2458,8 +2466,8 @@
         <div class="od-health sev-${st === "connected" ? worst : "wait"}"><div class="od-hi">${icon}</div><h2>${escapeHtml(head)}</h2>${line ? `<p>${escapeHtml(line)}</p>` : ""}
           ${top ? `<p class="od-hd">${escapeHtml(top.drive)}</p>` : ""}
           ${st !== "connected" && st !== "off" ? `<ul class="od-tips">${obTips(st).slice(0, 2).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""}
-          <div class="od-hb">${n ? obBtn("tab", T("odSee"), true, 'data-v="issues"') : ""}<span class="ob-mil${obd.mil ? " on" : ""}">${escapeHtml(T(obd.mil ? "obMilOn" : "obMilOff"))}</span></div>
-          <small>${escapeHtml(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</small></div>
+          <div class="od-hb">${n ? obBtn("tab", T("odSee"), true, 'data-v="issues"') : ""}${st === "connected" ? `<span class="ob-mil${obd.mil ? " on" : ""}">${escapeHtml(T(obd.mil ? "obMilOn" : "obMilOff"))}</span>` : ""}</div>
+          ${st === "connected" ? `<small>${escapeHtml(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</small>` : ""}</div>
         <div class="od-gauges">${gauge(T("obCoolant"), vals.coolant, "°C", 40, 130, obLevel("coolant", vals.coolant, vals))}${gauge(T("obBattery"), batt, "V", 10, 16, obLevel("battery", batt, vals), 1)}
           ${gauge(T("obRpm"), vals.rpm, "rpm", 0, 7000, "")}${gauge(T("obFuel"), vals.fuel, "%", 0, 100, obLevel("fuel", vals.fuel, vals))}</div>
         <div class="od-strip">${[["speed", "obSpeed", "km/h"], ["oil", "obOil", "°C"], ["load", "obLoad", "%"], ["intake", "obIntake", "°C"], ["ambient", "obAmbient", "°C"], ["odometer", "obOdometer", "km"]]
@@ -2489,7 +2497,7 @@
     } else {
       const row = (k, v) => `<div class="cs-item"><div><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div></div>`;
       main = `<div class="od-adapter"><div class="cs-list">${row(T("obAdapter"), dev + (obd.address ? "  ·  " + obd.address : ""))}${row(T("odType"), obd.type === "ble" ? T("odBleType") : T("odClassic"))}
-          ${row(T("odStatus"), (st === "connecting" && obStageText()) || (st === "error" && obd.error) || sub || "–")}${obd.elm ? row(T("odElm"), obd.elm) : ""}${obd.vin ? row(T("odVin"), obd.vin) : ""}</div>
+          ${row(T("odStatus"), (st === "connecting" && obStageText()) || (st === "error" && obErr(obd.error)) || sub || "–")}${obd.elm ? row(T("odElm"), obd.elm) : ""}${obd.vin ? row(T("odVin"), obd.vin) : ""}</div>
         ${st !== "connected" && st !== "off" ? `<div class="od-help"><h4>${escapeHtml(T("odTips"))}</h4><ul>${obTips(st).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>` : ""}
         ${(obd.log || []).length ? `<div class="od-log"><h4>${escapeHtml(T("odLog"))}</h4><pre>${escapeHtml(obd.log.slice(-10).join("\n"))}</pre></div>` : ""}
         <div class="xf-btns">${obBtn("voice", T(obd.voice === false ? "obVoiceOff" : "obVoiceOn"))}${obBtn("change", T("obChange"))}${st === "off" ? obBtn("connect", T("obConnect"), true) : obBtn("disconnect", T("obDisconnect"))}</div>

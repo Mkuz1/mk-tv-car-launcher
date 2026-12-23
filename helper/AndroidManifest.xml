@@ -9,8 +9,8 @@
      APK because some head units refuse apps that declare an accessibility service. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mk.splithelper"
-    android:versionCode="9"
-    android:versionName="1.5.1">
+    android:versionCode="10"
+    android:versionName="1.5.2">
 
     <!-- Car health: the ELM327 OBD2 adapter over classic Bluetooth (paired) or Bluetooth LE,
          and its spoken alerts as notifications. -->
