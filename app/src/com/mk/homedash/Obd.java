@@ -64,6 +64,16 @@ final class Obd {
     private Thread worker;
 
     // State shown in the launcher.
+    // Where connecting has got to (link | adapter | car), the adapter's own name (ATZ), and a short log
+    // of the last steps, shown on the Adapter tab so a failing connection can be explained.
+    private volatile String stage = "", elm = "";
+    private final java.util.LinkedList<String> log = new java.util.LinkedList<>();
+    private void note(String m) {
+        String t = new java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(new java.util.Date());
+        synchronized (log) { log.addLast(t + "  " + m); while (log.size() > 14) log.removeFirst(); }
+        Log.i(TAG, m);
+        send(true);
+    }
     private volatile String status = "off"; // off | nobt | btoff | permission | nodevice | connecting | noecu | connected | error
     private volatile String error = "";
     private final Map<String, Double> values = new HashMap<>();
@@ -164,13 +174,13 @@ final class Obd {
                 connect();
                 backoff = 3000;
                 if (!initAdapter()) {
-                    status = "noecu"; send(true);
+                    status = "noecu"; note("the car didn't answer (ignition off, or the adapter can't find the car's protocol)");
                     close();
                     sleepOrCommand(10000);
                     continue;
                 }
-                status = "connected"; error = ""; connectedAt = System.currentTimeMillis();
-                send(true);
+                status = "connected"; error = ""; stage = ""; connectedAt = System.currentTimeMillis();
+                note("connected to the car");
                 poll();
             } catch (StopException e) {
                 close(); // stop: the loop sees "paused"; reconnect: it connects again
@@ -179,7 +189,7 @@ final class Obd {
                 error = String.valueOf(e.getMessage());
                 status = "error";
                 close();
-                send(true);
+                note("failed: " + error + "; trying again in " + backoff / 1000 + " s");
                 sleepOrCommand(backoff);
                 backoff = Math.min(30000, backoff * 2);
             }
@@ -225,18 +235,44 @@ final class Obd {
         int type = BluetoothDevice.DEVICE_TYPE_UNKNOWN;
         try { type = d.getType(); } catch (Exception ignored) { }
         if ("ble".equals(prefs.getString("type", "")) || type == BluetoothDevice.DEVICE_TYPE_LE) { connectBle(d); return; }
+        stage = "link";
+        int bond = BluetoothDevice.BOND_NONE;
+        try { bond = d.getBondState(); } catch (Exception ignored) { }
+        note("opening Bluetooth to " + d.getAddress() + (bond == BluetoothDevice.BOND_BONDED ? " (paired)" : " (not paired)"));
         IOException last = null;
+        String[] how = {"secure", "insecure", "channel 1"};
         for (int attempt = 0; attempt < 3; attempt++) {
             BluetoothSocket s = null;
+            final Thread me = Thread.currentThread();
             try {
                 if (attempt == 0) s = d.createRfcommSocketToServiceRecord(SPP);
                 else if (attempt == 1) s = d.createInsecureRfcommSocketToServiceRecord(SPP);
                 else s = (BluetoothSocket) d.getClass().getMethod("createRfcommSocket", int.class).invoke(d, 1);
-                s.connect();
+                note("try " + (attempt + 1) + " of 3 (" + how[attempt] + ")");
+                // Some head units' Bluetooth never returns from connect(): give each try 15 s.
+                final BluetoothSocket fs = s;
+                final boolean[] done = {false};
+                Thread dog = new Thread(new Runnable() {
+                    @Override public void run() {
+                        try { Thread.sleep(15000); } catch (InterruptedException e) { return; }
+                        synchronized (done) { if (done[0]) return; done[0] = true; }
+                        try { fs.close(); } catch (Exception ignored) { }
+                    }
+                }, "MK OBD timeout");
+                dog.setDaemon(true);
+                dog.start();
+                try { s.connect(); } finally {
+                    boolean timedOut;
+                    synchronized (done) { timedOut = done[0]; done[0] = true; }
+                    dog.interrupt();
+                    if (timedOut) throw new IOException("no answer from the adapter in 15 s");
+                }
                 socket = s; in = s.getInputStream(); out = s.getOutputStream();
+                note("Bluetooth link open");
                 return;
             } catch (Exception e) {
                 last = e instanceof IOException ? (IOException) e : new IOException(e.toString());
+                note("try " + (attempt + 1) + " failed: " + last.getMessage());
                 try { if (s != null) s.close(); } catch (IOException ignored) { }
             }
         }
@@ -249,7 +285,10 @@ final class Obd {
 
     private void connectBle(BluetoothDevice d) throws IOException {
         if (Build.VERSION.SDK_INT < 21) throw new IOException("Bluetooth LE needs Android 5");
+        stage = "link";
+        note("opening Bluetooth LE to " + d.getAddress());
         BleLink l = BleLink.open(ctx, d);
+        note("Bluetooth LE link open");
         ble = l; in = l.in; out = l.out;
     }
 
@@ -336,12 +375,24 @@ final class Obd {
 
     /** Resets the ELM327 and checks that the car answers. */
     private boolean initAdapter() throws IOException, StopException {
-        cmd("ATZ", 3000);
+        stage = "adapter";
+        String z = cmd("ATZ", 3000);
+        if (z.trim().isEmpty()) z = cmd("ATZ", 3000);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(ELM\\S*\\s*V?[0-9.]+|[A-Z]{2,}[0-9]{2,}\\S*\\s*V?[0-9.]+)").matcher(z);
+        elm = m.find() ? m.group(1).trim() : z.replaceAll("[\\r\\n>]+", " ").trim();
+        if (elm.isEmpty()) { note("the adapter didn't answer ATZ"); throw new IOException("the adapter is connected but doesn't answer"); }
+        note("adapter answered: " + elm);
         cmd("ATE0", 1500); cmd("ATL0", 1500); cmd("ATS0", 1500); cmd("ATH0", 1500);
         cmd("ATAT1", 1500);
         cmd("ATSP0", 1500);
+        stage = "car";
+        note("looking for the car (this can take 10 s)");
         String r = cmd("0100", 12000); // the first request searches for the car's protocol
-        if (!r.contains("4100")) return false;
+        if (!r.replace(" ", "").contains("4100")) {
+            String t = r.replaceAll("[\\r\\n>]+", " ").trim();
+            note("car answer: " + (t.isEmpty() ? "nothing" : t));
+            return false;
+        }
         String dp = cmd("ATDPN", 1500).replace("A", "");
         can = dp.length() > 0 && "6789".indexOf(dp.charAt(dp.length() - 1)) >= 0;
         supported.clear();
@@ -679,6 +730,9 @@ final class Obd {
     private String stateJson() {
         try {
             JSONObject o = new JSONObject();
+            JSONArray lg = new JSONArray();
+            synchronized (log) { for (String l : log) lg.put(l); }
+            o.put("stage", stage).put("elm", elm).put("log", lg);
             o.put("status", status).put("error", error).put("mil", mil).put("vin", vin)
                     .put("scannedAt", scannedAt).put("cleared", cleared).put("at", System.currentTimeMillis())
                     .put("voice", prefs.getBoolean("voice", true));

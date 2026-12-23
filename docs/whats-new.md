@@ -1,4 +1,8 @@
-### What's new (2.10.6)
+### What's new (2.10.7)
+
+- Car: **Car status shows how connecting is going**: step 1 (Bluetooth to the adapter), step 2 (the adapter answers) and step 3 (the car answers), with tips for the step it's stuck on and a connection log on the Adapter tab. MK Car Helper 1.5.1 also stops a try that hangs after 15 seconds and moves on to the next way of connecting. Update both.
+
+### 2.10.6
 
 - Car: **Update now downloads MK Car Helper too** when it has a new version: both APKs are saved in Download before the file manager opens. Install MK Car Helper first, then the launcher.
 

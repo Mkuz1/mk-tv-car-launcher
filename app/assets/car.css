@@ -859,3 +859,9 @@ body.rtl .cs-item b.tr-km { align-items: flex-start; }
 .od-adapter .cs-item b { direction: ltr; unicode-bidi: plaintext; }
 body.rtl .od-gv, body.rtl .od-code, body.rtl .od-it em { font-family: "Inter", "Roboto", system-ui, sans-serif; direction: ltr; }
 body.rtl .od-det p, body.rtl .od-det li, body.rtl .od-health p { line-height: 1.6; }
+.od-tips { margin: 4px 0 0; padding-inline-start: 22px; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.od-adapter { overflow-y: auto; scrollbar-width: none; min-height: 0; }
+.od-adapter .cs-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.od-help h4, .od-log h4 { margin: 0 0 6px; font-size: 16px; color: var(--ink-2); }
+.od-help ul { margin: 0; padding-inline-start: 22px; font-size: 17px; line-height: 1.5; }
+.od-log pre { margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(0,0,0,0.3); font: 14px/1.5 "Roboto Mono", ui-monospace, monospace; color: #cfd3da; white-space: pre-wrap; direction: ltr; text-align: left; }

@@ -82,7 +82,7 @@
     // Car status (OBD2): ?obd=nodevice|connecting|noecu|off|none shows the other screens.
     obdSupport: () => (/obd=none/.test(location.search) ? 0 : 3),
     obdState: () => JSON.stringify(window.__obd || (window.__obd = {
-      status: (location.search.match(/obd=(\w+)/) || [])[1] || "connected", mil: true, vin: "JTMHV05J804123456", voice: true,
+      status: (location.search.match(/obd=(\w+)/) || [])[1] || "connected", stage: /obd=connecting/.test(location.search) ? "link" : "", elm: "ELM327 V1.5", error: /obd=error/.test(location.search) ? "no answer from the adapter in 15 s" : "", log: /obd=(connecting|error)/.test(location.search) ? ["13:28:01  opening Bluetooth to 00:10:CC:4F:36:03 (paired)", "13:28:01  try 1 of 3 (secure)", "13:28:16  try 1 failed: no answer from the adapter in 15 s", "13:28:16  try 2 of 3 (insecure)"] : [], mil: true, vin: "JTMHV05J804123456", voice: true,
       scannedAt: Date.now() - 4 * 60000, cleared: "", at: Date.now(), address: "00:1D:A5:68:98:8B", device: "OBDII",
       values: { speed: 0, rpm: 760, coolant: 104, oil: 98, battery: 14.2, fuel: 18, load: 22, intake: 41, ambient: 37, throttle: 14, runtime: 1260, sinceCleared: 340, odometer: 84213 },
       codes: [{ code: "P0420", kind: "stored" }, { code: "P0171", kind: "pending" }],
