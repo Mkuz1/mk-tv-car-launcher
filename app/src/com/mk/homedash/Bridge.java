@@ -350,10 +350,11 @@ public class Bridge {
     @JavascriptInterface
     public int obdSupport() {
         int v = helperVersion(context);
-        return v == 0 ? 0 : v < 7 ? 1 : v < 8 ? 2 : 3; // 3: also Bluetooth LE adapters (helper 1.5)
+        return v == 0 ? 0 : v < 7 ? 1 : v < 8 ? 2 : v < 11 ? 3 : 4; // 3: Bluetooth LE adapters (helper 1.5); 4: trips, checks, settings (1.5.3)
     }
 
-    /** state | pick (arg: address, "ble:" + address for Bluetooth LE) | scanBle | connect | disconnect | forget | scan | clear | voice (arg: on/off). */
+    /** state | pick (arg: address, "ble:" + address for Bluetooth LE) | scanBle | connect | disconnect | forget | scan | clear | voice (arg: on/off)
+     *  | set (arg: key=value) | newtrip | deltrip (arg: its start). */
     @JavascriptInterface
     public void obdCommand(String cmd, String arg, String lang) {
         if (helperVersion(context) < 7) return;

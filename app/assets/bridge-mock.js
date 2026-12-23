@@ -80,7 +80,7 @@
     setWifi: (on) => { console.log("wifi", on); return true; },
     setBluetooth: (on) => { console.log("bt", on); return true; },
     // Car status (OBD2): ?obd=nodevice|connecting|noecu|off|none shows the other screens.
-    obdSupport: () => (/obd=none/.test(location.search) ? 0 : 3),
+    obdSupport: () => (/obd=none/.test(location.search) ? 0 : /oldhelper/.test(location.search) ? 3 : 4),
     obdState: () => JSON.stringify(window.__obd || (window.__obd = {
       status: (location.search.match(/obd=(\w+)/) || [])[1] || "connected", stage: /obd=connecting/.test(location.search) ? "link" : "", elm: "ELM327 V1.5", error: /obd=error/.test(location.search) ? "the adapter refused the connection: is it powered (ignition on) and not connected to another phone or app?" : "", log: /obd=(connecting|error)/.test(location.search) ? ["13:28:01  opening Bluetooth to 00:10:CC:4F:36:03 (paired)", "13:28:01  try 1 of 3 (secure)", "13:28:16  try 1 failed: no answer from the adapter in 15 s", "13:28:16  try 2 of 3 (insecure)"] : [], mil: !/ok/.test(location.search), vin: "JTMHV05J804123456", voice: true,
       scannedAt: Date.now() - 4 * 60000, cleared: "", at: Date.now(), address: "00:1D:A5:68:98:8B", device: "OBDII",
@@ -88,7 +88,13 @@
         maf: /drive/.test(location.search) ? 14.2 : 3.9, map: 34, timing: 11.5, stft: 1.6, ltft: -2.3, baro: 101, ecuVolt: 14.1, lph: /drive/.test(location.search) ? 4.7 : 1.3 }, /nofuel/.test(location.search) ? {} : { fuel: 18 }, /drive/.test(location.search) ? { lp100: 6.5 } : {}),
       pids: ["04","05","06","07","0B","0C","0D","0E","0F","10","11","1F","21","31","33","42","46","5C","A6"].concat(/nofuel/.test(location.search) ? [] : ["2F"]),
       protocol: "ISO 15765-4 (CAN 11/500)", elm: "ELM327 V1.5",
-      trip: { start: Date.now() - 38 * 60000, last: Date.now(), km: 24.6, fuel: 1.92, max: 118, sec: 2280, moveSec: 1890 },
+      trip: { start: Date.now() - 38 * 60000, last: Date.now(), km: 24.6, fuel: 1.92, max: 118, sec: 2280, moveSec: 1890, idleSec: 390, idleFuel: 0.12, highSec: 14, hot: 96, accel: 2, brake: 1 },
+      trips: [[6, 7, 18.2, 1.5, 104, 1500, 1260, 1, 0], [5, 8, 41.7, 2.9, 121, 2400, 2280, 3, 2], [4, 18, 9.4, 1.1, 82, 1620, 900, 9, 7], [3, 9, 63.1, 4.2, 124, 2940, 2820, 1, 1], [2, 19, 12.8, 1.2, 96, 1380, 1020, 2, 1], [1, 7, 28.4, 2.1, 119, 1980, 1740, 4, 1]]
+        .map(([d, h, km, fuel, max, sec, moveSec, accel, brake]) => { const t = new Date(); t.setDate(t.getDate() - d); t.setHours(h, 12, 0, 0); return { start: +t, last: +t + sec * 1000, km, fuel, max, sec, moveSec, idleSec: sec - moveSec, idleFuel: 0.0003 * (sec - moveSec), highSec: accel * 5, hot: 95, accel, brake }; }),
+      batt: Array.from({ length: 14 }, (_, i) => { const t = new Date(Date.now() - (13 - i) * 864e5); return { day: t.toISOString().slice(0, 10), rest: 12.5 - i * 0.012 - (i === 6 ? 0.45 : 0), charge: 14.1 }; }),
+      seen: [{ code: "P0420", first: Date.now() - 9 * 864e5, last: Date.now() }, { code: "P0113", first: Date.now() - 40 * 864e5, last: Date.now() - 38 * 864e5 }],
+      monitors: ["misfire", "fuelsys", "components", "cat", "evap", "o2", "o2heater", "egr"].map((k) => ({ k, done: k !== "evap" && k !== "cat" })), fuelFrom: "maf",
+      freeze: { code: "P0420", speed: 96, rpm: 2310, coolant: 92, load: 41, throttle: 22 }, cfg: { coolantMax: 110, fuelMin: 10, engineL: 0, fuelKind: "", batteryAlert: true },
       codes: /ok/.test(location.search) ? [] : [{ code: "P0420", kind: "stored" }, { code: "P0171", kind: "pending" }],
       devices: [{ name: "OBDII", address: "00:1D:A5:68:98:8B" }, { name: "Galaxy Buds", address: "A4:C1:38:00:11:22" }, { name: "V-LINK", address: "11:22:33:44:55:66" }],
     })),

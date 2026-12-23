@@ -274,9 +274,10 @@
   // The prayer banner sits over the azkar card, so the clock and prayer list stay in view.
   function placeAlert() {
     const az = $("azkar"), main = $("main"), el = $("alert");
-    const left = main.offsetLeft + az.offsetLeft, w = Math.min(640, az.offsetWidth - 40);
+    const chip = screen === 1 && !$("dvCar").hidden && !document.body.classList.contains("portrait") ? 320 : 0; // on Drive, beside the car chip
+    const left = main.offsetLeft + az.offsetLeft + chip, room = az.offsetWidth - chip, w = Math.min(640, room - 40);
     el.style.width = w + "px";
-    el.style.left = left + (az.offsetWidth - w) / 2 + "px";
+    el.style.left = left + (room - w) / 2 + "px";
     el.style.top = main.offsetTop + az.offsetTop + 20 + "px";
   }
 
@@ -1540,6 +1541,7 @@
   function setScreen(n) {
     screen = n;
     document.body.classList.toggle("drive", n === 1);
+    placeAlert();
     [...$("screenDots").children].forEach((b, i) => b.classList.toggle("on", i === n));
     $("home").style.transform = $("drive").style.transform = "";
     if (n === 1) { showMap(); renderMedia(); try { TV.mediaCommand("state", 0); } catch (e) {} }
@@ -2372,10 +2374,12 @@
   // The helper keeps the Bluetooth link, polls the car, checks fault codes and gives the spoken
   // alerts (even when another app is in front); this page shows what it reports.
   let obd = {}, obdTimer = null, obClearArmed = 0, obShowDevices = false, obTab = "home", obSel = "";
+  let obMore = {}, obDialPick = -1, obReading = "", obTripSel = "", obTripArmed = 0;
   const obdCmd = (c, a) => { try { TV.obdCommand(c, a || "", lang); } catch (e) {} };
   const obdSupport = () => { try { return TV.obdSupport(); } catch (e) { return 0; } };
   const readObd = () => {
     try { obd = JSON.parse(TV.obdState()) || {}; } catch (e) { obd = {}; }
+    for (const k of ["trips", "batt", "seen"]) if (obd[k]) obMore[k] = obd[k]; // the histories come along only now and then
     // The car's own odometer (OBD PID A6, newer cars) keeps the service count exact.
     const km = obd.status === "connected" && obd.values && obd.values.odometer;
     if (km > 0) { const b = store.get("car.odoBase", null); if (!b || !b.obd || Math.abs(b.km + (gpsKmNow() - b.gps) - km) >= 1) setOdo(km, true); }
@@ -2389,10 +2393,12 @@
   // How worrying a reading is: "" fine, "warn", "bad".
   function obLevel(k, v, vals) {
     const running = (vals.rpm || 0) > 400;
-    if (k === "coolant") return v >= 110 ? "bad" : v >= 102 ? "warn" : "";
+    if (v == null) return "";
+    const max = (obd.cfg || {}).coolantMax || 110, low = (obd.cfg || {}).fuelMin || 10;
+    if (k === "coolant") return v >= max ? "bad" : v >= Math.min(103, max) ? "warn" : "";
     if (k === "oil") return v >= 130 ? "bad" : v >= 120 ? "warn" : "";
-    if (k === "battery") return v < 5 ? "" : running ? (v < 12.8 ? "bad" : v > 15 ? "warn" : "") : v < 11.9 ? "bad" : v < 12.3 ? "warn" : "";
-    if (k === "fuel") return v <= 10 ? "bad" : v <= 20 ? "warn" : "";
+    if (k === "battery") return v < 5 ? "" : running ? (v < 12.8 ? "bad" : v > 15 ? "warn" : "") : vals.rpm > 0 ? "" : v < 11.9 ? "bad" : v < 12.1 ? "warn" : ""; // turning over: the dip is normal
+    if (k === "fuel") return v <= low ? "bad" : v <= Math.max(20, low + 5) ? "warn" : "";
     return "";
   }
   function obFmt(k, v, dec) {
@@ -2403,7 +2409,7 @@
   function openObd() {
     if (has("cc-open")) closeCC();
     closeDrawer(true);
-    obShowDevices = false; obTab = "home"; obSel = "";
+    obShowDevices = false; obTab = "home"; obSel = ""; obDialPick = -1; obReading = ""; obTripSel = "";
     document.body.classList.add("obd-open");
     readObd();
     renderObd();
@@ -2431,14 +2437,14 @@
     if (!I) return out;
     const running = (v.rpm || 0) > 400, batt = v.battery != null ? v.battery : v.ecuVolt;
     const live = (key, val) => out.push({ id: "live:" + key, live: true, ...I.live(key, val, lang) });
-    if (v.coolant >= 110) live("coolant", Math.round(v.coolant)); else if (v.coolant >= 103) live("coolantWarm", Math.round(v.coolant));
+    if (v.coolant >= ((obd.cfg || {}).coolantMax || 110)) live("coolant", Math.round(v.coolant)); else if (v.coolant >= 103) live("coolantWarm", Math.round(v.coolant));
     if (v.oil >= 130) live("oil", Math.round(v.oil));
     if (batt > 5 && running && batt < 12.8) live("charging", batt.toFixed(1));
-    if (batt > 5 && !running && batt < 11.9) live("battery", batt.toFixed(1));
-    if (v.fuel > 0 && v.fuel <= 10) live("fuel", Math.round(v.fuel));
+    if (batt > 5 && !(v.rpm > 0) && batt < 11.9) live("battery", batt.toFixed(1));
+    if (v.fuel > 0 && v.fuel <= ((obd.cfg || {}).fuelMin || 10)) live("fuel", Math.round(v.fuel));
     for (const c of obd.codes || []) {
       const d = window.dtcText ? window.dtcText(c.code, lang) : { text: "" };
-      out.push({ id: "code:" + c.code, code: c.code, pending: c.kind === "pending", title: d.text || c.code, ...I.code(c.code, lang) });
+      out.push({ id: "code:" + c.code, code: c.code, pending: c.kind === "pending", permanent: c.kind === "permanent", title: d.text || c.code, ...I.code(c.code, lang) });
     }
     if (obd.mil && !(obd.codes || []).length) live("milOnly", "");
     return out.sort((a, b) => I.RANK[a.sev] - I.RANK[b.sev] || (a.pending ? 1 : 0) - (b.pending ? 1 : 0));
@@ -2463,7 +2469,7 @@
   const obRead = (k) => OB_READ.find((r) => r[0] === k);
   const obLabel = (r) => (lang === "ar" ? r[3] : r[2]);
   // The car said which PIDs it answers: a reading it doesn't support is "not reported", not "–".
-  const obSupports = (r) => !r[1] || !(obd.pids || []).length || obd.pids.includes(r[1]) || (r[0] === "lp100" || r[0] === "lph");
+  const obSupports = (r) => (r[0] === "lp100" || r[0] === "lph" ? obd.fuelFrom !== "" || !(obd.pids || []).length : !r[1]) || !(obd.pids || []).length || (!!r[1] && obd.pids.includes(r[1]));
   const obUnit = (u) => (u === "min" ? T("obMin") : u);
   function obNum(k, v, dec) {
     if (v == null || isNaN(v)) return "–";
@@ -2481,27 +2487,109 @@
       while (h.length && t - h[0][0] > 600000) h.shift();
     }
   }
+  function sparkPts(k, w, h, n = 60) {
+    const all = obHist[k] || [];
+    if (all.length < 3) return null;
+    const step = Math.max(1, Math.ceil(all.length / n)), a = [];
+    for (let i = 0; i < all.length; i += step) {
+      const part = all.slice(i, i + step);
+      a.push([part[part.length - 1][0], part.reduce((x, p) => x + p[1], 0) / part.length]);
+    }
+    const vs = all.map((p) => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), mid = (lo + hi) / 2;
+    const r = Math.max(hi - lo, Math.abs(mid) * 0.02, 0.5), t0 = a[0][0], tw = a[a.length - 1][0] - t0 || 1; // a steady value stays a flat line
+    return { lo, hi, avg: vs.reduce((x, v) => x + v, 0) / vs.length, from: t0,
+      pts: a.map(([t, v]) => `${((t - t0) / tw * w).toFixed(1)},${(h / 2 - (v - mid) / r * (h - 6)).toFixed(1)}`).join(" ") };
+  }
   function spark(k) {
-    const h = obHist[k] || [];
-    if (h.length < 3) return "";
-    const vs = h.map((p) => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), r = hi - lo || 1, t0 = h[0][0], tw = (h[h.length - 1][0] - t0) || 1;
-    const pts = h.map(([t, v]) => `${((t - t0) / tw * 200).toFixed(1)},${(34 - (v - lo) / r * 30).toFixed(1)}`).join(" ");
-    return `<svg class="od-spark" viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="${pts}"/></svg>`;
+    const g = sparkPts(k, 200, 36);
+    return g ? `<svg class="od-spark" viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="${g.pts}"/></svg>` : '<svg class="od-spark" viewBox="0 0 200 36"></svg>';
   }
   const OBX = {
-    en: { home: "Overview", drive: "Drive", issues: "Issues", live: "Readings", trip: "Trip", adapter: "Adapter",
+    en: { home: "Overview", drive: "Drive", issues: "Issues", live: "Readings", trip: "Trips", adapter: "Setup",
       notReported: "Not reported by your car", fuelUse: "Fuel use", fuelNone: "Your car doesn't report the fuel level, so it can't be shown. Fuel use is worked out from the engine's air flow instead.",
-      tripTitle: "This trip", tripSub: (t) => `Since the engine started at ${t}`, tKm: "Distance", tEngine: "Engine running", tMoving: "Moving", tAvg: "Average speed", tMax: "Top speed",
+      tripTitle: "This trip", tripSub: (t) => `Since the engine started at ${t}`, time: "Time", tKm: "Distance", tEngine: "Engine running", tMoving: "Moving", tAvg: "Average speed", tMax: "Top speed",
       tFuel: "Fuel used", tUse: "Average fuel use", tCost: "Fuel cost", tCostHint: "Add a fill-up in Fuel cost to see what trips cost", tNone: "The trip starts when the car connects.",
       openFuel: "Fuel cost", openTrips: "Trip computer", estimated: "estimated from air flow", stopped: "Standing", gearN: "N", protocol: "Protocol", pidsN: "Readings the car offers",
-      kmh: "km/h", idle: "Idle" },
-    ar: { home: "نظرة عامة", drive: "القيادة", issues: "المشاكل", live: "القراءات", trip: "الرحلة", adapter: "القطعة",
+      kmh: "km/h", idle: "Idle",
+      checks: "Checkup", setup: "Setup", tap: "Tap a dial to change it", choose: "What should this dial show?", back: "Back",
+      cold: "The engine is still cold: drive gently for a few minutes.", limit: (n) => `Limit ${n}`, style: "Driving",
+      needNew: "This needs MK Car Helper 1.5.3 or newer.",
+      min: "Lowest", avg: "Average", max: "Highest", last10: "Last 10 minutes", waitGraph: "The graph fills in while the car is running.",
+      now: "Now", current: "Current trip", week: "Last 7 days", trips: (n) => (n === 1 ? "1 trip" : `${n} trips`), noTrips: "Finished trips appear here.",
+      score: "Driving score", s1: "Smooth", s2: "Fair", s3: "Rough", short: "Needs 1 km",
+      accel: "Hard acceleration", brake: "Hard braking", idling: "Standing with engine on", wasted: "Fuel used standing", high: "Above 4,000 rpm", hot: "Hottest engine",
+      newTrip: "Start new trip", again: "Tap again to confirm", del: "Delete trip",
+      seen: "Seen before", gone: "Not present now", first: (d) => `First seen ${d}`, last: (d) => `last seen ${d}`,
+      freeze: "When it happened", permanent: "Permanent", permNote: "Permanent: clearing doesn't remove this one. The car erases it by itself after the fault is repaired and it has been driven for a while.",
+      quick: "Quick checkup", quickSub: "Worked out from the live readings", insp: "Emissions self-checks", batt: "Battery and charging",
+      inspOk: "All self-checks are complete", inspNo: (n) => (n === 1 ? "1 self-check isn't finished yet" : `${n} self-checks aren't finished yet`),
+      inspHint: "Worth a look before an inspection that includes emissions. After clearing codes or disconnecting the battery, these need some days of normal driving.", inspNone: "The car hasn't reported its self-checks yet.",
+      rest: "Engine off", charge: "Charging", battDays: "Day by day", battNone: "Fills in as you drive, one entry a day.",
+      b1: "Battery and charging look good", b2: "The battery is getting low", b3: "The battery is weak: have it tested", b4: "Charging looks low: have the alternator checked", b0: "Not enough readings yet",
+      pass: "OK", watch: "Watch", fail: "Check", na: "–",
+      alerts: "Alerts", car: "Your car", coolMax: "Warn when the engine reaches", fuelMin: "Warn when fuel falls to", off: "Off", on: "On", battAlert: "Battery alerts", voice: "Spoken alerts",
+      engine: "Engine size", engineHint: "Used to work out fuel use when the car has no air flow sensor. It's on your Mulkiah or in the manual.", kind: "Fuel", auto: "Automatic", petrol: "Petrol", diesel: "Diesel",
+      needSize: "Set your engine size in Setup to see fuel use.", fromMap: "estimated from engine size", fromCar: "from the car" },
+    ar: { home: "نظرة عامة", drive: "القيادة", issues: "المشاكل", live: "القراءات", trip: "الرحلات", adapter: "الإعداد",
       notReported: "سيارتك لا ترسل هذه القراءة", fuelUse: "الاستهلاك", fuelNone: "سيارتك لا ترسل مستوى الوقود، لذلك لا يمكن عرضه. يُحسب الاستهلاك من تدفق هواء المحرك بدلًا منه.",
-      tripTitle: "هذه الرحلة", tripSub: (t) => `منذ تشغيل المحرك الساعة ${t}`, tKm: "المسافة", tEngine: "تشغيل المحرك", tMoving: "أثناء الحركة", tAvg: "متوسط السرعة", tMax: "أعلى سرعة",
+      tripTitle: "هذه الرحلة", tripSub: (t) => `منذ تشغيل المحرك الساعة ${t}`, time: "المدة", tKm: "المسافة", tEngine: "تشغيل المحرك", tMoving: "أثناء الحركة", tAvg: "متوسط السرعة", tMax: "أعلى سرعة",
       tFuel: "الوقود المستهلك", tUse: "متوسط الاستهلاك", tCost: "تكلفة الوقود", tCostHint: "أضف تعبئة في «تكلفة الوقود» لترى تكلفة الرحلات", tNone: "تبدأ الرحلة عند اتصال السيارة.",
       openFuel: "تكلفة الوقود", openTrips: "حاسبة الرحلات", estimated: "تقدير من تدفق الهواء", stopped: "متوقفة", gearN: "N", protocol: "البروتوكول", pidsN: "القراءات التي تدعمها السيارة",
-      kmh: "كم/س", idle: "سلانسيه" },
+      kmh: "كم/س", idle: "سلانسيه",
+      checks: "الفحص", setup: "الإعداد", tap: "اضغط على أي عداد لتغييره", choose: "ماذا يعرض هذا العداد؟", back: "رجوع",
+      cold: "المحرك ما زال باردًا: قُد بهدوء لبضع دقائق.", limit: (n) => `الحد ${n}`, style: "القيادة",
+      needNew: "هذه الميزة تحتاج MK Car Helper 1.5.3 أو أحدث.",
+      min: "الأدنى", avg: "المتوسط", max: "الأعلى", last10: "آخر 10 دقائق", waitGraph: "يمتلئ الرسم أثناء تشغيل السيارة.",
+      now: "الآن", current: "الرحلة الحالية", week: "آخر 7 أيام", trips: (n) => (n === 1 ? "رحلة واحدة" : n === 2 ? "رحلتان" : n <= 10 ? `${n} رحلات` : `${n} رحلة`), noTrips: "تظهر هنا الرحلات المنتهية.",
+      score: "تقييم القيادة", s1: "سلسة", s2: "متوسطة", s3: "عنيفة", short: "يحتاج 1 كم",
+      accel: "تسارع قوي", brake: "فرملة قوية", idling: "وقوف والمحرك يعمل", wasted: "وقود أثناء الوقوف", high: "فوق 4000 دورة", hot: "أعلى حرارة للمحرك",
+      newTrip: "ابدأ رحلة جديدة", again: "اضغط مرة أخرى للتأكيد", del: "حذف الرحلة",
+      seen: "ظهرت سابقًا", gone: "غير موجود الآن", first: (d) => `ظهر أول مرة ${d}`, last: (d) => `وآخر مرة ${d}`,
+      freeze: "لحظة حدوث العطل", permanent: "دائم", permNote: "رمز دائم: لا يُزال بالمسح. تمسحه السيارة بنفسها بعد إصلاح العطل والقيادة لفترة.",
+      quick: "فحص سريع", quickSub: "محسوب من القراءات المباشرة", insp: "فحوصات الانبعاثات الذاتية", batt: "البطارية والشحن",
+      inspOk: "كل الفحوصات الذاتية مكتملة", inspNo: (n) => (n === 1 ? "فحص ذاتي واحد لم يكتمل بعد" : n === 2 ? "فحصان ذاتيان لم يكتملا بعد" : n <= 10 ? `${n} فحوصات ذاتية لم تكتمل بعد` : `${n} فحصًا ذاتيًا لم يكتمل بعد`),
+      inspHint: "راجعها قبل أي فحص يشمل الانبعاثات. بعد مسح الأعطال أو فصل البطارية تحتاج إلى أيام من القيادة العادية.", inspNone: "لم ترسل السيارة نتائج فحوصاتها الذاتية بعد.",
+      rest: "المحرك مطفأ", charge: "أثناء الشحن", battDays: "يومًا بيوم", battNone: "يمتلئ مع القيادة، قراءة لكل يوم.",
+      b1: "البطارية والشحن بحالة جيدة", b2: "البطارية بدأت تضعف", b3: "البطارية ضعيفة: افحصها", b4: "الشحن منخفض: افحص الدينمو", b0: "لا توجد قراءات كافية بعد",
+      pass: "سليم", watch: "راقب", fail: "افحص", na: "–",
+      alerts: "التنبيهات", car: "سيارتك", coolMax: "نبّهني عندما تصل حرارة المحرك إلى", fuelMin: "نبّهني عندما ينزل الوقود إلى", off: "إيقاف", on: "تشغيل", battAlert: "تنبيهات البطارية", voice: "التنبيهات الصوتية",
+      engine: "سعة المحرك", engineHint: "تُستخدم لحساب الاستهلاك إذا لم يكن في السيارة حساس تدفق هواء. تجدها في الملكية أو دليل السيارة.", kind: "نوع الوقود", auto: "تلقائي", petrol: "بنزين", diesel: "ديزل",
+      needSize: "حدد سعة المحرك في «الإعداد» لعرض الاستهلاك.", fromMap: "تقدير من سعة المحرك", fromCar: "من السيارة" },
   };
+  // What each reading is, and what's normal, for the detail screen.
+  const OB_ABOUT = {
+    rpm: ["How fast the engine turns. Most cars idle at 600 to 900 when warm, higher when cold or with the AC on.", "سرعة دوران المحرك. أغلب السيارات بين 600 و900 عند الوقوف والمحرك دافئ، وأعلى إذا كان باردًا أو المكيف يعمل."],
+    load: ["How hard the engine is working. Usually 15 to 35% at idle, and up to 100% on a steep hill or at full throttle.", "مقدار جهد المحرك. عادة 15 إلى 35% عند الوقوف، ويصل إلى 100% في المرتفعات أو عند الضغط الكامل."],
+    coolant: ["The engine's temperature. Normally 80 to 105°C once warm. If it keeps climbing past that, stop safely.", "حرارة المحرك. الطبيعي بين 80 و105 درجات بعد أن يدفأ. إذا استمرت في الارتفاع فتوقف في مكان آمن."],
+    oil: ["Oil heats up more slowly than the coolant. Usually 80 to 120°C.", "الزيت يدفأ أبطأ من ماء التبريد. عادة بين 80 و120 درجة."],
+    timing: ["When the spark fires, before the piston reaches the top. It changes all the time; mostly useful to a mechanic.", "وقت الإشعال قبل وصول المكبس إلى الأعلى. يتغير باستمرار، ويفيد الميكانيكي أكثر."],
+    runtime: ["Time since the engine was started.", "الوقت منذ تشغيل المحرك."],
+    maf: ["Air going into the engine. About 2 to 7 g/s at idle, depending on the engine's size. Fuel use is worked out from it.", "كمية الهواء الداخلة إلى المحرك. نحو 2 إلى 7 غ/ث عند الوقوف حسب سعة المحرك. منها يُحسب الاستهلاك."],
+    map: ["Pressure in the intake. Low at idle (25 to 45 kPa), close to air pressure at full throttle, and above it with a turbo.", "الضغط في مجرى السحب. منخفض عند الوقوف (25 إلى 45)، ويقترب من الضغط الجوي عند الضغط الكامل، ويتجاوزه مع التيربو."],
+    intake: ["Temperature of the air going into the engine. A bit above the outside air is normal, and more in slow traffic.", "حرارة الهواء الداخل إلى المحرك. أعلى قليلًا من حرارة الجو أمر طبيعي، وترتفع أكثر في الزحام."],
+    throttle: ["How far the throttle is open. Many cars show 10 to 20% with your foot off the pedal.", "مقدار فتحة الخانق. كثير من السيارات تعرض 10 إلى 20% دون الضغط على الدواسة."],
+    baro: ["Air pressure outside. About 100 kPa at sea level, lower in the mountains.", "الضغط الجوي. نحو 100 عند مستوى البحر، وأقل في الجبال."],
+    ambient: ["Outside temperature, from the car's own sensor. It reads high when the car has been standing in the sun.", "حرارة الجو من حساس السيارة. تكون أعلى إذا كانت السيارة واقفة تحت الشمس."],
+    lp100: ["Fuel for 100 km at this moment. High when pulling away, low when cruising. The trip average tells you more.", "الوقود لكل 100 كم في هذه اللحظة. يرتفع عند الانطلاق وينخفض عند الثبات. متوسط الرحلة أدق."],
+    lph: ["Fuel used per hour at this moment. Most cars use 0.6 to 1.5 L/h standing with the engine on, more with the AC.", "الوقود المستهلك في الساعة الآن. أغلب السيارات 0.6 إلى 1.5 لتر عند الوقوف، وأكثر مع المكيف."],
+    fuel: ["Fuel in the tank. It moves a little on slopes and in turns.", "الوقود في الخزان. يتغير قليلًا في المنحدرات والمنعطفات."],
+    stft: ["A quick correction to the fuel mix. It moves constantly; within ±10% is normal.", "تصحيح سريع لخليط الوقود. يتحرك باستمرار، والطبيعي ضمن ±10%."],
+    ltft: ["The lasting correction to the fuel mix. Within ±10% is normal. Far above suggests an air leak or weak fuel supply, far below too much fuel.", "التصحيح الدائم لخليط الوقود. الطبيعي ضمن ±10%. الارتفاع الكبير قد يعني تسريب هواء أو ضعف ضخ الوقود، والانخفاض الكبير يعني وقودًا زائدًا."],
+    fuelPressure: ["Pressure in the fuel line. The right value depends on the car.", "الضغط في خط الوقود. القيمة الصحيحة تختلف حسب السيارة."],
+    battery: ["Voltage at the OBD port. About 12.2 to 12.7 V with the engine off, and usually 13.5 to 14.8 V while charging.", "الجهد عند منفذ OBD. نحو 12.2 إلى 12.7 فولت والمحرك مطفأ، وعادة 13.5 إلى 14.8 أثناء الشحن."],
+    ecuVolt: ["Voltage reaching the engine computer. It should be close to the battery reading.", "الجهد الواصل إلى كمبيوتر المحرك. يجب أن يكون قريبًا من قراءة البطارية."],
+    speed: ["Speed from the car. The dashboard often shows a little more on purpose.", "السرعة من السيارة نفسها. طبلون السيارة يعرض غالبًا رقمًا أعلى قليلًا عن قصد."],
+    odometer: ["Total distance, from the car. It also keeps your next service count exact.", "إجمالي المسافة من السيارة. وتُستخدم أيضًا لحساب موعد الصيانة القادمة بدقة."],
+    sinceCleared: ["Distance since fault codes were last cleared. A small number on a used car means someone cleared them recently.", "المسافة منذ آخر مسح للأعطال. الرقم الصغير في سيارة مستعملة يعني أن أحدًا مسحها حديثًا."],
+    milDistance: ["Distance driven with the check engine light on.", "المسافة المقطوعة ولمبة المحرك مضاءة."],
+  };
+  const MONITORS = {
+    misfire: ["Misfire", "تقطيع المحرك"], fuelsys: ["Fuel system", "نظام الوقود"], components: ["Sensors and parts", "الحساسات والأجزاء"],
+    cat: ["Catalytic converter", "دبة التلوث"], heatedcat: ["Heated catalyst", "الدبة المسخنة"], evap: ["Fuel vapour (EVAP)", "أبخرة الوقود (EVAP)"], air2: ["Secondary air", "الهواء الثانوي"],
+    gpf: ["Petrol particulate filter", "فلتر جسيمات البنزين"], o2: ["Oxygen sensors", "حساسات الأكسجين"], o2heater: ["Oxygen sensor heaters", "سخانات حساس الأكسجين"], egr: ["EGR / valve timing", "تدوير العادم / توقيت الصمامات"],
+    nmhc: ["Diesel catalyst", "محفز الديزل"], nox: ["NOx system", "نظام NOx"], boost: ["Turbo pressure", "ضغط التيربو"], exhaust: ["Exhaust sensors", "حساسات العادم"], dpf: ["Diesel particulate filter", "فلتر جسيمات الديزل"],
+  };
+  const two = (p) => (p ? p[lang === "ar" ? 1 : 0] : "");
   const X = (k, ...a) => { const v = OBX[lang === "ar" ? "ar" : "en"][k]; return typeof v === "function" ? v(...a) : v; };
   const TAB_ICONS = {
     home: '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
@@ -2509,7 +2597,8 @@
     issues: '<path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17v.1"/>',
     live: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
     trip: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
-    adapter: '<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
+    checks: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.8 13l2.3 2.3 4.3-4.6"/>',
+    adapter: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
   };
   // A dial: a 270° arc, filled to v. ticks: a list of [value, label].
   function dial(cls, v, min, max, lv, opts = {}) {
@@ -2526,121 +2615,232 @@
       const rf = (opts.red - min) / (max - min);
       red = `<circle class="red" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="0 ${(arc * rf).toFixed(1)} ${(arc * (1 - rf)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 ${c} ${c})"/>`;
     }
-    return `<svg class="od-dial ${cls} ${lv || ""}" viewBox="0 0 ${size} ${size}"><circle class="bg" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 ${c} ${c})"/>${red}
+    return `<svg class="od-dial ${cls} ${lv || ""}${v == null ? " none" : ""}" viewBox="0 0 ${size} ${size}"><circle class="bg" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 ${c} ${c})"/>${red}
       <circle class="fg" data-live="${cls}" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="${(arc * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 ${c} ${c})"/><g class="tk">${ticks}</g></svg>`;
   }
-  function gauge(key, label, v, unit, min, max, lv, dec, note) {
-    const txt = note ? "" : obNum(key, v, dec);
-    return `<div class="od-g ${lv}${note ? " na" : ""}"><div class="od-gw">${dial("g-" + key, note ? null : v, min, max, lv)}
-      <div class="od-gv">${note ? `<em>${escapeHtml(note)}</em>` : `<b data-live="v-${key}">${txt}</b><small>${escapeHtml(unit)}</small>`}</div></div><span>${escapeHtml(label)}</span></div>`;
+  // The four dials on Overview, chosen by the driver. "use": fuel per 100 km while moving, per hour standing.
+  const obDials = () => { const g = store.get("car.obGauges", null); return Array.isArray(g) && g.length === 4 ? g : ["coolant", "battery", "rpm", "auto"]; };
+  function dialRow(k, vals) {
+    if (k === "auto") k = vals.fuel != null ? "fuel" : "use";
+    if (k === "use") k = vals.lp100 != null || vals.lph == null ? "lp100" : "lph";
+    return obRead(k) || obRead("coolant");
   }
+  function gauge(i, vals) {
+    const r = dialRow(obDials()[i], vals), k = r[0], v = vals[k], lv = v == null ? "" : obLevel(k, v, vals), hasMax = r[8] > r[7];
+    const why = v != null ? "" : (k === "lp100" || k === "lph") && obd.fuelFrom === "size" ? X("needSize") : obd.status === "connected" && !obSupports(r) ? X("notReported") : "";
+    return `<button class="od-g ${lv}${why ? " na" : ""}" data-ob="dial" data-v="${i}"><span>${escapeHtml(obLabel(r))}</span><div class="od-gw">${hasMax ? dial("g-" + i, v, r[7], r[8], lv) : ""}
+      <div class="od-gv">${why ? `<em>${escapeHtml(why)}</em>` : `<b class="${String(obNum(k, v, r[5])).length > 5 ? "long" : ""}">${obNum(k, v, r[5])}</b><small>${escapeHtml(obUnit(r[4]))}</small>`}</div></div>${spark(k)}</button>`;
+  }
+  // 100 is perfectly smooth: hard acceleration and braking per 10 km count most, then long idling and high revs.
+  function tripScore(t) {
+    if (!t || t.accel == null || t.km < 1 || !t.sec) return null;
+    const hard = (t.accel + t.brake * 1.2) / Math.max(t.km, 3) * 10;
+    return Math.round(100 - Math.min(45, hard * 9) - Math.min(20, Math.max(0, t.idleSec / t.sec - 0.2) * 60) - Math.min(15, t.highSec / t.sec * 100));
+  }
+  const scoreLv = (n) => (n == null ? "" : n >= 80 ? "good" : n >= 60 ? "warn" : "bad");
+  const scoreName = (n) => X(n >= 80 ? "s1" : n >= 60 ? "s2" : "s3");
+  const dayFmt = (ms, wk) => new Date(ms).toLocaleDateString(lang === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-GB", wk ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+  const tripAvg = (t) => (t.km > 1 && t.fuel ? (t.fuel / t.km * 100).toFixed(1) : "–");
+  const tripKmh = (t) => (t.moveSec > 30 ? Math.round(t.km / (t.moveSec / 3600)) : "–");
+  const helperOld = () => obdSupport() < 4;
+  const oldNote = () => `<div class="od-empty">${SEV_ICON.wait}<p>${escapeHtml(X("needNew"))}</p>${obBtn("updates", T("obUpdates"), true)}</div>`;
   const hm = (ms) => { const d = new Date(ms); return lang === "ar" ? `${D.hm(d)} ${ampm(d)}` : `${D.hm(d)} ${D.ampm(d)}`; };
   // Price of a litre from the last fill-up with litres in Fuel cost.
   function litrePrice() {
     const f = fuels().filter((x) => x.litres > 0 && x.cost > 0);
     return f.length ? f[f.length - 1].cost / f[f.length - 1].litres : 0;
   }
+  const OB_ERR_AR = [
+    [/refused the connection/, "القطعة رفضت الاتصال: هل هي تعمل (كهرباء السيارة مشغّلة) وغير متصلة بهاتف أو تطبيق آخر؟"],
+    [/didn't answer: is it plugged/, "القطعة لا تستجيب: هل هي مركّبة وكهرباء السيارة مشغّلة؟"],
+    [/out of reach/, "القطعة بعيدة أو مطفأة"],
+    [/connected but doesn't answer/, "القطعة متصلة لكنها لا تستجيب"],
+  ];
+  const obErr = (e) => { if (lang !== "ar" || !e) return e || ""; const m = OB_ERR_AR.find(([r]) => r.test(e)); return m ? m[1] : e; };
+  const obStageText = () => ({ link: T("stLink"), adapter: T("stAdapter"), car: T("stCar") })[obd.stage] || "";
+  function obTips(st) {
+    const k = st === "noecu" ? "tipsCar" : obd.stage === "adapter" ? "tipsAdapter" : obd.stage === "car" ? "tipsCar" : "tipsLink";
+    return T(k);
+  }
   function obDash(st, sub, dev) {
-    const vals = obd.values || {}, issues = st === "connected" ? obIssues() : [];
-    const worst = issues.length ? issues[0].sev : "ok";
-    const tabs = ["home", "drive", "issues", "live", "trip", "adapter"];
-    const nav = `<nav class="od-nav">${tabs.map((k) => `<button class="od-tab${obTab === k ? " on" : ""}" data-ob="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[k]}</svg><span>${escapeHtml(X(k))}</span>${k === "issues" && issues.length ? `<i class="sev-${worst}">${issues.length}</i>` : ""}</button>`).join("")}
-      <div class="od-live${st === "connected" ? " on" : ""}"><i></i><span>${escapeHtml(st === "connected" ? dev : sub)}</span></div></nav>`;
-    const batt = vals.battery != null ? vals.battery : vals.ecuVolt;
+    const live = st === "connected", vals = (live && obd.values) || {}, // never show old readings as live
+      issues = live ? obIssues() : [], esc = escapeHtml;
+    const worst = issues.length ? issues[0].sev : "ok", cfg = obd.cfg || {};
+    if (vals.battery == null && vals.ecuVolt != null) vals.battery = vals.ecuVolt;
+    const tabs = ["home", "drive", "issues", "live", "trip", "checks", "adapter"];
+    const nav = `<nav class="od-nav">${tabs.map((k) => `<button class="od-tab${obTab === k ? " on" : ""}" data-ob="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[k]}</svg><span>${esc(X(k))}</span>${k === "issues" && issues.length ? `<i class="sev-${worst}">${issues.length}</i>` : ""}</button>`).join("")}
+      <div class="od-live${live ? " on" : ""}"><i></i><span>${esc(live ? dev : sub)}</span></div></nav>`;
     const noFuel = vals.fuel == null && (obd.pids || []).length > 0 && !obd.pids.includes("2F");
-    const fuelUse = vals.lp100 != null ? [vals.lp100, "L/100"] : vals.lph != null ? [vals.lph, "L/h"] : [null, "L/100"];
-    const trip = obd.trip;
-    let main = "";
-    if (obTab === "home") {
+    const use = vals.lp100 != null ? [vals.lp100, "L/100"] : vals.lph != null ? [vals.lph, "L/h"] : [null, "L/100"];
+    const useNote = use[0] == null ? (obd.fuelFrom === "size" ? X("needSize") : "") : obd.fuelFrom === "car" ? X("fromCar") : obd.fuelFrom === "map" ? X("fromMap") : X("estimated");
+    const trip = obd.trip, engineOn = (vals.rpm || 0) > 400, cold = live && engineOn && vals.coolant != null && vals.coolant < 60;
+    const stat = (label, v, u, cls) => `<div class="${cls || ""}"><span>${esc(label)}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b></div>`;
+    let main = "", key = "";
+    if (obTab === "home" && obDialPick >= 0) {
+      const cur = obDials()[obDialPick];
+      const list = [["auto", X("auto")], ...OB_READ.filter((r) => r[0] !== "lp100" && r[0] !== "lph" && (obSupports(r) || vals[r[0]] != null)).map((r) => [r[0], obLabel(r)]), ["use", X("fuelUse")]];
+      key = "pick";
+      main = `<div class="od-choose"><div class="od-th"><h3>${esc(X("choose"))}</h3>${obBtn("undial", X("back"))}</div><div class="od-cgrid">${list.map(([k, l]) => {
+        const r = dialRow(k, vals), v = vals[r[0]];
+        return `<button class="${k === cur ? "on" : ""}" data-ob="setdial" data-v="${k}"><span>${esc(l)}</span><b>${obNum(r[0], v, r[5])}<small>${esc(obUnit(r[4]))}</small></b></button>`; }).join("")}</div></div>`;
+    } else if (obTab === "home") {
       const n = issues.length, top = issues[0];
-      const head = st !== "connected" ? sub : !n ? T("odOk") : worst === "stop" ? T("odStop") : worst === "soon" ? T("odSoon", issues.filter((x) => x.sev !== "later").length) : T("odLater", n);
-      const line = st !== "connected" ? (st === "connecting" ? obStageText() : st === "error" && obd.error ? obErr(obd.error) : "") : !n ? T("odOkSub") : top.title + (n > 1 ? " · " + T("odAlso", n - 1) : "");
-      const icon = st !== "connected" ? SEV_ICON.wait : SEV_ICON[worst];
-      const mins = obd.scannedAt ? Math.floor((Date.now() - obd.scannedAt) / 60000) : -1;
-      const strip = [["speed", "obSpeed", "km/h"], ["load", "obLoad", "%"], ["intake", "obIntake", "°C"], ["oil", "obOil", "°C"], ["throttle", "obThrottle", "%"], ["ambient", "obAmbient", "°C"], ["maf", "", "g/s"], ["odometer", "obOdometer", "km"]]
-        .filter(([k]) => vals[k] != null).slice(0, 6);
+      const head = !live ? sub : !n ? T("odOk") : worst === "stop" ? T("odStop") : worst === "soon" ? T("odSoon", issues.filter((x) => x.sev !== "later").length) : T("odLater", n);
+      const line = !live ? (st === "connecting" ? obStageText() : st === "error" && obd.error ? obErr(obd.error) : "") : !n ? T("odOkSub") : top.title + (n > 1 ? " · " + T("odAlso", n - 1) : "");
+      const mins = obd.scannedAt ? Math.floor((Date.now() - obd.scannedAt) / 60000) : -1, shown = obDials().map((k) => dialRow(k, vals)[0]);
+      const strip = ["speed", "load", "intake", "oil", "throttle", "ambient", "lph", "map", "odometer", "runtime"].filter((k) => vals[k] != null && !shown.includes(k)).slice(0, 6);
       main = `<div class="od-home">
-        <div class="od-health sev-${st === "connected" ? worst : "wait"}"><div class="od-hi">${icon}</div><h2>${escapeHtml(head)}</h2>${line ? `<p>${escapeHtml(line)}</p>` : ""}
-          ${top ? `<p class="od-hd">${escapeHtml(top.drive)}</p>` : ""}
-          ${st !== "connected" && st !== "off" ? `<ul class="od-tips">${obTips(st).slice(0, 2).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""}
-          ${st === "connected" && trip && trip.km > 0.05 ? `<div class="od-hstat"><div><span>${escapeHtml(X("tKm"))}</span><b>${trip.km.toFixed(1)}<small>km</small></b></div><div><span>${escapeHtml(X("tFuel"))}</span><b>${trip.fuel ? trip.fuel.toFixed(2) : "–"}<small>L</small></b></div><div><span>${escapeHtml(X("tEngine"))}</span><b>${durFmt(trip.sec * 1000)}</b></div></div>` : ""}
-          <div class="od-hb">${n ? obBtn("tab", T("odSee"), true, 'data-v="issues"') : ""}${st === "connected" ? `<span class="ob-mil${obd.mil ? " on" : ""}">${escapeHtml(T(obd.mil ? "obMilOn" : "obMilOff"))}</span>` : ""}</div>
-          ${st === "connected" ? `<small>${escapeHtml(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</small>` : ""}</div>
-        <div class="od-gauges">${gauge("coolant", T("obCoolant"), vals.coolant, "°C", 40, 130, obLevel("coolant", vals.coolant, vals))}${gauge("battery", T("obBattery"), batt, "V", 10, 16, obLevel("battery", batt, vals), 1)}
-          ${gauge("rpm", T("obRpm"), vals.rpm, "rpm", 0, 7000, "")}${noFuel || vals.fuel == null ? gauge("use", X("fuelUse"), fuelUse[0], fuelUse[1], 0, fuelUse[1] === "L/h" ? 10 : 20, "", 1) : gauge("fuel", T("obFuel"), vals.fuel, "%", 0, 100, obLevel("fuel", vals.fuel, vals))}</div>
-        <div class="od-strip">${strip.map(([k, t, u]) => `<div class="${obLevel(k, vals[k], vals)}"><span>${escapeHtml(t ? T(t) : obLabel(obRead(k)))}</span><b><i data-live="s-${k}">${obNum(k, vals[k], k === "maf" ? 1 : 0)}</i><small>${u}</small></b></div>`).join("")}</div></div>`;
+        <div class="od-health sev-${live ? worst : "wait"}"><div class="od-hi">${live ? SEV_ICON[worst] : SEV_ICON.wait}</div><h2>${esc(head)}</h2>${line ? `<p>${esc(line)}</p>` : ""}
+          ${top ? `<p class="od-hd">${esc(top.drive)}</p>` : cold ? `<p class="od-hd od-cold">${esc(X("cold"))}</p>` : ""}
+          ${!live && st !== "off" ? `<ul class="od-tips">${obTips(st).slice(0, 2).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+          ${live && trip && trip.km > 0.05 ? `<div class="od-hstat">${stat(X("tKm"), trip.km.toFixed(1), "km")}${stat(X("tFuel"), trip.fuel ? trip.fuel.toFixed(2) : "–", "L")}${stat(X("time"), durFmt(trip.sec * 1000))}</div>` : ""}
+          <div class="od-hb">${n ? obBtn("tab", T("odSee"), true, 'data-v="issues"') : ""}${live ? `<span class="ob-mil${obd.mil ? " on" : ""}">${esc(T(obd.mil ? "obMilOn" : "obMilOff"))}</span>` : st === "off" ? obBtn("connect", T("obConnect"), true) : ""}</div>
+          ${live ? `<small>${esc(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</small>` : ""}</div>
+        <div class="od-gauges">${[0, 1, 2, 3].map((i) => gauge(i, vals)).join("")}</div>
+        <div class="od-strip">${strip.map((k) => { const r = obRead(k); return stat(obLabel(r), obNum(k, vals[k], r[5]), esc(obUnit(r[4])), obLevel(k, vals[k], vals)); }).join("")}</div></div>`;
     } else if (obTab === "drive") {
-      let gps = null;
-      try { const m = JSON.parse(TV.carMotion()); if (m && m.speed >= 0 && Date.now() - m.at < 8000) gps = m.speed * 3.6; } catch (e) {}
-      const sp = vals.speed != null ? vals.speed : gps;
-      const ticks = [];
+      const gps = kmhNow(), sp = vals.speed != null ? vals.speed : gps > 0 ? gps : null, lim = store.get("car.speedLimit", 0);
+      const over = lim && sp != null && sp >= lim + 3;
+      const ticks = [], rt = [];
       for (let t = 0; t <= 220; t += 20) ticks.push([t, t % 40 === 0 ? t : null]);
-      const rt = [];
       for (let t = 0; t <= 8; t++) rt.push([t * 1000, t]);
-      const bar = (k, label, v, max, unit) => `<div class="od-bar"><div><span>${escapeHtml(label)}</span><b><i data-live="b-${k}">${v == null ? "–" : Math.round(v)}</i><small>${unit}</small></b></div><u><s data-live="w-${k}" style="width:${v == null ? 0 : Math.max(0, Math.min(100, v / max * 100))}%"></s></u></div>`;
-      const use = fuelUse[0];
+      const bar = (label, v) => `<div class="od-bar"><div><span>${esc(label)}</span><b>${v == null ? "–" : Math.round(v)}<small>%</small></b></div><u><s style="width:${v == null ? 0 : Math.max(0, Math.min(100, v))}%"></s></u></div>`;
+      const avg = trip && trip.km > 1 && trip.fuel ? trip.fuel / trip.km * 100 : 0;
+      const eco = use[0] == null ? "" : use[1] !== "L/100" ? "" : use[0] <= Math.max(avg * 1.15, 6) ? "good" : use[0] <= Math.max(avg * 2, 12) ? "warn" : "bad", sc = tripScore(trip);
       main = `<div class="od-drive">
         <div class="od-rpm">${dial("d-rpm", vals.rpm, 0, 8000, (vals.rpm || 0) > 6000 ? "bad" : "", { r: 140, ticks: rt, red: 6000 })}
-          <div class="od-dv"><b data-live="v-drpm">${obNum("rpm", vals.rpm)}</b><small>rpm</small><span class="od-sub">× 1000</span></div></div>
-        <div class="od-speed">${dial("d-speed", sp, 0, 220, "", { r: 232, ticks })}
-          <div class="od-dv big"><b data-live="v-dspeed">${sp == null ? "–" : Math.round(sp)}</b><small>${escapeHtml(X("kmh"))}</small>
-          <span class="od-sub">${vals.speed == null && sp != null ? "GPS" : sp === 0 ? escapeHtml(vals.rpm > 300 ? X("idle") : X("stopped")) : ""}</span></div></div>
+          <div class="od-dv"><b>${obNum("rpm", vals.rpm)}</b><small>rpm</small><span class="od-sub od-cold">${cold ? esc(two(["Cold engine", "المحرك بارد"])) : ""}</span></div></div>
+        <div class="od-speed">${dial("d-speed", sp, 0, 220, over ? "bad" : "", { r: 232, ticks, red: lim || null })}
+          <div class="od-dv big"><b>${sp == null ? "–" : Math.round(sp)}</b><small>${esc(X("kmh"))}</small>
+          <span class="od-sub${over ? " over" : ""}">${lim ? esc(X("limit", lim)) : vals.speed == null && sp != null ? "GPS" : sp === 0 && engineOn ? esc(X("idle")) : ""}</span></div></div>
         <div class="od-side2">
-          <div class="od-use"><span>${escapeHtml(X("fuelUse"))}</span><b><i data-live="v-use">${use == null ? "–" : use.toFixed(1)}</i><small>${fuelUse[1]}</small></b>${vals.fuelRate == null && use != null ? `<em>${escapeHtml(X("estimated"))}</em>` : ""}</div>
-          ${bar("throttle", T("obThrottle"), vals.throttle, 100, "%")}${bar("load", T("obLoad"), vals.load, 100, "%")}
-          <div class="od-mini">${[["coolant", "°C", "obCoolant"], ["battery", "V", "obBattery"]].map(([k, u, t]) => { const v = k === "battery" ? batt : vals[k]; return `<div class="${obLevel(k, v, vals)}"><span>${escapeHtml(T(t))}</span><b>${obNum(k, v, k === "battery" ? 1 : 0)}<small>${u}</small></b></div>`; }).join("")}</div>
+          <div class="od-use ${eco}"><span>${esc(X("fuelUse"))}</span><b>${use[0] == null ? "–" : use[0].toFixed(1)}<small>${use[1]}</small></b><em>${esc(useNote)}</em></div>
+          ${bar(T("obThrottle"), vals.throttle)}${bar(T("obLoad"), vals.load)}
+          <div class="od-mini">${stat(T("obCoolant"), obNum("coolant", vals.coolant), "°C", obLevel("coolant", vals.coolant, vals))}${stat(T("obBattery"), obNum("battery", vals.battery, 1), "V", obLevel("battery", vals.battery, vals))}</div>
         </div>
-        <div class="od-dstrip">${trip ? [["tKm", trip.km.toFixed(1), "km"], ["tEngine", durFmt(trip.sec * 1000), ""], ["tAvg", trip.moveSec > 30 ? Math.round(trip.km / (trip.moveSec / 3600)) : "–", "km/h"], ["tMax", Math.round(trip.max), "km/h"],
-          ["tFuel", trip.fuel ? trip.fuel.toFixed(2) : "–", "L"], ["tUse", trip.km > 1 && trip.fuel ? (trip.fuel / trip.km * 100).toFixed(1) : "–", "L/100"]].map(([k, v, u]) => `<div><span>${escapeHtml(X(k))}</span><b>${v}<small>${u}</small></b></div>`).join("") : `<p>${escapeHtml(X("tNone"))}</p>`}</div></div>`;
+        <div class="od-dstrip">${trip ? stat(X("tKm"), trip.km.toFixed(1), "km") + stat(X("time"), durFmt(trip.sec * 1000)) + stat(X("tAvg"), tripKmh(trip), "km/h") + stat(X("tMax"), Math.round(trip.max), "km/h")
+          + stat(X("tUse"), tripAvg(trip), "L/100") + stat(X("score"), sc == null ? "–" : sc, "", scoreLv(sc)) : `<p>${esc(X("tNone"))}</p>`}</div></div>`;
     } else if (obTab === "issues") {
-      const sel = issues.find((x) => x.id === obSel) || issues[0];
+      const have = new Set(issues.map((x) => x.code)), names = (c) => ((window.dtcText ? window.dtcText(c, lang) : {}).text || c);
+      const old = (obMore.seen || []).filter((x) => !have.has(x.code)).sort((a, b) => b.last - a.last).slice(0, 12)
+        .map((x) => ({ id: "seen:" + x.code, code: x.code, past: true, title: names(x.code), ...window.OBD_INFO.code(x.code, lang) }));
+      const sel = issues.concat(old).find((x) => x.id === obSel) || issues[0];
       const moving = (vals.speed || 0) > 0, armed = Date.now() - obClearArmed < 4000, hasCodes = (obd.codes || []).length > 0;
-      const list = issues.map((x) => `<button class="od-it sev-${x.sev}${sel && x.id === sel.id ? " on" : ""}" data-ob="sel" data-v="${escapeHtml(x.id)}"><i></i><div><b>${escapeHtml(x.title)}</b>
-        <span>${x.code ? `<em>${escapeHtml(x.code)}</em> · ` : ""}${escapeHtml(sevName(x.sev))}${x.pending ? " · " + escapeHtml(T("obPending")) : ""}</span></div></button>`).join("");
-      const li = (a) => a.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
-      const det = !sel ? `<div class="od-empty">${SEV_ICON.ok}<p>${escapeHtml(st === "connected" ? T("odNone") : sub)}</p></div>` : `<div class="od-det">
-          <div class="od-dh">${sel.code ? `<b class="od-code">${escapeHtml(sel.code)}</b>` : `<span class="od-tag">${escapeHtml(T("odLiveTag"))}</span>`}<span class="od-sev sev-${sel.sev}">${escapeHtml(sevName(sel.sev))}</span>${sel.pending ? `<span class="od-tag">${escapeHtml(T("obPending"))}</span>` : ""}</div>
-          <h3>${escapeHtml(sel.title)}</h3>
-          <div class="od-q sev-${sel.sev}"><span>${escapeHtml(T("odDrive"))}</span><p>${escapeHtml(sel.drive)}</p></div>
-          <h4>${escapeHtml(T("odMeans"))}</h4><p>${escapeHtml(sel.means)}</p>
-          <div class="od-cols">${sel.causes.length ? `<div><h4>${escapeHtml(T("odCauses"))}</h4><ul>${li(sel.causes)}</ul></div>` : ""}<div><h4>${escapeHtml(T("odTodo"))}</h4><ul>${li(sel.todo)}</ul></div></div>
-          ${sel.pending ? `<p class="od-note">${escapeHtml(T("odPendingNote"))}</p>` : ""}${sel.code ? `<p class="od-note">${escapeHtml(T("odMech", sel.code))}</p>` : ""}</div>`;
-      main = `<div class="od-issues"><div class="od-side"><div class="od-list">${list || `<div class="ob-none">${escapeHtml(st === "connected" ? T("obNoCodes") : sub)}</div>`}</div>
-          <div class="xf-btns">${st === "connected" ? obBtn("scan", T("obScan")) : ""}${st === "connected" && hasCodes ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}</div>
-          ${armed ? `<p class="ob-hint">${escapeHtml(T("obClearNote"))}</p>` : ""}</div>${det}</div>`;
+      const kind = (x) => (x.pending ? T("obPending") : x.permanent ? X("permanent") : "");
+      const row = (x) => `<button class="od-it sev-${x.past ? "wait" : x.sev}${sel && x.id === sel.id ? " on" : ""}" data-ob="sel" data-v="${esc(x.id)}"><i></i><div><b>${esc(x.title)}</b>
+        <span>${x.code ? `<em>${esc(x.code)}</em> · ` : ""}${esc(x.past ? X("gone") : sevName(x.sev))}${kind(x) ? " · " + esc(kind(x)) : ""}</span></div></button>`;
+      const li = (a) => a.map((t) => `<li>${esc(t)}</li>`).join("");
+      const hist = sel && sel.code && (obMore.seen || []).find((x) => x.code === sel.code), fz = sel && sel.code && obd.freeze && obd.freeze.code === sel.code && obd.freeze;
+      const frz = fz ? [["speed", "km/h"], ["rpm", "rpm"], ["coolant", "°C"], ["load", "%"], ["throttle", "%"]].filter(([k]) => fz[k] != null).map(([k, u]) => stat(obLabel(obRead(k)), obNum(k, fz[k]), u)).join("") : "";
+      key = sel ? sel.id : "";
+      const det = !sel ? `<div class="od-empty">${live ? SEV_ICON.ok : SEV_ICON.wait}<p>${esc(live ? T("odNone") : sub)}</p></div>` : `<div class="od-det">
+          <div class="od-dh">${sel.code ? `<b class="od-code">${esc(sel.code)}</b>` : `<span class="od-tag">${esc(T("odLiveTag"))}</span>`}<span class="od-sev sev-${sel.sev}">${esc(sevName(sel.sev))}</span>${sel.past ? `<span class="od-tag">${esc(X("gone"))}</span>` : kind(sel) ? `<span class="od-tag">${esc(kind(sel))}</span>` : ""}
+            ${hist && hist.first > 1.7e12 ? `<span class="od-when">${esc(X("first", dayFmt(hist.first)) + (dayFmt(hist.last) !== dayFmt(hist.first) ? lang === "ar" ? "، " + X("last", dayFmt(hist.last)) : ", " + X("last", dayFmt(hist.last)) : ""))}</span>` : ""}</div>
+          <h3>${esc(sel.title)}</h3>
+          ${sel.past ? "" : `<div class="od-q sev-${sel.sev}"><span>${esc(T("odDrive"))}</span><p>${esc(sel.drive)}</p></div>`}
+          <h4>${esc(T("odMeans"))}</h4><p>${esc(sel.means)}</p>
+          ${frz ? `<h4>${esc(X("freeze"))}</h4><div class="od-frz">${frz}</div>` : ""}
+          <div class="od-cols">${sel.causes.length ? `<div><h4>${esc(T("odCauses"))}</h4><ul>${li(sel.causes)}</ul></div>` : ""}<div><h4>${esc(T("odTodo"))}</h4><ul>${li(sel.todo)}</ul></div></div>
+          ${sel.pending ? `<p class="od-note">${esc(T("odPendingNote"))}</p>` : sel.permanent ? `<p class="od-note">${esc(X("permNote"))}</p>` : ""}${sel.code ? `<p class="od-note">${esc(T("odMech", sel.code))}</p>` : ""}</div>`;
+      main = `<div class="od-issues"><div class="od-side"><div class="od-list">${issues.map(row).join("") || `<div class="ob-none">${esc(live ? T("obNoCodes") : sub)}</div>`}
+          ${old.length ? `<h5>${esc(X("seen"))}</h5>${old.map(row).join("")}` : ""}</div>
+          <div class="xf-btns">${live ? obBtn("scan", T("obScan")) : ""}${live && hasCodes ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}</div>
+          ${armed ? `<p class="ob-hint">${esc(T("obClearNote"))}</p>` : ""}</div>${det}</div>`;
+    } else if (obTab === "live" && obReading) {
+      const r = obRead(obReading), k = r[0], v = vals[k], g = sparkPts(k, 1000, 260, 160), f = (x) => obNum(k, x, r[5]), u = esc(obUnit(r[4]));
+      key = k;
+      main = `<div class="od-one"><div class="od-th"><h3>${esc(obLabel(r))}</h3>${obBtn("unread", X("back"))}</div>
+        <div class="od-onow"><div class="od-big ${v == null ? "" : obLevel(k, v, vals)}"><b>${f(v)}<small>${u}</small></b><span>${esc(v == null && !obSupports(r) ? X("notReported") : X("now"))}</span></div>
+          ${g ? stat(X("min"), f(g.lo), u) + stat(X("avg"), f(g.avg), u) + stat(X("max"), f(g.hi), u) : ""}</div>
+        <div class="od-plot">${g ? `<svg viewBox="0 0 1000 260" preserveAspectRatio="none"><path class="ax" d="M0 3H1000M0 130H1000M0 257H1000"/><polyline points="${g.pts}"/></svg><i>${esc(g.from < Date.now() - 90000 ? (lang === "ar" ? `قبل ${Math.round((Date.now() - g.from) / 60000)} د` : `${Math.round((Date.now() - g.from) / 60000)} min ago`) : X("last10"))}</i><i>${esc(X("now"))}</i>` : `<p>${esc(X("waitGraph"))}</p>`}</div>
+        <p class="od-about">${esc(two(OB_ABOUT[k]))}</p></div>`;
     } else if (obTab === "live") {
-      const v = { ...vals };
-      if (v.battery == null && v.ecuVolt != null) v.battery = v.ecuVolt;
       main = `<div class="od-readings">${OB_GROUPS.map(([g, en, ar]) => {
         const rows = OB_READ.filter((r) => r[6] === g).map((r) => {
-          const val = v[r[0]], ok = val != null, sup = obSupports(r);
+          const val = vals[r[0]], ok = val != null, sup = obSupports(r);
           if (!ok && !sup && r[0] !== "fuel") return "";
-          const lv = ok ? obLevel(r[0], val, vals) : "";
-          return `<div class="od-rd ${lv}${ok ? "" : " na"}"><div class="od-rt"><span>${escapeHtml(obLabel(r))}</span>${ok ? `<b><i data-live="r-${r[0]}">${obNum(r[0], val, r[5])}</i><small>${escapeHtml(obUnit(r[4]))}</small></b>` : `<em>${escapeHtml(sup ? "…" : X("notReported"))}</em>`}</div>${ok ? spark(r[0]) : ""}</div>`;
+          return `<button class="od-rd ${ok ? obLevel(r[0], val, vals) : "na"}" data-ob="read" data-v="${r[0]}"><div class="od-rt"><span>${esc(obLabel(r))}</span>${ok ? `<b>${obNum(r[0], val, r[5])}<small>${esc(obUnit(r[4]))}</small></b>` : `<em>${esc(sup ? "…" : X("notReported"))}</em>`}</div>${ok ? spark(r[0]) : ""}</button>`;
         }).join("");
-        return rows ? `<section><h4>${escapeHtml(lang === "ar" ? ar : en)}</h4><div class="od-rgrid">${rows}</div></section>` : "";
-      }).join("")}${noFuel ? `<p class="od-note">${escapeHtml(X("fuelNone"))}</p>` : ""}</div>`;
+        return rows ? `<section><h4>${esc(lang === "ar" ? ar : en)}</h4><div class="od-rgrid">${rows}</div></section>` : "";
+      }).join("")}${noFuel ? `<p class="od-note">${esc(X("fuelNone"))}</p>` : ""}</div>`;
     } else if (obTab === "trip") {
-      const price = litrePrice();
-      const tile = (k, v, u, big) => `<div class="od-tt${big ? " big" : ""}"><span>${escapeHtml(X(k))}</span><b>${v}<small>${u || ""}</small></b></div>`;
-      main = !trip ? `<div class="od-empty">${SEV_ICON.wait}<p>${escapeHtml(X("tNone"))}</p></div>` : `<div class="od-trip">
-        <div class="od-th"><h3>${escapeHtml(X("tripTitle"))}</h3><span>${escapeHtml(X("tripSub", hm(trip.start)))}</span></div>
-        <div class="od-tgrid">${tile("tKm", trip.km.toFixed(1), "km", true)}${tile("tFuel", trip.fuel ? trip.fuel.toFixed(2) : "–", "L", true)}${tile("tUse", trip.km > 1 && trip.fuel ? (trip.fuel / trip.km * 100).toFixed(1) : "–", "L/100", true)}
-          ${tile("tCost", price && trip.fuel ? money(trip.fuel * price) : "–", "", true)}
-          ${tile("tEngine", durFmt(trip.sec * 1000))}${tile("tMoving", durFmt(trip.moveSec * 1000))}${tile("tAvg", trip.moveSec > 30 ? Math.round(trip.km / (trip.moveSec / 3600)) : "–", "km/h")}${tile("tMax", Math.round(trip.max), "km/h")}</div>
-        <p class="od-note">${escapeHtml(vals.fuelRate == null ? X("estimated") + ". " : "")}${price ? "" : escapeHtml(X("tCostHint"))}${noFuel ? " " + escapeHtml(X("fuelNone")) : ""}</p>
-        <div class="xf-btns">${obBtn("fuellog", X("openFuel"))}${obBtn("trips", X("openTrips"))}</div></div>`;
+      const past = (obMore.trips || []).slice().reverse(), t = past.find((x) => String(x.start) === obTripSel) || trip || past[0], isNow = t === trip, price = litrePrice();
+      const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+      const days = [6, 5, 4, 3, 2, 1, 0].map((n) => { const a = +new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() - n), b = +new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() - n + 1);
+        return { a, km: past.concat(trip ? [trip] : []).filter((x) => x.start >= a && x.start < b).reduce((s2, x) => s2 + x.km, 0) }; });
+      const wk = past.concat(trip && trip.km > 0.3 ? [trip] : []).filter((x) => x.start >= days[0].a), sum = (k) => wk.reduce((s2, x) => s2 + (x[k] || 0), 0), top = Math.max(1, ...days.map((d) => d.km));
+      const row = (x, now) => { const sc = tripScore(x); return `<button class="od-tr${t === x ? " on" : ""}" data-ob="trip" data-v="${now ? "" : x.start}"><div><b>${esc(now ? X("current") : dayFmt(x.start, true))}</b><span><bdi>${esc(hm(x.start))}</bdi> · <bdi dir="ltr">${x.km.toFixed(1)} km</bdi> · <bdi>${durFmt(x.sec * 1000)}</bdi></span></div>${sc == null ? "" : `<i class="${scoreLv(sc)}">${sc}</i>`}</button>`; };
+      const arm = Date.now() - obTripArmed < 4000;
+      key = t ? String(isNow ? "now" : t.start) : "";
+      let det = `<div class="od-empty">${SEV_ICON.wait}<p>${esc(X("tNone"))}</p></div>`;
+      if (t) {
+        const sc = tripScore(t), tile = (k, v, u, big, cls) => stat(X(k), v, u || "", `od-tt${big ? " big" : ""} ${cls || ""}`);
+        det = `<div class="od-trip"><div class="od-th"><h3>${esc(isNow ? X("tripTitle") : dayFmt(t.start, true))}</h3><span>${esc(isNow ? X("tripSub", hm(t.start)) : `${hm(t.start)} – ${hm(t.last)}`)}</span></div>
+          <div class="od-tgrid">${tile("tKm", t.km.toFixed(1), "km", 1)}${tile("tFuel", t.fuel ? t.fuel.toFixed(2) : "–", "L", 1)}${tile("tUse", tripAvg(t), "L/100", 1)}${tile("tCost", price && t.fuel ? money(t.fuel * price) : "–", "", 1)}
+            ${tile("tEngine", durFmt(t.sec * 1000))}${tile("tMoving", durFmt(t.moveSec * 1000))}${tile("tAvg", tripKmh(t), "km/h")}${tile("tMax", Math.round(t.max), "km/h")}</div>
+          ${t.accel == null ? "" : `<div class="od-score"><div class="od-sd">${dial("score", sc, 0, 100, scoreLv(sc))}<div class="od-gv"><b>${sc == null ? "–" : sc}</b></div></div><div class="od-sn"><h4>${esc(X("score"))}</h4><b class="${scoreLv(sc)}">${esc(sc == null ? X("short") : scoreName(sc))}</b></div>
+            <div class="od-sf">${stat(X("accel"), t.accel)}${stat(X("brake"), t.brake)}${stat(X("high"), durFmt(t.highSec * 1000))}${stat(X("idling"), durFmt(t.idleSec * 1000))}${stat(X("wasted"), t.idleFuel ? t.idleFuel.toFixed(2) : "–", "L")}${stat(X("hot"), t.hot ? Math.round(t.hot) : "–", "°C")}</div></div>`}
+          <div class="xf-btns">${price ? "" : `<p class="od-note">${esc(X("tCostHint"))}</p>`}${obBtn("fuellog", X("openFuel"))}${helperOld() ? "" : isNow ? (live ? obBtn("newtrip", arm ? X("again") : X("newTrip"), arm) : "") : obBtn("deltrip", arm ? X("again") : X("del"), arm, `data-v="${t.start}"`)}</div></div>`;
+      }
+      main = `<div class="od-issues"><div class="od-side"><div class="od-week"><div><span>${esc(X("week"))}</span><b>${sum("km").toFixed(0)}<small>km</small></b><em>${esc(X("trips", wk.length))}${sum("fuel") ? ` · <bdi dir="ltr">${sum("fuel").toFixed(1)} L</bdi>` : ""}</em></div>
+          <div class="od-days">${days.map((d) => `<i><s style="height:${Math.max(3, d.km / top * 100)}%"></s><u>${esc(new Date(d.a).toLocaleDateString(lang === "ar" ? "ar" : "en-GB", { weekday: "narrow" }))}</u></i>`).join("")}</div></div>
+          <div class="od-list">${trip ? row(trip, true) : ""}${past.map((x) => row(x)).join("")}${past.length ? "" : `<div class="ob-none">${esc(X("noTrips"))}</div>`}</div></div>${det}</div>`;
+    } else if (obTab === "checks" && helperOld()) main = oldNote();
+    else if (obTab === "checks") {
+      const row = (label, lv, v) => `<div class="od-ck ${lv}"><i></i><span>${esc(label)}</span><em>${v || ""}</em><b>${esc(X({ good: "pass", warn: "watch", bad: "fail" }[lv] || "na"))}</b></div>`;
+      const n1 = (v, d) => (v == null ? "" : `<bdi>${v.toFixed(d || 0)}</bdi>`), warmBy = (vals.runtime || 0) > 900;
+      const trim = vals.ltft == null ? null : vals.ltft + (vals.stft || 0), codes = (obd.codes || []).length;
+      const cfgMax = cfg.coolantMax || 110, c = vals.coolant;
+      const quick = !live ? "" : [
+        [two(["Fault codes", "رموز الأعطال"]), codes || obd.mil ? (worst === "later" ? "warn" : "bad") : obd.scannedAt ? "good" : "", codes ? `<bdi>${codes}</bdi>` : ""],
+        [two(["Cooling", "التبريد"]), c == null ? "" : c >= cfgMax ? "bad" : c >= Math.min(103, cfgMax) ? "warn" : "good", n1(c) && n1(c) + " °C"],
+        [two(["Thermostat", "الثرموستات"]), c == null || !engineOn || !warmBy ? "" : c < 70 ? "warn" : "good", ""],
+        [two(["Charging", "الشحن"]), vals.battery == null || !engineOn ? "" : { bad: "bad", warn: "warn" }[obLevel("battery", vals.battery, vals)] || "good", n1(vals.battery, 1) && n1(vals.battery, 1) + " V"],
+        [two(["Fuel mix", "خليط الوقود"]), trim == null || !engineOn ? "" : Math.abs(trim) > 20 ? "bad" : Math.abs(trim) > 12 ? "warn" : "good", trim == null ? "" : `<bdi>${trim > 0 ? "+" : ""}${trim.toFixed(1)}%</bdi>`],
+        [two(["Oil temperature", "حرارة الزيت"]), vals.oil == null ? "" : { bad: "bad", warn: "warn" }[obLevel("oil", vals.oil, vals)] || "good", n1(vals.oil) && n1(vals.oil) + " °C"],
+      ].map((x) => row(...x)).join("");
+      const mon = obd.monitors || [], open = mon.filter((m) => !m.done).length;
+      const bt = obMore.batt || [], lastOf = (k) => { for (let i = bt.length - 1; i >= 0; i--) if (bt[i][k] != null) return bt[i][k]; return null; };
+      const rest = lastOf("rest"), chg = lastOf("charge");
+      const bl = rest != null && rest < 11.9 ? ["bad", "b3"] : chg != null && chg < 12.8 ? ["bad", "b4"] : rest != null && rest < 12.1 ? ["warn", "b2"] : rest == null && chg == null ? ["", "b0"] : ["good", "b1"];
+      const bars = bt.slice(-14).map((d) => `<i><s class="${d.rest == null ? "none" : d.rest < 11.9 ? "bad" : d.rest < 12.1 ? "warn" : "good"}" style="height:${d.rest == null ? 4 : Math.max(8, Math.min(100, (d.rest - 11) / 2 * 100))}%"></s><u>${+d.day.slice(8)}</u></i>`).join("");
+      main = `<div class="od-checks">
+        <section><h3>${esc(X("quick"))}</h3><p>${esc(X("quickSub"))}</p><div class="od-cl">${quick || `<div class="ob-none">${esc(sub)}</div>`}</div></section>
+        <section><h3>${esc(X("insp"))}</h3><p class="${mon.length ? (open ? "warn" : "good") : ""}">${esc(!mon.length ? X("inspNone") : open ? X("inspNo", open) : X("inspOk"))}</p>
+          <div class="od-cl">${mon.map((m) => `<div class="od-ck ${m.done ? "good" : "warn"}"><i></i><span>${esc(two(MONITORS[m.k]) || m.k)}</span><b>${esc(m.done ? two(["Done", "مكتمل"]) : two(["Not yet", "ليس بعد"]))}</b></div>`).join("")}</div><small>${esc(X("inspHint"))}</small></section>
+        <section><h3>${esc(X("batt"))}</h3><p class="${bl[0]}">${esc(X(bl[1]))}</p><div class="od-hstat two">${stat(X("rest"), rest == null ? "–" : rest.toFixed(1), "V")}${stat(X("charge"), chg == null ? "–" : chg.toFixed(1), "V")}</div>
+          <h4>${esc(X("battDays"))} · ${esc(X("rest"))}</h4>${bars ? `<div class="od-days tall">${bars}</div>` : `<small>${esc(X("battNone"))}</small>`}</section></div>`;
     } else {
-      const row = (k, v) => `<div class="cs-item"><div><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div></div>`;
-      main = `<div class="od-adapter"><div class="cs-list">${row(T("obAdapter"), dev + (obd.address ? "  ·  " + obd.address : ""))}${row(T("odType"), obd.type === "ble" ? T("odBleType") : T("odClassic"))}
+      const row = (k, v) => `<div class="od-kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+      const seg = (k, opts, cur) => `<div class="od-seg">${opts.map(([v, l]) => `<button class="${String(v) === String(cur) ? "on" : ""}" data-ob="cfg" data-k="${k}" data-v="${v}">${esc(l)}</button>`).join("")}</div>`;
+      const item = (l, c2) => `<div class="od-opt"><span>${esc(l)}</span>${c2}</div>`, eng = cfg.engineL || 0;
+      const settings = helperOld() ? `<p class="od-note">${esc(X("needNew"))}</p><div class="xf-btns">${obBtn("updates", T("obUpdates"), true)}</div>` : `
+        ${item(X("coolMax"), seg("coolantMax", [[105, "105°"], [110, "110°"], [115, "115°"]], cfg.coolantMax || 110))}
+        ${noFuel ? "" : item(X("fuelMin"), seg("fuelMin", [[0, X("off")], [10, "10%"], [15, "15%"], [20, "20%"]], cfg.fuelMin == null ? 10 : cfg.fuelMin))}
+        ${item(X("battAlert"), seg("batteryAlert", [["on", X("on")], ["off", X("off")]], cfg.batteryAlert === false ? "off" : "on"))}`;
+      main = `<div class="od-setup"><section><h3>${esc(X("alerts"))}</h3>
+          ${item(X("voice"), `<div class="od-seg"><button class="${obd.voice === false ? "" : "on"}" data-ob="voice" data-v="on">${esc(X("on"))}</button><button class="${obd.voice === false ? "on" : ""}" data-ob="voice" data-v="off">${esc(X("off"))}</button></div>`)}${settings}
+          ${helperOld() ? "" : `<h3>${esc(X("car"))}</h3>${item(X("kind"), seg("fuelKind", [["", X("auto")], ["petrol", X("petrol")], ["diesel", X("diesel")]], cfg.fuelKind || ""))}
+          ${item(X("engine"), `<div class="od-step"><button data-ob="engine" data-v="-0.1">−</button><b>${eng ? eng.toFixed(1) + "<small>L</small>" : "–"}</b><button data-ob="engine" data-v="0.1">+</button></div>`)}<p class="od-note">${esc(X("engineHint"))}</p>`}</section>
+        <section><h3>${esc(T("obAdapter"))}</h3>${row(T("obAdapter"), dev)}${row(T("odType"), obd.type === "ble" ? T("odBleType") : T("odClassic"))}
           ${row(T("odStatus"), (st === "connecting" && obStageText()) || (st === "error" && obErr(obd.error)) || sub || "–")}${obd.elm ? row(T("odElm"), obd.elm) : ""}${obd.protocol ? row(X("protocol"), obd.protocol) : ""}
-          ${(obd.pids || []).length ? row(X("pidsN"), String(obd.pids.length)) : ""}${obd.vin ? row(T("odVin"), obd.vin) : ""}</div>
-        ${st !== "connected" && st !== "off" ? `<div class="od-help"><h4>${escapeHtml(T("odTips"))}</h4><ul>${obTips(st).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>` : ""}
-        <div class="xf-btns">${obBtn("voice", T(obd.voice === false ? "obVoiceOff" : "obVoiceOn"))}${obBtn("change", T("obChange"))}${st === "off" ? obBtn("connect", T("obConnect"), true) : obBtn("disconnect", T("obDisconnect"))}</div>
-        ${(obd.log || []).length ? `<div class="od-log"><h4>${escapeHtml(T("odLog"))}</h4><pre>${escapeHtml(obd.log.slice(-10).join("\n"))}</pre></div>` : ""}
-        <p class="ob-hint">${escapeHtml(T("obReadOnly"))}</p></div>`;
+          ${(obd.pids || []).length ? row(X("pidsN"), String(obd.pids.length)) : ""}${obd.vin ? row(T("odVin"), obd.vin) : ""}
+          <div class="xf-btns">${obBtn("change", T("obChange"))}${st === "off" ? obBtn("connect", T("obConnect"), true) : obBtn("disconnect", T("obDisconnect"))}</div>
+          ${!live && st !== "off" ? `<div class="od-help"><h4>${esc(T("odTips"))}</h4><ul>${obTips(st).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+          ${!live && (obd.log || []).length ? `<div class="od-log"><h4>${esc(T("odLog"))}</h4><pre>${esc(obd.log.slice(-10).join("\n"))}</pre></div>` : ""}
+          <p class="od-note">${esc(T("obReadOnly"))}</p></section></div>`;
     }
-    return `<div class="od" data-sig="${obTab}|${st}|${issues.map((x) => x.id).join()}|${Object.keys(vals).sort().join()}|${obSel}|${obClearArmed}">${nav}<div class="od-main">${main}</div></div>`;
+    return `<div class="od" data-sig="${esc(`${obTab}|${key}|${lang}`)}">${nav}<div class="od-main">${main}</div></div>`;
+  }
+  // Changes only what differs, so dials glide, lists keep their scroll position and taps aren't lost.
+  function morph(a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+    for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+    const x = [...a.childNodes], y = [...b.childNodes];
+    y.forEach((n, i) => { if (x[i]) morph(x[i], n); else a.appendChild(n); });
+    x.slice(y.length).forEach((n) => n.remove());
   }
   function renderObd() {
     const sup = obdSupport(), st = obd.status, dev = obd.device || obd.address || "OBDII";
@@ -2670,25 +2870,10 @@
     $("obSub").textContent = sub;
     // Same screen as before with new numbers: change only those, so the dials glide.
     const old = $("obBody").firstElementChild, sig = (body.match(/^<div class="od" data-sig="([^"]*)"/) || [])[1];
-    if (old && sig && old.dataset.sig === sig && (obTab === "home" || obTab === "drive" || obTab === "trip")) {
+    if (old && sig && old.dataset.sig === sig) {
       const tmp = document.createElement("div");
       tmp.innerHTML = body;
-      tmp.querySelectorAll("[data-live]").forEach((n) => {
-        const o = old.querySelector(`[data-live="${n.dataset.live}"]`);
-        if (!o) return;
-        if (n.tagName === "circle") o.setAttribute("stroke-dasharray", n.getAttribute("stroke-dasharray"));
-        else if (n.tagName === "S") o.style.width = n.style.width;
-        else if (o.textContent !== n.textContent) o.textContent = n.textContent;
-      });
-      // Text that isn't marked (trip numbers, chips): swap those blocks whole.
-      for (const c of [".od-dstrip", ".od-hstat", ".od-mini", ".od-use em", ".od-sub", ".od-tgrid", ".od-health"]) {
-        const a = old.querySelector(c), b = tmp.querySelector(c);
-        if (a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
-      }
-      old.querySelectorAll(".od-g, .od-strip > div, .od-dial").forEach((el, i) => {
-        const b = tmp.querySelectorAll(".od-g, .od-strip > div, .od-dial")[i];
-        if (b && el.className.baseVal === undefined && el.className !== b.className) el.className = b.className;
-      });
+      morph(old, tmp.firstElementChild);
       return;
     }
     $("obBody").innerHTML = body;
@@ -2709,12 +2894,24 @@
     else if (a === "scanble") { obd.bleScan = "scanning"; obBleAsked = true; obdCmd("scanBle"); }
     else if (a === "pick") { obShowDevices = false; obd.status = "connecting"; obd.address = b.dataset.a; obd.device = b.querySelector("b").textContent; obdCmd("pick", b.dataset.a); }
     else if (a === "change") { obShowDevices = true; }
-    else if (a === "tab") { obTab = b.dataset.v; }
+    else if (a === "tab") { obTab = b.dataset.v; obDialPick = -1; obReading = ""; }
+    else if (a === "dial") { if (lockedNow()) return; obDialPick = +b.dataset.v; }
+    else if (a === "undial") obDialPick = -1;
+    else if (a === "setdial") { const g = obDials().slice(); g[obDialPick] = b.dataset.v; store.set("car.obGauges", g); obDialPick = -1; }
+    else if (a === "read") obReading = b.dataset.v;
+    else if (a === "unread") obReading = "";
+    else if (a === "trip") { obTripSel = b.dataset.v; obTripArmed = 0; }
+    else if (a === "newtrip" || a === "deltrip") {
+      if (Date.now() - obTripArmed < 4000) { obTripArmed = 0; obdCmd(a, b.dataset.v); if (a === "deltrip") { obMore.trips = (obMore.trips || []).filter((x) => String(x.start) !== b.dataset.v); obTripSel = ""; } }
+      else { obTripArmed = Date.now(); setTimeout(() => has("obd-open") && renderObd(), 4100); }
+    }
+    else if (a === "cfg") { if (lockedNow()) return; const k = b.dataset.k, v = b.dataset.v; obd.cfg = { ...obd.cfg, [k]: k === "batteryAlert" ? v === "on" : k === "fuelKind" ? v : +v }; obdCmd("set", `${k}=${v}`); }
+    else if (a === "engine") { if (lockedNow()) return; const now = (obd.cfg || {}).engineL || 0, v = now ? Math.max(0.6, Math.min(8, Math.round((now + +b.dataset.v) * 10) / 10)) : 1.6; obd.cfg = { ...obd.cfg, engineL: v }; obdCmd("set", `engineL=${v}`); }
     else if (a === "sel") { obSel = b.dataset.v; }
     else if (a === "back") { obShowDevices = false; }
     else if (a === "connect") { obd.status = "connecting"; obdCmd("connect"); }
     else if (a === "disconnect") { obd.status = "off"; obdCmd("disconnect"); }
-    else if (a === "voice") { obd.voice = obd.voice === false; obdCmd("voice", obd.voice ? "on" : "off"); }
+    else if (a === "voice") { obd.voice = b.dataset.v !== "off"; obdCmd("voice", obd.voice ? "on" : "off"); }
     else if (a === "scan") obdCmd("scan");
     else if (a === "clear") {
       if (((obd.values || {}).speed || 0) > 0) return;
@@ -2812,7 +3009,7 @@
   };
   window.onTvBack = () => {
     if (has("cset-open")) return closeSettings();
-    if (has("obd-open")) return closeObd();
+    if (has("obd-open")) { if (obReading || obDialPick >= 0) { obReading = ""; obDialPick = -1; return renderObd(); } return closeObd(); }
     if (has("xfer-open")) return closeXfer();
     if (has("cc-open")) return closeCC();
     if (has("picker-open")) return closePicker();
