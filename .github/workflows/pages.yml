@@ -6,7 +6,7 @@ name: Deploy website
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'app/assets/dtc.js', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 concurrency:
@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fault code names for the mechanic's report page (same file as the app)
+        run: cp app/assets/dtc.js site/dtc.js
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:

@@ -2166,19 +2166,21 @@
   const openStore = (p) => { try { TV.openStore(p); } catch (e) { try { TV.openUrl("https://play.google.com/store/apps/details?id=" + p); } catch (e2) {} } };
   let csTab = "speed";
   // Read-only tabs that can open while driving.
-  const DRIVE_OK = ["trips", "about"];
+  const DRIVE_OK = ["about"];
   function openSettings(tab) {
+    if (tab === "trips") return openObd("trip"); // one list for GPS and car trips
     if (!DRIVE_OK.includes(tab) && lockedNow()) return;
     if (has("cc-open")) closeCC();
     closeDrawer(true);
     if (tab) csTab = tab;
     document.body.classList.add("cset-open");
     renderSettings();
+    if (csTab === "fuel" && obdSupport() >= 4) obdCmd("state"); // the totals a new fill-up is compared with
   }
   function closeSettings() { document.body.classList.remove("cset-open"); }
   const csBtn = (act, label, on, extra = "") => `<button class="pk-btn${on ? " main" : ""}" data-cs="${act}" ${extra}>${escapeHtml(label)}</button>`;
   function renderSettings() {
-    const tabs = [["trips", "csTrips"], ["fuel", "csFuel"], ["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"], ["about", "csAbout"]];
+    const tabs = [["fuel", "csFuel"], ["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"], ["about", "csAbout"]];
     const sl = serviceLeft();
     const due = PAPERS.some(([k]) => papers()[k] && daysTo(papers()[k]) <= 30) || (sl != null && sl <= 1000);
     $("csTabs").innerHTML = tabs.map(([k, t]) => `<button class="cs-tab${k === csTab ? " on" : ""}${k === "papers" && due ? " due" : ""}" data-tab="${k}">${escapeHtml(T(t))}</button>`).join("");
@@ -2203,26 +2205,13 @@
         return `<div class="cs-item ${cls}"><div><b>${escapeHtml(T("svAt"))}${at ? ": " + kmFmt(at) + " km" : ""}</b><span>${escapeHtml(!at ? T("ppNone") : left == null ? T("svNeedOdo") : left <= 0 ? T("svOver", kmFmt(-left)) : T("svLeft", kmFmt(left)))}</span></div>
             ${csBtn("svAt", T("svSet"))}${at ? csBtn("svClear", T("ppClear")) : ""}</div>
           <div class="cs-item"><div><b>${escapeHtml(T("svOdo"))}${o ? ": " + kmFmt(o.km) + " km" : ""}</b><span>${escapeHtml(!o ? T("ppNone") : o.obd ? T("svFromCar") : T("svFromGps"))}</span></div>${csBtn("svOdo", T("svSet"))}</div>`;
-      })()}</div>`;
+      })()}</div><div class="xf-btns">${csBtn("svLog", X("svLog"), true)}</div>`;
     } else if (csTab === "places") {
       const list = places(), app = navApp();
       h = `<div class="cs-row"><span>${escapeHtml(T("plApp"))}</span><div class="cs-chips">${csBtn("navApp", T("plGoogle"), app === "google", 'data-v="google"')}${csBtn("navApp", T("plWaze"), app === "waze", 'data-v="waze"')}</div></div>
         <div class="cs-list">${list.length ? list.map((p, i) => `<div class="cs-item"><div><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.addr || `${p.lat}, ${p.lon}`)}</span></div>${i ? csBtn("placeUp", "↑", false, `data-i="${i}"`) : ""}${csBtn("placeDel", T("plDel"), false, `data-i="${i}"`)}</div>`).join("") : `<div class="ob-none">${escapeHtml(T("plNone"))}</div>`}</div>
         <div class="xf-btns">${csBtn("placeHere", T("plHere"))}${csBtn("placeAddr", T("plAddr"), true)}</div>
         <p class="ob-hint">${escapeHtml(T("plHint"))}</p>`;
-    } else if (csTab === "trips") {
-      const now = curTrip(), list = allTrips(), fs = fuelStats();
-      const d0 = dayStart(new Date()), m0 = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
-      const withNow = now ? [now].concat(list) : list;
-      const today = withNow.filter((t) => t.start >= d0), month = withNow.filter((t) => t.start >= m0);
-      const costOf = (km) => (fs ? " · " + T("trCost", money(km * fs.perKm)) : "");
-      const tile = (label, km, n) => `<div class="tr-tile"><span>${escapeHtml(label)}</span><b>${km1(km)}</b><small>${escapeHtml(T("trTrips", n) + costOf(km))}</small></div>`;
-      h = !withNow.length ? `<div class="ob-none">${escapeHtml(T("trNone"))}</div>` : `
-        <div class="tr-tiles">${now ? `<div class="tr-tile now"><span>${escapeHtml(T("trNow"))}</span><b>${km1(now.km)}</b><small>${escapeHtml(tripStats(now, Date.now()))}</small></div>` : ""}${tile(T("trToday"), sum(today), today.length)}${tile(T("trMonth"), sum(month), month.length)}</div>
-        <div class="cs-h">${escapeHtml(T("trLast"))}</div>
-        <div class="cs-list">${list.slice(0, 10).map((t) => `<div class="cs-item"><div><b>${escapeHtml(tripDate(t.start) + " · " + timeFmt(t.start))}</b><span>${escapeHtml(tripStats(t))}</span></div><b class="tr-km">${km1(t.km)}${fs ? `<small>${escapeHtml(money(t.km * fs.perKm))}</small>` : ""}</b></div>`).join("")}</div>
-        ${list.length ? `<div class="xf-btns">${csBtn("tripClear", T("trClear"))}</div>` : ""}`;
-      h += `<p class="ob-hint">${escapeHtml(T("trHint"))}</p>`;
     } else if (csTab === "fuel") {
       const l = fuels(), fs = fuelStats();
       h = `<div class="tr-tiles"><div class="tr-tile"><span>${escapeHtml(T("fuThis"))}</span><b>${money(monthSpend(0))}</b><small>${escapeHtml(T("fuPrev") + ": " + money(monthSpend(1)))}</small></div>
@@ -2267,10 +2256,10 @@
     else if (a === "limitCustom") askText(T("spCustomPrompt"), String(store.get("car.speedLimit", 0) || ""), (t) => { const n = parseInt(t, 10); if (n > 0 && n < 300) setLimit(n); });
     else if (a === "voice") { store.set("car.speedVoice", !store.get("car.speedVoice", true)); try { TV.speedLimitChanged(); } catch (e2) {} renderSettings(); }
     else if (a === "paperClear") { const all = papers(); delete all[b.dataset.k]; store.set("car.papers", all); renderSettings(); }
+    else if (a === "svLog") { closeSettings(); openObd("service"); }
     else if (a === "svAt") askText(T("svAtPrompt"), String(store.get("car.serviceKm", 0) || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) { store.set("car.serviceKm", n); store.set("car.serviceTier", 0); } renderSettings(); });
     else if (a === "svClear") { store.set("car.serviceKm", 0); renderSettings(); }
     else if (a === "svOdo") askText(T("svOdoPrompt"), String((odoNow() || {}).km || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) setOdo(n, false); renderSettings(); });
-    else if (a === "tripClear") { store.set("car.trips", []); if (!curTrip()) store.set("car.trip", null); toast(T("trCleared")); renderSettings(); }
     else if (a === "currency") { store.set("car.currency", b.dataset.v); renderSettings(); }
     else if (a === "fuelDel") { const l = fuels(); l.splice(+b.dataset.i, 1); store.set("car.fuel", l); renderSettings(); }
     else if (a === "fuelAdd") askText(T("fuPaid", ccy()), "", (t) => {
@@ -2279,7 +2268,7 @@
       setTimeout(() => askText(T("fuLitres"), "", (t2) => {
         const litres = parseFloat(String(t2 || "").replace(",", ".").replace(/[^\d.]/g, "")) || 0;
         const o = odoNow();
-        store.set("car.fuel", [{ at: Date.now(), cost: Math.round(cost * 100) / 100, litres: Math.round(litres * 100) / 100, km: o ? o.km : 0 }].concat(fuels()).slice(0, 300));
+        store.set("car.fuel", [{ at: Date.now(), cost: Math.round(cost * 100) / 100, litres: Math.round(litres * 100) / 100, km: o ? o.km : 0, ...(obd.totals ? { fc: obd.totals.fuel, kc: obd.totals.km } : {}) }].concat(fuels()).slice(0, 300));
         renderSettings();
       }), 300);
     })
@@ -2375,6 +2364,7 @@
   // alerts (even when another app is in front); this page shows what it reports.
   let obd = {}, obdTimer = null, obClearArmed = 0, obShowDevices = false, obTab = "home", obSel = "";
   let obMore = {}, obDialPick = -1, obReading = "", obTripSel = "", obTripArmed = 0;
+  let obSv = "main", obReport = "", obRace = false, obClearTrips = 0;
   const obdCmd = (c, a) => { try { TV.obdCommand(c, a || "", lang); } catch (e) {} };
   const obdSupport = () => { try { return TV.obdSupport(); } catch (e) { return 0; } };
   const readObd = () => {
@@ -2406,10 +2396,11 @@
     const n = dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US");
     return n;
   }
-  function openObd() {
+  function openObd(tab) {
     if (has("cc-open")) closeCC();
     closeDrawer(true);
-    obShowDevices = false; obTab = "home"; obSel = ""; obDialPick = -1; obReading = ""; obTripSel = "";
+    obShowDevices = false; obTab = "home"; obSel = ""; obDialPick = -1; obReading = ""; obTripSel = ""; obReport = ""; obRace = false;
+    if (typeof tab === "string") obTab = tab;
     document.body.classList.add("obd-open");
     readObd();
     renderObd();
@@ -2418,7 +2409,8 @@
     obdTimer = setInterval(() => { if (has("obd-open")) obdCmd("state"); }, 5000);
   }
   window.openObd = openObd;
-  function closeObd() { document.body.classList.remove("obd-open"); clearInterval(obdTimer); }
+  function closeObd() { document.body.classList.remove("obd-open"); clearInterval(obdTimer); endRace(); }
+  function endRace() { if (obRace && ["stop", "ready", "go"].includes((obd.race || {}).state)) obdCmd("racestop"); obRace = false; clearInterval(raceTimer); }
   const obBtn = (id, label, main, attr) => `<button class="pk-btn${main ? " main" : ""}" data-ob="${id}"${attr ? " " + attr : ""}>${escapeHtml(label)}</button>`;
   function obMessage(text, buttons) {
     return `<div class="ob-msg"><p>${escapeHtml(text)}</p>${buttons ? `<div class="xf-btns">${buttons}</div>` : ""}</div>`;
@@ -2511,6 +2503,16 @@
       tFuel: "Fuel used", tUse: "Average fuel use", tCost: "Fuel cost", tCostHint: "Add a fill-up in Fuel cost to see what trips cost", tNone: "The trip starts when the car connects.",
       openFuel: "Fuel cost", openTrips: "Trip computer", estimated: "estimated from air flow", stopped: "Standing", gearN: "N", protocol: "Protocol", pidsN: "Readings the car offers",
       kmh: "km/h", idle: "Idle",
+      service: "Service", svSet1: "Not set yet", svLast: "Last done at", svDueAt: "Next at", svYear: (y) => `Spent in ${y}`, svEvery: "Repeat every", svDone: "Done now", svLastSet: "Set when last done", svDueSet: "Set next service", svStop: "Stop tracking",
+      svHist: "History", svNone: "Nothing here yet. Tap Done now after the work.", svNote: "The distances are starting points. Your car's manual has the right ones. You're reminded at 1,000 and 200 km before, and when it's due.",
+      svCost: (c) => `What did it cost? (${c}, optional)`, svLastPrompt: "Odometer when it was last done (km)", svLog: "Service log",
+      gps: "GPS", today: "Today", month: "This month", clearAll: "Clear all trips",
+      report: "Report for your mechanic", repBtn: "Mechanic report", repScan: "Scan this with a phone. It opens a page to read, print or send, in English or Arabic.",
+      repHas: ["Fault codes, now and before", "What the car was doing when it happened", "Engine readings, battery and self-checks", "Odometer and the last services"], repPriv: "Nothing is uploaded: the report is inside the code itself. Your VIN isn't in it.",
+      race: "0–100 km/h", rIdle: "Stop the car, tap Start, then pull away.", rStop: "Stop the car first", rReady: "Ready. It starts when you move.", rGo: "Timing…", rDone: "Finished", rBest: "Your best time!", rCancel: "Cancelled", rStart: "Start", rEnd: "Cancel", rTop: "Best", rNone: "Your times appear here.",
+      rSafe: "Only where it's safe and legal: a closed or empty road, within the speed limit. Times are approximate; adapters read the speed a few times a second.",
+      parked: "Trip finished", parkCard: "Trip summary when you park",
+      cal: "Fuel correction from fill-ups", calNone: "Starts after two full tanks added in Fuel cost with the adapter connected.", calOn: (p, n) => `${p} from ${n === 1 ? "1 tank" : n + " tanks"}`,
       checks: "Checkup", setup: "Setup", tap: "Tap a dial to change it", choose: "What should this dial show?", back: "Back",
       cold: "The engine is still cold: drive gently for a few minutes.", limit: (n) => `Limit ${n}`, style: "Driving",
       needNew: "This needs MK Car Helper 1.5.3 or newer.",
@@ -2536,6 +2538,16 @@
       tFuel: "الوقود المستهلك", tUse: "متوسط الاستهلاك", tCost: "تكلفة الوقود", tCostHint: "أضف تعبئة في «تكلفة الوقود» لترى تكلفة الرحلات", tNone: "تبدأ الرحلة عند اتصال السيارة.",
       openFuel: "تكلفة الوقود", openTrips: "حاسبة الرحلات", estimated: "تقدير من تدفق الهواء", stopped: "متوقفة", gearN: "N", protocol: "البروتوكول", pidsN: "القراءات التي تدعمها السيارة",
       kmh: "كم/س", idle: "سلانسيه",
+      service: "الصيانة", svSet1: "لم تُحدد بعد", svLast: "آخر مرة عند", svDueAt: "القادمة عند", svYear: (y) => `المصروف في ${y}`, svEvery: "تتكرر كل", svDone: "تمت الآن", svLastSet: "حدد آخر مرة", svDueSet: "حدد الصيانة القادمة", svStop: "إيقاف المتابعة",
+      svHist: "السجل", svNone: "لا شيء هنا بعد. اضغط «تمت الآن» بعد إنجاز العمل.", svNote: "المسافات نقطة بداية فقط، والصحيح في دليل سيارتك. نذكّرك قبل 1000 و200 كم، وعند الموعد.",
+      svCost: (c) => `كم كانت التكلفة؟ (${c}، اختياري)`, svLastPrompt: "قراءة العداد عند آخر مرة (كم)", svLog: "سجل الصيانة",
+      gps: "GPS", today: "اليوم", month: "هذا الشهر", clearAll: "مسح كل الرحلات",
+      report: "تقرير للميكانيكي", repBtn: "تقرير للميكانيكي", repScan: "امسح الرمز بالهاتف. تفتح صفحة للقراءة أو الطباعة أو الإرسال، بالعربية أو الإنجليزية.",
+      repHas: ["رموز الأعطال الحالية والسابقة", "حالة السيارة لحظة حدوث العطل", "قراءات المحرك والبطارية والفحوصات الذاتية", "قراءة العداد وآخر الصيانات"], repPriv: "لا يُرفع أي شيء: التقرير داخل الرمز نفسه، ولا يتضمن رقم الشاصي.",
+      race: "\u20660–100\u2069 كم/س", rIdle: "أوقف السيارة، اضغط ابدأ، ثم انطلق.", rStop: "أوقف السيارة أولًا", rReady: "جاهز. يبدأ التوقيت عند التحرك.", rGo: "جارٍ التوقيت…", rDone: "انتهى", rBest: "أفضل وقت لك!", rCancel: "أُلغي", rStart: "ابدأ", rEnd: "إلغاء", rTop: "الأفضل", rNone: "تظهر أوقاتك هنا.",
+      rSafe: "فقط حيث يكون ذلك آمنًا وقانونيًا: طريق مغلق أو خالٍ وضمن حد السرعة. الأوقات تقريبية لأن القطعة تقرأ السرعة بضع مرات في الثانية.",
+      parked: "انتهت الرحلة", parkCard: "ملخص الرحلة عند الوقوف",
+      cal: "تصحيح الاستهلاك من التعبئات", calNone: "يبدأ بعد إضافة تعبئتين كاملتين في «تكلفة الوقود» والقطعة متصلة.", calOn: (p, n) => `${p} من ${n === 1 ? "خزان واحد" : n === 2 ? "خزانين" : n + " خزانات"}`,
       checks: "الفحص", setup: "الإعداد", tap: "اضغط على أي عداد لتغييره", choose: "ماذا يعرض هذا العداد؟", back: "رجوع",
       cold: "المحرك ما زال باردًا: قُد بهدوء لبضع دقائق.", limit: (n) => `الحد ${n}`, style: "القيادة",
       needNew: "هذه الميزة تحتاج MK Car Helper 1.5.3 أو أحدث.",
@@ -2597,6 +2609,7 @@
     issues: '<path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17v.1"/>',
     live: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
     trip: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+    service: '<path d="M14.5 6.5a4 4 0 0 1 5-3l-2.6 2.6 1 2 2 1 2.6-2.6a4 4 0 0 1-5.6 4.6L8.4 19.6a2.1 2.1 0 0 1-3-3L14 8a4 4 0 0 1 .5-1.5z"/>',
     checks: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.8 13l2.3 2.3 4.3-4.6"/>',
     adapter: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
   };
@@ -2650,6 +2663,180 @@
     const f = fuels().filter((x) => x.litres > 0 && x.cost > 0);
     return f.length ? f[f.length - 1].cost / f[f.length - 1].litres : 0;
   }
+  /* ---------------- Car status: service log, mechanic report, 0-100 timer, trip summary ---------------- */
+  // Everything counts kilometres (odoNow). The intervals are only starting points: the driver sets the manual's.
+  const SV_ITEMS = [
+    ["main", "Full service", "الصيانة الدورية", 10000], ["oil", "Oil and filter", "الزيت والفلتر", 10000], ["rotate", "Tyre rotation", "تدوير الإطارات", 10000],
+    ["cabin", "AC (cabin) filter", "فلتر المكيف", 15000], ["air", "Engine air filter", "فلتر هواء المحرك", 20000], ["brakes", "Brake pads", "فحمات الفرامل", 40000],
+    ["tyres", "New tyres", "تغيير الإطارات", 50000], ["battery", "Battery", "البطارية", 50000], ["plugs", "Spark plugs", "البواجي", 60000],
+    ["gear", "Gearbox oil", "زيت القير", 60000], ["coolant", "Coolant", "ماء الرديتر", 80000],
+  ];
+  const svStore = () => { const s = store.get("car.service", null) || {}; return { items: s.items || {}, log: s.log || [] }; };
+  const svRow = (k) => SV_ITEMS.find((r) => r[0] === k);
+  const svName = (k) => { const r = svRow(k); return r ? r[lang === "ar" ? 2 : 1] : k; };
+  // {every, due, left, last}: "main" is the "Next service" the launcher has always reminded about.
+  function svState(k, s = svStore()) {
+    const it = s.items[k] || {}, every = it.every || svRow(k)[3], o = odoNow();
+    const due = k === "main" ? store.get("car.serviceKm", 0) : it.last != null ? it.last + every : 0;
+    return { every, due, last: it.last, left: due && o ? due - o.km : null, tier: it.tier || 0 };
+  }
+  const svLv = (x) => (x.left == null ? "" : x.left <= 0 ? "bad" : x.left <= 1000 ? "warn" : "good");
+  const svText = (x) => (!x.due ? X("svSet1") : x.left == null ? T("svNeedOdo") : x.left <= 0 ? T("svOver", kmFmt(-x.left)) : T("svLeft", kmFmt(x.left)));
+  const svDueN = () => { const s = svStore(); return SV_ITEMS.filter((r) => { const x = svState(r[0], s); return x.left != null && x.left <= 1000; }).length; };
+  const svPut = (k, v) => { const s = svStore(); s.items[k] = { ...s.items[k], ...v }; store.set("car.service", s); };
+  const numIn = (t) => { const n = parseFloat(String(t || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",", ".").replace(/[^\d.]/g, "")); return n > 0 ? n : 0; };
+  const kmIn = (t) => Math.round(numIn(String(t || "").replace(/[,.\s٬]/g, "")));
+  function svAskOdo(then) { askText(T("svOdoPrompt"), String((odoNow() || {}).km || ""), (t) => { const n = kmIn(t); if (n) { setOdo(n, false); if (then) return setTimeout(then, 300); } renderObd(); }); }
+  function svDone(k) {
+    if (!odoNow()) return svAskOdo(() => svDone(k));
+    const km = odoNow().km, x = svState(k), at = Date.now(), s = svStore();
+    s.items[k] = { ...s.items[k], last: km, tier: 0 };
+    s.log = [{ k, km, at, cost: 0 }].concat(s.log).slice(0, 300);
+    store.set("car.service", s);
+    if (k === "main") { store.set("car.serviceKm", km + x.every); store.set("car.serviceTier", 0); }
+    renderObd();
+    askText(X("svCost", ccy()), "", (t) => { const n = numIn(t); if (n) { const s2 = svStore(), e = s2.log.find((l) => l.at === at); if (e) e.cost = Math.round(n * 100) / 100; store.set("car.service", s2); } renderObd(); });
+  }
+  function svUndo(at) {
+    const s = svStore(), e = s.log.find((l) => l.at === at);
+    if (!e) return;
+    s.log = s.log.filter((l) => l !== e);
+    const prev = s.log.find((l) => l.k === e.k), it = s.items[e.k] || {};
+    if (it.last === e.km) {
+      if (prev) it.last = prev.km; else delete it.last;
+      it.tier = 0; s.items[e.k] = it;
+      if (e.k === "main") store.set("car.serviceKm", prev ? prev.km + (it.every || svRow("main")[3]) : 0);
+    }
+    store.set("car.service", s);
+  }
+  // One note for everything that has just come within 1,000 or 200 km, or is due (again every week).
+  function checkServiceItems() {
+    const s = svStore(), now = Date.now(), out = [];
+    for (const [k] of SV_ITEMS) {
+      if (k === "main") continue; // checkService does that one
+      const x = svState(k, s), tier = x.left == null ? 0 : [1000, 200, 0].filter((t) => x.left <= t).length, it = s.items[k];
+      if (!tier || (tier <= x.tier && !(tier === 3 && now - (it.told || 0) > 7 * 86400000))) continue;
+      it.tier = tier; it.told = now;
+      out.push(`${svName(k)}: ${svText(x)}`);
+    }
+    if (!out.length) return;
+    store.set("car.service", s);
+    const text = out.slice(0, 3).join(lang === "ar" ? "، " : ", ");
+    toast(text, 9000);
+    try { TV.notifyTravelDua(X("service"), text); } catch (e) {}
+  }
+  setTimeout(checkServiceItems, 14000);
+  setInterval(checkServiceItems, 10 * 60000);
+  function svPane() {
+    const esc = escapeHtml, s = svStore(), o = odoNow(), sel = svRow(obSv) ? obSv : "main", x = svState(sel, s), log = s.log.filter((l) => l.k === sel);
+    const y = new Date().getFullYear(), year = s.log.filter((l) => new Date(l.at).getFullYear() === y).reduce((a, l) => a + l.cost, 0);
+    const stat = (l, v) => `<div><span>${esc(l)}</span><b>${v}</b></div>`, km = (n) => `${kmFmt(n)}<small>km</small>`;
+    return `<div class="od-issues"><div class="od-side"><button class="od-week od-odo" data-ob="svodo"><div><span>${esc(T("svOdo"))}</span><b>${o ? km(o.km) : "–"}</b><em>${esc(!o ? T("svNeedOdo") : o.obd ? T("svFromCar") : T("svFromGps"))}</em></div>${o && o.obd ? "" : `<i>${esc(T("svSet"))}</i>`}</button>
+        <div class="od-list">${SV_ITEMS.map(([k]) => { const z = svState(k, s), lv = svLv(z), f = z.due && z.left != null ? Math.max(0, Math.min(1, z.left / z.every)) : 0;
+          return `<button class="od-sv ${lv}${k === sel ? " on" : ""}" data-ob="sv" data-v="${k}"><div><b>${esc(svName(k))}</b><span>${esc(svText(z))}</span></div>${z.left == null ? "" : `<u><s style="width:${(f * 100).toFixed(0)}%"></s></u>`}</button>`; }).join("")}</div></div>
+      <div class="od-det od-svd"><div class="od-th"><h3>${esc(svName(sel))}</h3><b class="od-svt ${svLv(x)}">${esc(svText(x))}</b></div>
+        <div class="od-frz three">${stat(X("svLast"), x.last != null ? km(x.last) : "–")}${stat(X("svDueAt"), x.due ? km(x.due) : "–")}${stat(X("svYear", y), money(year))}</div>
+        <div class="od-opt"><span>${esc(X("svEvery"))}</span><div class="od-step"><button data-ob="svevery" data-v="-1000">−</button><b>${kmFmt(x.every)}<small>km</small></b><button data-ob="svevery" data-v="1000">+</button></div></div>
+        <div class="xf-btns">${obBtn("svdone", X("svDone"), true)}${obBtn("svlast", X(sel === "main" ? "svDueSet" : "svLastSet"))}${x.due ? obBtn("svoff", X("svStop")) : ""}</div>
+        <h4>${esc(X("svHist"))}</h4><div class="od-svl">${log.length ? log.map((l) => `<div class="od-kv"><span>${esc(dayFmt(l.at))}</span><b><bdi>${kmFmt(l.km)} km</bdi>${l.cost ? ` · <bdi>${money(l.cost)}</bdi>` : ""}</b><button class="nx" data-ob="svdel" data-v="${l.at}" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("") : `<div class="ob-none">${esc(X("svNone"))}</div>`}</div>
+        <p class="od-note">${esc(X("svNote"))}</p></div></div>`;
+  }
+
+  // GPS trips and the car's own trips in one list: a GPS trip the car also counted is left out.
+  function mergedTrips() {
+    const car = (obMore.trips || []).slice(), cur = obd.trip && obd.trip.km > 0.05 ? obd.trip : null, all = cur ? car.concat(cur) : car;
+    const gpsNow = curTrip();
+    const gps = allTrips().concat(gpsNow ? [gpsNow] : []).map((g) => ({ start: g.start, last: g.end || g.last, km: g.km, max: g.max || 0, sec: ((g.end || g.last) - g.start) / 1000, moveSec: (g.moving || 0) / 1000, fuel: 0, gps: true, now: g === gpsNow }))
+      .filter((g) => !all.some((c) => Math.min(c.last, g.last) - Math.max(c.start, g.start) > 0.5 * (g.last - g.start)));
+    const list = car.concat(gps.filter((g) => !g.now)), live = cur && Date.now() - cur.last < 10 * 60000 ? cur : gps.find((g) => g.now) || null;
+    if (cur && cur !== live) list.push(cur);
+    return { live, past: list.sort((a, b) => b.start - a.start) };
+  }
+  function tripCost(t) {
+    const price = litrePrice(), fs = fuelStats();
+    return price && t.fuel ? t.fuel * price : fs && t.km ? t.km * fs.perKm : 0;
+  }
+
+  // Fuel use corrected from fill-ups: the litres paid for against what the engine readings added up to
+  // between the same two fill-ups (the helper's running totals, noted with each one).
+  function fuelCal() {
+    const l = fuels().slice().sort((a, b) => a.at - b.at), ok = [];
+    for (let i = 1; i < l.length; i++) {
+      const a = l[i - 1], b = l[i];
+      if (a.fc == null || b.fc == null || !(b.litres > 0) || !(a.km > 0) || !(b.km > a.km)) continue;
+      const est = b.fc - a.fc, seen = (b.kc - a.kc) / (b.km - a.km), k = b.litres / est;
+      if (est >= 5 && seen > 0.9 && seen < 1.1 && k > 0.6 && k < 1.6) ok.push([b.litres, est]); // the adapter saw the whole tank
+    }
+    const last = ok.slice(-3);
+    return last.length ? { k: last.reduce((s, x) => s + x[0], 0) / last.reduce((s, x) => s + x[1], 0), n: last.length } : null;
+  }
+  function applyFuelCal() {
+    if (helperOld() || !obd.cfg || obd.cfg.fuelFactor == null) return;
+    const c = store.get("car.fuelCal", true) !== false && fuelCal(), k = c ? Math.round(c.k * 1000) / 1000 : 1;
+    if (Math.abs(obd.cfg.fuelFactor - k) > 0.004) { obd.cfg.fuelFactor = k; obdCmd("set", `fuelFactor=${k}`); }
+  }
+
+  // The report for a mechanic: a link whose part after # holds everything, so nothing is uploaded.
+  function reportUrl() {
+    const day = (t) => Math.floor(t / 86400000), v = (obd.status === "connected" && obd.values) || {}, r1 = (n) => Math.round(n * 10) / 10, fz = obd.freeze, s = svStore();
+    const now = new Set((obd.codes || []).map((c) => c.code)), r = {}, bt = obMore.batt || [], o = odoNow();
+    for (const k of ["coolant", "oil", "battery", "rpm", "load", "stft", "ltft", "maf", "map", "intake", "fuel", "sinceCleared", "milDistance"]) if (v[k] != null) r[k] = r1(v[k]);
+    const lastOf = (k) => { for (let i = bt.length - 1; i >= 0; i--) if (bt[i][k] != null) return bt[i][k]; return 0; };
+    const d = { v: 1, t: Math.round(Date.now() / 60000), l: lang, m: obd.mil ? 1 : 0, o: o ? o.km : 0, c: (obd.codes || []).slice(0, 12).map((c) => [c.code, c.kind[0] === "p" ? (c.kind === "permanent" ? "m" : "p") : "s"]),
+      h: (obMore.seen || []).filter((x) => !now.has(x.code) && x.first > 1.7e12).sort((a, b) => b.last - a.last).slice(0, 6).map((x) => [x.code, day(x.first), day(x.last)]),
+      f: fz ? [fz.code, fz.speed, fz.rpm, fz.coolant, fz.load, fz.throttle].map((x) => (x == null ? "" : x)) : 0, r, b: [r1(lastOf("rest")), r1(lastOf("charge"))],
+      n: (obd.monitors || []).filter((m) => !m.done).map((m) => m.k), d: (obd.monitors || []).length,
+      s: SV_ITEMS.map(([k]) => s.log.find((l) => l.k === k)).filter(Boolean).slice(0, 8).map((l) => [l.k, l.km, day(l.at)]) };
+    return "https://mklnchr.pages.dev/report#" + btoa(JSON.stringify(d)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function reportPane() {
+    const q = (() => { try { const c = qrcode(0, "L"); c.addData(obReport); c.make(); return `<img src="${c.createDataURL(6, 12)}" alt="">`; } catch (e) { return ""; } })();
+    return `<div class="od-rep"><div class="od-qr">${q}</div><div><h3>${escapeHtml(X("report"))}</h3><p>${escapeHtml(X("repScan"))}</p><ul>${X("repHas").map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul><p class="od-note">${escapeHtml(X("repPriv"))}</p><div class="xf-btns">${obBtn("unreport", X("back"), true)}</div></div></div>`;
+  }
+
+  /* 0-100 km/h: the helper times it (it reads only the speed meanwhile), this shows it. */
+  let raceTimer = null;
+  const races = () => store.get("car.races", []);
+  const raceSec = (n) => (n ? n.toFixed(1) : "–");
+  function raceTick() {
+    const r = obd.race || {}, el = $("raceT");
+    if (el && r.state === "go") el.textContent = Math.max(0, (Date.now() - r.at) / 1000).toFixed(1);
+  }
+  function noteRace() {
+    const r = obd.race || {};
+    if (r.state !== "done" || !r.t100 || races().some((x) => x.at === r.at) || r.at <= store.get("car.raceSeen", 0)) return;
+    store.set("car.raceSeen", r.at);
+    store.set("car.races", [{ at: r.at, t60: r.t60, t100: r.t100 }].concat(races()).slice(0, 20));
+  }
+  function racePane(live) {
+    const esc = escapeHtml, r = obd.race || {}, on = live && ["stop", "ready", "go"].includes(r.state), l = races(), best = l.length ? Math.min(...l.map((x) => x.t100)) : 0;
+    const v = (obd.values || {}).speed, big = r.state === "go" ? Math.max(0, (Date.now() - r.at) / 1000).toFixed(1) : r.state === "done" ? raceSec(r.t100) : "0.0";
+    const say = !live ? T("obPaused") : r.state === "stop" ? X("rStop") : r.state === "ready" ? X("rReady") : r.state === "go" ? X("rGo") : r.state === "done" ? (r.t100 <= best ? X("rBest") : X("rDone")) : r.state === "cancelled" ? X("rCancel") : X("rIdle");
+    const stat = (lb, x) => `<div><span>${esc(lb)}</span><b>${x}<small>s</small></b></div>`;
+    return `<div class="od-race"><div class="od-th"><h3>${esc(X("race"))}</h3>${obBtn("unrace", X("back"))}</div>
+      <div class="od-rg"><div class="od-rb ${on ? r.state : ""}"><b><span id="raceT">${big}</span><small>s</small></b><p>${esc(say)}</p><em>${live && v != null ? `${Math.round(v)} km/h` : ""}</em></div>
+      <div class="od-rs"><div class="od-frz three">${stat("\u20660–60\u2069", raceSec(r.state === "go" || r.state === "done" ? r.t60 : 0))}${stat("\u20660–100\u2069", raceSec(r.state === "done" ? r.t100 : 0))}${stat(X("rTop"), raceSec(best))}</div>
+        <div class="od-svl">${l.length ? l.slice(0, 5).map((x) => `<div class="od-kv"><span>${esc(dayFmt(x.at) + " · " + timeFmt(x.at))}</span><b><bdi>${raceSec(x.t60)} / ${raceSec(x.t100)} s</bdi></b></div>`).join("") : `<div class="ob-none">${esc(X("rNone"))}</div>`}</div>
+        <p class="od-note">${esc(X("rSafe"))}</p><div class="xf-btns">${live ? (on ? obBtn("racestop", X("rEnd")) : obBtn("race", X("rStart"), true)) : ""}</div></div></div></div>`;
+  }
+
+  // The engine went off after a drive: what it came to, once, as a card (or over the app in front).
+  function parkedCard() {
+    const t = obd.trip, at = obd.parkedAt || 0;
+    if (!at || !t || at <= store.get("car.parkSeen", 0)) return;
+    store.set("car.parkSeen", at);
+    if (store.get("car.parkCard", true) === false || Date.now() - at > 10 * 60000) return;
+    const c = tripCost(t), sc = tripScore(t), av = tripAvg(t);
+    const parts = [[X("tKm"), `${t.km.toFixed(1)} km`], [X("time"), durFmt(t.sec * 1000)], ...(av !== "–" ? [[X("tUse"), `${av} L/100`]] : []), ...(c ? [[X("tCost"), money(c)]] : []), ...(sc != null ? [[X("score"), String(sc)]] : [])];
+    if (paused) { try { TV.notifyTravelDua(X("parked"), parts.map((p, i) => (i < 2 ? p[1] : `${p[0]} ${p[1]}`)).join(" · ")); } catch (e) {} return; }
+    let el = $("parked");
+    if (!el) { el = document.createElement("div"); el.id = "parked"; el.className = "glass solid"; document.body.appendChild(el);
+      el.addEventListener("click", (e) => { el.hidden = true; if (!e.target.closest(".nx")) openObd("trip"); }); }
+    el.innerHTML = `<div class="pk-t"><b>${escapeHtml(X("parked"))}</b>${CLOSE_X}</div><div class="pk-s">${parts.map(([l, v], i) => `<div class="${i === 4 || (sc != null && i === parts.length - 1) ? scoreLv(sc) : ""}"><span>${escapeHtml(l)}</span><b><bdi>${escapeHtml(v)}</bdi></b></div>`).join("")}</div>`;
+    el.hidden = false;
+    clearTimeout(parkedCard.t);
+    parkedCard.t = setTimeout(() => { el.hidden = true; }, 45000);
+  }
   const OB_ERR_AR = [
     [/refused the connection/, "القطعة رفضت الاتصال: هل هي تعمل (كهرباء السيارة مشغّلة) وغير متصلة بهاتف أو تطبيق آخر؟"],
     [/didn't answer: is it plugged/, "القطعة لا تستجيب: هل هي مركّبة وكهرباء السيارة مشغّلة؟"],
@@ -2667,8 +2854,8 @@
       issues = live ? obIssues() : [], esc = escapeHtml;
     const worst = issues.length ? issues[0].sev : "ok", cfg = obd.cfg || {};
     if (vals.battery == null && vals.ecuVolt != null) vals.battery = vals.ecuVolt;
-    const tabs = ["home", "drive", "issues", "live", "trip", "checks", "adapter"];
-    const nav = `<nav class="od-nav">${tabs.map((k) => `<button class="od-tab${obTab === k ? " on" : ""}" data-ob="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[k]}</svg><span>${esc(X(k))}</span>${k === "issues" && issues.length ? `<i class="sev-${worst}">${issues.length}</i>` : ""}</button>`).join("")}
+    const tabs = ["home", "drive", "issues", "live", "trip", "service", "checks", "adapter"];
+    const nav = `<nav class="od-nav">${tabs.map((k) => `<button class="od-tab${obTab === k ? " on" : ""}" data-ob="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[k]}</svg><span>${esc(X(k))}</span>${k === "issues" && issues.length ? `<i class="sev-${worst}">${issues.length}</i>` : k === "service" && svDueN() ? `<i class="sev-soon">${svDueN()}</i>` : ""}</button>`).join("")}
       <div class="od-live${live ? " on" : ""}"><i></i><span>${esc(live ? dev : sub)}</span></div></nav>`;
     const noFuel = vals.fuel == null && (obd.pids || []).length > 0 && !obd.pids.includes("2F");
     const use = vals.lp100 != null ? [vals.lp100, "L/100"] : vals.lph != null ? [vals.lph, "L/h"] : [null, "L/100"];
@@ -2676,7 +2863,10 @@
     const trip = obd.trip, engineOn = (vals.rpm || 0) > 400, cold = live && engineOn && vals.coolant != null && vals.coolant < 60;
     const stat = (label, v, u, cls) => `<div class="${cls || ""}"><span>${esc(label)}</span><b>${v}${u ? `<small>${u}</small>` : ""}</b></div>`;
     let main = "", key = "";
-    if (obTab === "home" && obDialPick >= 0) {
+    if (obTab === "service") { main = svPane(); key = obSv; }
+    else if (obReport) { main = reportPane(); key = obReport; }
+    else if (obTab === "drive" && obRace) { main = racePane(live); key = "race"; }
+    else if (obTab === "home" && obDialPick >= 0) {
       const cur = obDials()[obDialPick];
       const list = [["auto", X("auto")], ...OB_READ.filter((r) => r[0] !== "lp100" && r[0] !== "lph" && (obSupports(r) || vals[r[0]] != null)).map((r) => [r[0], obLabel(r)]), ["use", X("fuelUse")]];
       key = "pick";
@@ -2713,7 +2903,7 @@
         <div class="od-speed">${dial("d-speed", sp, 0, 220, over ? "bad" : "", { r: 232, ticks, red: lim || null })}
           <div class="od-dv big"><b>${sp == null ? "–" : Math.round(sp)}</b><small>${esc(X("kmh"))}</small>
           <span class="od-sub${over ? " over" : ""}">${lim ? esc(X("limit", lim)) : vals.speed == null && sp != null ? "GPS" : sp === 0 && engineOn ? esc(X("idle")) : ""}</span></div></div>
-        <div class="od-side2">
+        <div class="od-side2">${helperOld() ? "" : `<button class="od-rbtn" data-ob="openrace">${esc(X("race"))}</button>`}
           <div class="od-use ${eco}"><span>${esc(X("fuelUse"))}</span><b>${use[0] == null ? "–" : use[0].toFixed(1)}<small>${use[1]}</small></b><em>${esc(useNote)}</em></div>
           ${bar(T("obThrottle"), vals.throttle)}${bar(T("obLoad"), vals.load)}
           <div class="od-mini">${stat(T("obCoolant"), obNum("coolant", vals.coolant), "°C", obLevel("coolant", vals.coolant, vals))}${stat(T("obBattery"), obNum("battery", vals.battery, 1), "V", obLevel("battery", vals.battery, vals))}</div>
@@ -2744,7 +2934,7 @@
           ${sel.pending ? `<p class="od-note">${esc(T("odPendingNote"))}</p>` : sel.permanent ? `<p class="od-note">${esc(X("permNote"))}</p>` : ""}${sel.code ? `<p class="od-note">${esc(T("odMech", sel.code))}</p>` : ""}</div>`;
       main = `<div class="od-issues"><div class="od-side"><div class="od-list">${issues.map(row).join("") || `<div class="ob-none">${esc(live ? T("obNoCodes") : sub)}</div>`}
           ${old.length ? `<h5>${esc(X("seen"))}</h5>${old.map(row).join("")}` : ""}</div>
-          <div class="xf-btns">${live ? obBtn("scan", T("obScan")) : ""}${live && hasCodes ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}</div>
+          <div class="xf-btns">${live ? obBtn("scan", T("obScan")) : ""}${live && hasCodes ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}${live ? obBtn("report", X("repBtn")) : ""}</div>
           ${armed ? `<p class="ob-hint">${esc(T("obClearNote"))}</p>` : ""}</div>${det}</div>`;
     } else if (obTab === "live" && obReading) {
       const r = obRead(obReading), k = r[0], v = vals[k], g = sparkPts(k, 1000, 260, 160), f = (x) => obNum(k, x, r[5]), u = esc(obUnit(r[4]));
@@ -2764,27 +2954,28 @@
         return rows ? `<section><h4>${esc(lang === "ar" ? ar : en)}</h4><div class="od-rgrid">${rows}</div></section>` : "";
       }).join("")}${noFuel ? `<p class="od-note">${esc(X("fuelNone"))}</p>` : ""}</div>`;
     } else if (obTab === "trip") {
-      const past = (obMore.trips || []).slice().reverse(), t = past.find((x) => String(x.start) === obTripSel) || trip || past[0], isNow = t === trip, price = litrePrice();
+      const mt = mergedTrips(), past = mt.past, cur = mt.live, t = past.find((x) => String(x.start) === obTripSel) || cur || past[0], isNow = !!t && t === cur, cost = t ? tripCost(t) : 0;
+      const all = past.concat(cur ? [cur] : []);
       const day0 = new Date(); day0.setHours(0, 0, 0, 0);
       const days = [6, 5, 4, 3, 2, 1, 0].map((n) => { const a = +new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() - n), b = +new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() - n + 1);
-        return { a, km: past.concat(trip ? [trip] : []).filter((x) => x.start >= a && x.start < b).reduce((s2, x) => s2 + x.km, 0) }; });
-      const wk = past.concat(trip && trip.km > 0.3 ? [trip] : []).filter((x) => x.start >= days[0].a), sum = (k) => wk.reduce((s2, x) => s2 + (x[k] || 0), 0), top = Math.max(1, ...days.map((d) => d.km));
-      const row = (x, now) => { const sc = tripScore(x); return `<button class="od-tr${t === x ? " on" : ""}" data-ob="trip" data-v="${now ? "" : x.start}"><div><b>${esc(now ? X("current") : dayFmt(x.start, true))}</b><span><bdi>${esc(hm(x.start))}</bdi> · <bdi dir="ltr">${x.km.toFixed(1)} km</bdi> · <bdi>${durFmt(x.sec * 1000)}</bdi></span></div>${sc == null ? "" : `<i class="${scoreLv(sc)}">${sc}</i>`}</button>`; };
+        return { a, km: all.filter((x) => x.start >= a && x.start < b).reduce((s2, x) => s2 + x.km, 0) }; });
+      const wk = all.filter((x) => x.start >= days[0].a), m0 = +new Date(day0.getFullYear(), day0.getMonth(), 1), monthKm = all.filter((x) => x.start >= m0).reduce((s2, x) => s2 + x.km, 0), sum = (k) => wk.reduce((s2, x) => s2 + (x[k] || 0), 0), top = Math.max(1, ...days.map((d) => d.km));
+      const row = (x, now) => { const sc = tripScore(x); return `<button class="od-tr${t === x ? " on" : ""}" data-ob="trip" data-v="${now ? "" : x.start}"><div><b>${esc(now ? X("current") : dayFmt(x.start, true))}</b><span><bdi>${esc(hm(x.start))}</bdi> · <bdi dir="ltr">${x.km.toFixed(1)} km</bdi> · <bdi>${durFmt(x.sec * 1000)}</bdi></span></div>${sc == null ? (x.gps ? `<i>${X("gps")}</i>` : "") : `<i class="${scoreLv(sc)}">${sc}</i>`}</button>`; };
       const arm = Date.now() - obTripArmed < 4000;
       key = t ? String(isNow ? "now" : t.start) : "";
       let det = `<div class="od-empty">${SEV_ICON.wait}<p>${esc(X("tNone"))}</p></div>`;
       if (t) {
         const sc = tripScore(t), tile = (k, v, u, big, cls) => stat(X(k), v, u || "", `od-tt${big ? " big" : ""} ${cls || ""}`);
         det = `<div class="od-trip"><div class="od-th"><h3>${esc(isNow ? X("tripTitle") : dayFmt(t.start, true))}</h3><span>${esc(isNow ? X("tripSub", hm(t.start)) : `${hm(t.start)} – ${hm(t.last)}`)}</span></div>
-          <div class="od-tgrid">${tile("tKm", t.km.toFixed(1), "km", 1)}${tile("tFuel", t.fuel ? t.fuel.toFixed(2) : "–", "L", 1)}${tile("tUse", tripAvg(t), "L/100", 1)}${tile("tCost", price && t.fuel ? money(t.fuel * price) : "–", "", 1)}
+          <div class="od-tgrid">${tile("tKm", t.km.toFixed(1), "km", 1)}${tile("tFuel", t.fuel ? t.fuel.toFixed(2) : "–", "L", 1)}${tile("tUse", tripAvg(t), "L/100", 1)}${tile("tCost", cost ? money(cost) : "–", "", 1)}
             ${tile("tEngine", durFmt(t.sec * 1000))}${tile("tMoving", durFmt(t.moveSec * 1000))}${tile("tAvg", tripKmh(t), "km/h")}${tile("tMax", Math.round(t.max), "km/h")}</div>
           ${t.accel == null ? "" : `<div class="od-score"><div class="od-sd">${dial("score", sc, 0, 100, scoreLv(sc))}<div class="od-gv"><b>${sc == null ? "–" : sc}</b></div></div><div class="od-sn"><h4>${esc(X("score"))}</h4><b class="${scoreLv(sc)}">${esc(sc == null ? X("short") : scoreName(sc))}</b></div>
             <div class="od-sf">${stat(X("accel"), t.accel)}${stat(X("brake"), t.brake)}${stat(X("high"), durFmt(t.highSec * 1000))}${stat(X("idling"), durFmt(t.idleSec * 1000))}${stat(X("wasted"), t.idleFuel ? t.idleFuel.toFixed(2) : "–", "L")}${stat(X("hot"), t.hot ? Math.round(t.hot) : "–", "°C")}</div></div>`}
-          <div class="xf-btns">${price ? "" : `<p class="od-note">${esc(X("tCostHint"))}</p>`}${obBtn("fuellog", X("openFuel"))}${helperOld() ? "" : isNow ? (live ? obBtn("newtrip", arm ? X("again") : X("newTrip"), arm) : "") : obBtn("deltrip", arm ? X("again") : X("del"), arm, `data-v="${t.start}"`)}</div></div>`;
+          <div class="xf-btns">${cost ? "" : `<p class="od-note">${esc(X("tCostHint"))}</p>`}${obBtn("fuellog", X("openFuel"))}${isNow ? (live && !t.gps && !helperOld() ? obBtn("newtrip", arm ? X("again") : X("newTrip"), arm) : "") : t === trip ? "" : obBtn("deltrip", arm ? X("again") : X("del"), arm, `data-v="${t.start}"`)}</div></div>`;
       }
-      main = `<div class="od-issues"><div class="od-side"><div class="od-week"><div><span>${esc(X("week"))}</span><b>${sum("km").toFixed(0)}<small>km</small></b><em>${esc(X("trips", wk.length))}${sum("fuel") ? ` · <bdi dir="ltr">${sum("fuel").toFixed(1)} L</bdi>` : ""}</em></div>
+      main = `<div class="od-issues"><div class="od-side"><div class="od-week"><div><span>${esc(X("week"))}</span><b>${sum("km").toFixed(0)}<small>km</small></b><em>${esc(X("trips", wk.length))}${sum("fuel") ? ` · <bdi dir="ltr">${sum("fuel").toFixed(1)} L</bdi>` : ""}</em><em>${esc(X("today"))} <bdi>${days[6].km.toFixed(0)} km</bdi></em><em>${esc(X("month"))} <bdi>${kmFmt(monthKm)} km</bdi></em></div>
           <div class="od-days">${days.map((d) => `<i><s style="height:${Math.max(3, d.km / top * 100)}%"></s><u>${esc(new Date(d.a).toLocaleDateString(lang === "ar" ? "ar" : "en-GB", { weekday: "narrow" }))}</u></i>`).join("")}</div></div>
-          <div class="od-list">${trip ? row(trip, true) : ""}${past.map((x) => row(x)).join("")}${past.length ? "" : `<div class="ob-none">${esc(X("noTrips"))}</div>`}</div></div>${det}</div>`;
+          <div class="od-list">${cur ? row(cur, true) : ""}${past.map((x) => row(x)).join("")}${past.length ? obBtn("cleartrips", Date.now() - obClearTrips < 4000 ? X("again") : X("clearAll")) : `<div class="ob-none">${esc(X("noTrips"))}</div>`}</div></div>${det}</div>`;
     } else if (obTab === "checks" && helperOld()) main = oldNote();
     else if (obTab === "checks") {
       const row = (label, lv, v) => `<div class="od-ck ${lv}"><i></i><span>${esc(label)}</span><em>${v || ""}</em><b>${esc(X({ good: "pass", warn: "watch", bad: "fail" }[lv] || "na"))}</b></div>`;
@@ -2805,7 +2996,7 @@
       const bl = rest != null && rest < 11.9 ? ["bad", "b3"] : chg != null && chg < 12.8 ? ["bad", "b4"] : rest != null && rest < 12.1 ? ["warn", "b2"] : rest == null && chg == null ? ["", "b0"] : ["good", "b1"];
       const bars = bt.slice(-14).map((d) => `<i><s class="${d.rest == null ? "none" : d.rest < 11.9 ? "bad" : d.rest < 12.1 ? "warn" : "good"}" style="height:${d.rest == null ? 4 : Math.max(8, Math.min(100, (d.rest - 11) / 2 * 100))}%"></s><u>${+d.day.slice(8)}</u></i>`).join("");
       main = `<div class="od-checks">
-        <section><h3>${esc(X("quick"))}</h3><p>${esc(X("quickSub"))}</p><div class="od-cl">${quick || `<div class="ob-none">${esc(sub)}</div>`}</div></section>
+        <section><h3>${esc(X("quick"))}</h3><p>${esc(X("quickSub"))}</p><div class="od-cl">${quick || `<div class="ob-none">${esc(sub)}</div>`}</div>${live ? `<div class="xf-btns">${obBtn("report", X("repBtn"))}</div>` : ""}</section>
         <section><h3>${esc(X("insp"))}</h3><p class="${mon.length ? (open ? "warn" : "good") : ""}">${esc(!mon.length ? X("inspNone") : open ? X("inspNo", open) : X("inspOk"))}</p>
           <div class="od-cl">${mon.map((m) => `<div class="od-ck ${m.done ? "good" : "warn"}"><i></i><span>${esc(two(MONITORS[m.k]) || m.k)}</span><b>${esc(m.done ? two(["Done", "مكتمل"]) : two(["Not yet", "ليس بعد"]))}</b></div>`).join("")}</div><small>${esc(X("inspHint"))}</small></section>
         <section><h3>${esc(X("batt"))}</h3><p class="${bl[0]}">${esc(X(bl[1]))}</p><div class="od-hstat two">${stat(X("rest"), rest == null ? "–" : rest.toFixed(1), "V")}${stat(X("charge"), chg == null ? "–" : chg.toFixed(1), "V")}</div>
@@ -2817,11 +3008,13 @@
       const settings = helperOld() ? `<p class="od-note">${esc(X("needNew"))}</p><div class="xf-btns">${obBtn("updates", T("obUpdates"), true)}</div>` : `
         ${item(X("coolMax"), seg("coolantMax", [[105, "105°"], [110, "110°"], [115, "115°"]], cfg.coolantMax || 110))}
         ${noFuel ? "" : item(X("fuelMin"), seg("fuelMin", [[0, X("off")], [10, "10%"], [15, "15%"], [20, "20%"]], cfg.fuelMin == null ? 10 : cfg.fuelMin))}
+        ${item(X("parkCard"), seg("parkCard", [["on", X("on")], ["off", X("off")]], store.get("car.parkCard", true) === false ? "off" : "on"))}
         ${item(X("battAlert"), seg("batteryAlert", [["on", X("on")], ["off", X("off")]], cfg.batteryAlert === false ? "off" : "on"))}`;
       main = `<div class="od-setup"><section><h3>${esc(X("alerts"))}</h3>
           ${item(X("voice"), `<div class="od-seg"><button class="${obd.voice === false ? "" : "on"}" data-ob="voice" data-v="on">${esc(X("on"))}</button><button class="${obd.voice === false ? "on" : ""}" data-ob="voice" data-v="off">${esc(X("off"))}</button></div>`)}${settings}
           ${helperOld() ? "" : `<h3>${esc(X("car"))}</h3>${item(X("kind"), seg("fuelKind", [["", X("auto")], ["petrol", X("petrol")], ["diesel", X("diesel")]], cfg.fuelKind || ""))}
-          ${item(X("engine"), `<div class="od-step"><button data-ob="engine" data-v="-0.1">−</button><b>${eng ? eng.toFixed(1) + "<small>L</small>" : "–"}</b><button data-ob="engine" data-v="0.1">+</button></div>`)}<p class="od-note">${esc(X("engineHint"))}</p>`}</section>
+          ${item(X("engine"), `<div class="od-step"><button data-ob="engine" data-v="-0.1">−</button><b>${eng ? eng.toFixed(1) + "<small>L</small>" : "–"}</b><button data-ob="engine" data-v="0.1">+</button></div>`)}<p class="od-note">${esc(X("engineHint"))}</p>
+          ${(() => { const c = fuelCal(), pc = c ? Math.round((c.k - 1) * 100) : 0; return item(X("cal"), seg("fuelCal", [["on", X("on")], ["off", X("off")]], store.get("car.fuelCal", true) === false ? "off" : "on")) + `<p class="od-note">${esc(c ? X("calOn", (pc > 0 ? "+" : "") + pc + "%", c.n) : X("calNone"))}</p>`; })()}`}</section>
         <section><h3>${esc(T("obAdapter"))}</h3>${row(T("obAdapter"), dev)}${row(T("odType"), obd.type === "ble" ? T("odBleType") : T("odClassic"))}
           ${row(T("odStatus"), (st === "connecting" && obStageText()) || (st === "error" && obErr(obd.error)) || sub || "–")}${obd.elm ? row(T("odElm"), obd.elm) : ""}${obd.protocol ? row(X("protocol"), obd.protocol) : ""}
           ${(obd.pids || []).length ? row(X("pidsN"), String(obd.pids.length)) : ""}${obd.vin ? row(T("odVin"), obd.vin) : ""}
@@ -2845,12 +3038,15 @@
   function renderObd() {
     const sup = obdSupport(), st = obd.status, dev = obd.device || obd.address || "OBDII";
     let sub = "", body = "", foot = "";
-    if (sup === 0) body = obMessage(T("obNoHelper"), obBtn("updates", T("obUpdates"), true));
-    else if (sup === 1) body = obMessage(T("obOldHelper"), obBtn("updates", T("obUpdates"), true));
-    else if (!st) body = obMessage(T("obWaiting"));
-    else if (st === "nobt") body = obMessage(T("obNoBt"));
-    else if (st === "btoff") body = obMessage(T("obBtOff"), obBtn("bton", T("obBtOn"), true));
-    else if (st === "permission") body = obMessage(T("obPerm"), obBtn("allow", T("obAllow"), true));
+    // The service log and the trips need no adapter (kilometres and trips come from the GPS then).
+    const solo = obTab === "service" || obTab === "trip", more = obBtn("tab", X("svLog"), false, 'data-v="service"') + obBtn("tab", X("trip"), false, 'data-v="trip"');
+    if (solo && (sup < 2 || !st || ["nobt", "btoff", "permission", "nodevice"].includes(st)) && !obShowDevices) body = obDash(st || "off", T("obPaused"), dev);
+    else if (sup === 0) body = obMessage(T("obNoHelper"), obBtn("updates", T("obUpdates"), true) + more);
+    else if (sup === 1) body = obMessage(T("obOldHelper"), obBtn("updates", T("obUpdates"), true) + more);
+    else if (!st) body = obMessage(T("obWaiting"), more);
+    else if (st === "nobt") body = obMessage(T("obNoBt"), more);
+    else if (st === "btoff") body = obMessage(T("obBtOff"), obBtn("bton", T("obBtOn"), true) + more);
+    else if (st === "permission") body = obMessage(T("obPerm"), obBtn("allow", T("obAllow"), true) + more);
     else if (st === "nodevice" || obShowDevices) {
       const list = (obd.devices || []).map((d) => `<button class="ob-dev${d.address === obd.address ? " on" : ""}" data-ob="pick" data-a="${escapeHtml(d.address)}"><b>${escapeHtml(d.name)}</b><span>${escapeHtml(d.address)}</span></button>`).join("");
       const bs = obd.bleScan || "", le = (obd.ble || []).map((d) => `<button class="ob-dev${d.address === obd.address ? " on" : ""}" data-ob="pick" data-a="ble:${escapeHtml(d.address)}"><b>${escapeHtml(d.name)}</b><span>${escapeHtml(d.address)} · BLE</span></button>`).join("");
@@ -2860,7 +3056,7 @@
         <div class="ob-devs">${list || `<div class="ob-none">${escapeHtml(T("obNoPaired"))}</div>`}</div>
         <div class="ob-h">${escapeHtml(T("obBle"))}</div><p class="ob-hint">${escapeHtml(T("obBleHint"))}</p>
         ${le ? `<div class="ob-devs">${le}</div>` : ""}${bleNote ? `<p class="ob-hint">${escapeHtml(bleNote)}</p>` : ""}
-        <div class="xf-btns">${sup < 3 ? obBtn("updates", T("obUpdates")) : bs === "scanning" ? "" : obBtn("scanble", T(bs ? "obBleAgain" : "obBleFind"), !list && !le)}${obBtn("btsettings", T("obBtSettings"))}${obShowDevices && st !== "nodevice" ? obBtn("back", "✕") : ""}</div></div>`;
+        <div class="xf-btns">${sup < 3 ? obBtn("updates", T("obUpdates")) : bs === "scanning" ? "" : obBtn("scanble", T(bs ? "obBleAgain" : "obBleFind"), !list && !le)}${obBtn("btsettings", T("obBtSettings"))}${obShowDevices && st !== "nodevice" ? obBtn("back", "✕") : more}</div></div>`;
     } else {
       sub = st === "connected" ? T("obLive", dev) : st === "connecting" ? T("obConnecting", dev) : st === "noecu" ? T("obNoEcu")
         : st === "error" ? T("obError") : st === "off" ? T("obPaused") : "";
@@ -2887,14 +3083,44 @@
     const a = b.dataset.ob;
     if (a === "updates") { closeObd(); window.MKUpdate && window.MKUpdate.check(true); }
     else if (a === "fuellog") { closeObd(); openSettings("fuel"); }
-    else if (a === "trips") { closeObd(); openSettings("trips"); }
     else if (a === "bton") { try { TV.setBluetooth(true); } catch (e2) {} setTimeout(() => obdCmd("connect"), 2500); }
     else if (a === "allow") { try { TV.obdSetup(); } catch (e2) {} }
     else if (a === "btsettings") { try { TV.bluetoothSettings(); } catch (e2) {} }
     else if (a === "scanble") { obd.bleScan = "scanning"; obBleAsked = true; obdCmd("scanBle"); }
     else if (a === "pick") { obShowDevices = false; obd.status = "connecting"; obd.address = b.dataset.a; obd.device = b.querySelector("b").textContent; obdCmd("pick", b.dataset.a); }
     else if (a === "change") { obShowDevices = true; }
-    else if (a === "tab") { obTab = b.dataset.v; obDialPick = -1; obReading = ""; }
+    else if (a === "tab") { obTab = b.dataset.v; obDialPick = -1; obReading = ""; obReport = ""; endRace(); }
+    else if (a === "openrace") { obRace = true; clearInterval(raceTimer); raceTimer = setInterval(raceTick, 100); }
+    else if (a === "unrace") endRace();
+    else if (a === "race") { if (lockedNow()) return; obd.race = { state: "stop" }; obdCmd("race"); }
+    else if (a === "racestop") { obd.race = { state: "cancelled" }; obdCmd("racestop"); }
+    else if (a === "report") { if (lockedNow()) return; obReport = reportUrl(); }
+    else if (a === "unreport") obReport = "";
+    else if (a === "sv") obSv = b.dataset.v;
+    else if (a.startsWith("sv")) {
+      if (lockedNow()) return;
+      if (a === "svodo") { const o = odoNow(); if (!o || !o.obd) svAskOdo(); return; }
+      if (a === "svdone") return svDone(obSv);
+      if (a === "svevery") {
+        const x = svState(obSv), every = Math.max(1000, Math.min(200000, x.every + +b.dataset.v)), lastMain = svStore().items.main || {};
+        svPut(obSv, { every, tier: 0 });
+        if (obSv === "main" && lastMain.last != null) store.set("car.serviceKm", lastMain.last + every);
+      } else if (a === "svlast") {
+        const mainItem = obSv === "main", k = obSv;
+        askText(mainItem ? T("svAtPrompt") : X("svLastPrompt"), String((mainItem ? svState(k).due : svState(k).last) || ""), (t) => {
+          const n = kmIn(t);
+          if (n && mainItem) { store.set("car.serviceKm", n); store.set("car.serviceTier", 0); } else if (n) svPut(k, { last: n, tier: 0 });
+          if (n && !odoNow()) return setTimeout(() => svAskOdo(), 300);
+          renderObd();
+        });
+        return;
+      } else if (a === "svoff") { const s = svStore(); if (s.items[obSv]) delete s.items[obSv].last; store.set("car.service", s); if (obSv === "main") store.set("car.serviceKm", 0); }
+      else if (a === "svdel") svUndo(+b.dataset.v);
+    }
+    else if (a === "cleartrips") {
+      if (Date.now() - obClearTrips < 4000) { obClearTrips = 0; obMore.trips = []; obTripSel = ""; obdCmd("deltrip", "all"); store.set("car.trips", []); if (!curTrip()) store.set("car.trip", null); }
+      else { obClearTrips = Date.now(); setTimeout(() => has("obd-open") && renderObd(), 4100); }
+    }
     else if (a === "dial") { if (lockedNow()) return; obDialPick = +b.dataset.v; }
     else if (a === "undial") obDialPick = -1;
     else if (a === "setdial") { const g = obDials().slice(); g[obDialPick] = b.dataset.v; store.set("car.obGauges", g); obDialPick = -1; }
@@ -2902,10 +3128,12 @@
     else if (a === "unread") obReading = "";
     else if (a === "trip") { obTripSel = b.dataset.v; obTripArmed = 0; }
     else if (a === "newtrip" || a === "deltrip") {
-      if (Date.now() - obTripArmed < 4000) { obTripArmed = 0; obdCmd(a, b.dataset.v); if (a === "deltrip") { obMore.trips = (obMore.trips || []).filter((x) => String(x.start) !== b.dataset.v); obTripSel = ""; } }
+      if (Date.now() - obTripArmed < 4000) { obTripArmed = 0; obdCmd(a, b.dataset.v); if (a === "deltrip") { const not = (x) => String(x.start) !== b.dataset.v; obMore.trips = (obMore.trips || []).filter(not); store.set("car.trips", store.get("car.trips", []).filter(not)); const c = store.get("car.trip", null); if (c && !not(c)) store.set("car.trip", null); obTripSel = ""; } }
       else { obTripArmed = Date.now(); setTimeout(() => has("obd-open") && renderObd(), 4100); }
     }
-    else if (a === "cfg") { if (lockedNow()) return; const k = b.dataset.k, v = b.dataset.v; obd.cfg = { ...obd.cfg, [k]: k === "batteryAlert" ? v === "on" : k === "fuelKind" ? v : +v }; obdCmd("set", `${k}=${v}`); }
+    else if (a === "cfg") { if (lockedNow()) return; const k = b.dataset.k, v = b.dataset.v;
+      if (k === "parkCard" || k === "fuelCal") { store.set("car." + k, v === "on"); if (k === "fuelCal") applyFuelCal(); return renderObd(); }
+      obd.cfg = { ...obd.cfg, [k]: k === "batteryAlert" ? v === "on" : k === "fuelKind" ? v : +v }; obdCmd("set", `${k}=${v}`); }
     else if (a === "engine") { if (lockedNow()) return; const now = (obd.cfg || {}).engineL || 0, v = now ? Math.max(0.6, Math.min(8, Math.round((now + +b.dataset.v) * 10) / 10)) : 1.6; obd.cfg = { ...obd.cfg, engineL: v }; obdCmd("set", `engineL=${v}`); }
     else if (a === "sel") { obSel = b.dataset.v; }
     else if (a === "back") { obShowDevices = false; }
@@ -2948,8 +3176,10 @@
     if (obClearPending && obd.cleared) { toast(T(obd.cleared === "ok" ? "obCleared" : "obClearFail")); obClearPending = false; }
     if (obBleAsked && obd.bleScan === "permission") { obBleAsked = false; try { TV.obdSetup(); } catch (e) {} }
     if (obd.bleScan && obd.bleScan !== "scanning" && obd.bleScan !== "permission") obBleAsked = false;
+    if (!helperOld()) noteRace();
     if (has("obd-open")) renderObd();
     renderCarChip();
+    if (!helperOld()) { applyFuelCal(); parkedCard(); }
   };
   window.onObdAlert = (text) => { if (text) toast(text); };
   // Keep the chip fresh while Drive is on screen.
@@ -3009,7 +3239,7 @@
   };
   window.onTvBack = () => {
     if (has("cset-open")) return closeSettings();
-    if (has("obd-open")) { if (obReading || obDialPick >= 0) { obReading = ""; obDialPick = -1; return renderObd(); } return closeObd(); }
+    if (has("obd-open")) { if (obReading || obDialPick >= 0 || obReport || obRace) { obReading = ""; obDialPick = -1; obReport = ""; endRace(); return renderObd(); } return closeObd(); }
     if (has("xfer-open")) return closeXfer();
     if (has("cc-open")) return closeCC();
     if (has("picker-open")) return closePicker();

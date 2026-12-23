@@ -1,6 +1,6 @@
 # MK TV & Car Launcher (MK Launcher): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-20._
+_Source of truth for this app's claude.ai chat. As of 2026-12-23._
 
 Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Android TV, a touch home screen with azkar and prayer times for Android car head units, and a phone launcher with swipeable pages, widgets and folders.
 
@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.10.8** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.2** |
+| Version | **2.10.9** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.3** |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -20,7 +20,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Recent changes
 
-- 2026-12-23: **Preview only, not released: Car status as a full app** (branch `claude/car-status-app-preview`, waiting for Mohamad's approval; planned as car 2.10.9 + MK Car Helper 1.5.3). Own icon in Apps; 7 tabs: Overview (4 dials the driver chooses, 10-minute graphs), Drive (speedometer), Issues (freeze frame, permanent codes, fault history), Readings (tap for graph, low/average/high and a plain explanation), Trips (history, 7-day chart, driving score, idling fuel), Checkup (quick checkup, emissions self-checks, battery log) and Setup (alert levels, fuel type, engine size). Engine in `Obd.java`: fast values no longer wait for slow ones, stale values are dropped, reconnects after ignition off, trips survive power loss, fuel use without an air flow sensor (needs engine size), start-up voltage dips no longer count as a weak battery. Also: prayer cards over other apps drawn by the helper (`OverlayCard.java`), an X on every banner, split-pair picker scrolls, prayer banner no longer covers the car chip on Drive. Not yet tried on a real car.
+- 2026-12-23: **2.10.9 + MK Car Helper 1.5.3: Car status as a full app** (Mohamad approved the previews and asked for all six proposed features). Own icon in Apps; 8 tabs: Overview (4 dials the driver chooses, 10-minute graphs), Drive (speedometer, 0–100 timer), Issues (freeze frame, permanent codes, history), Readings (graph, low/average/high, plain explanation), Trips (GPS and car trips in one list, replacing the Trips tab in MK settings; 7-day chart, driving score, idling fuel), **Service** (11 items by km, pref `car.service`; "Full service" is the existing `car.serviceKm`), Checkup (self-checks, battery log) and Setup. **Mechanic report**: QR code to `mklnchr.pages.dev/report#<data>` (`site/report.html`, `site/report.js`; data stays in the link's fragment, no VIN; `pages.yml` copies `dtc.js` next to it). **Fuel correction** from fill-ups (`fc`/`kc` totals saved with each entry, helper setting `fuelFactor`). **Trip summary** when the engine goes off (`parkedAt`; over other apps through the helper card). `Obd.java`: fast values no longer wait for slow ones, stale values dropped, reconnects after ignition off, trips survive power loss, fuel use without an air flow sensor (engine size), start-up voltage dips ignored. Prayer and travel cards over other apps drawn by the helper (`OverlayCard.java`), X on every banner, split-pair picker scrolls, prayer banner clear of the car chip. Car manifest unchanged. Tested against a simulated ELM327 and in the browser, not on a real car.
 
 - 2026-12-23: **2.10.8 + MK Car Helper 1.5.2: real classic error shown, more connect tries** (on Mohamad's head unit the classic ELM327 failed and the screen showed "BLE connect timed out": the head unit reports the adapter's type as unknown, so the BLE fallback ran and its error replaced the classic one). BLE fallback now only for DUAL/LE devices, and the classic error is reported in plain words (Arabic in the page). Five classic tries 1.2 s apart (secure, insecure, channel 1, insecure channel 1, secure again). Tip added: some head units hold only one Bluetooth connection (disconnect the phone). Check-engine chip hidden while not connected.
 - 2026-12-23: **2.10.7 + MK Car Helper 1.5.1: OBD connection made visible and time-limited** (Mohamad's first real adapter, a classic ELM327 clone "OBDII" 00:10:CC:…, stayed on "Connecting…"). `Obd.connect` now gives each of the 3 RFCOMM tries (secure, insecure, channel 1) a 15 s watchdog that closes the socket (some head-unit stacks never return from `connect()`), and records a connection log (last 14 steps), the step (`stage`: link / adapter / car) and the ATZ reply (`elm`) in the state. Car status shows "Step n of 3", tips for that step (ignition on, other app or phone holding the adapter, head unit's own OBD app, re-pair with 1234/0000) and the log on the Adapter tab. Car launcher manifest unchanged.
@@ -52,7 +52,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 - Trip computer, fuel log and Ramadan reminders not yet tried on the real head unit / TV.
 - Car status not yet tried on a real car and adapter (classic or BLE).
-- Approve and release the Car status preview (branch `claude/car-status-app-preview`).
+- 2.10.9 to confirm on the car: fuel use, trips, 0–100 timer, trip summary when parking, prayer card over other apps.
 - TV prayer-time screen over other apps needs "Display over other apps" allowed on the TV; not yet tried on a real Google TV.
 - Short links work from the first release with unversioned assets (2.10.0) on.
 - Split fix (2.9.7) not yet confirmed on the head unit.

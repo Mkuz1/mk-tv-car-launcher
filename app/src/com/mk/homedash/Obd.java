@@ -146,13 +146,14 @@ final class Obd {
                 queue.offer(new String[]{"stop"});
                 break;
             case "set": setting(arg); send(true); break;
+            case "race": case "racestop": queue.offer(new String[]{cmd}); break;
             case "newtrip": queue.offer(new String[]{"newtrip"}); break;
             case "deltrip":
                 synchronized (store) {
                     JSONArray keep = new JSONArray();
                     for (int i = 0; i < trips.length(); i++) {
                         JSONObject t = trips.optJSONObject(i);
-                        if (t != null && !String.valueOf(t.optLong("start")).equals(arg)) keep.put(t);
+                        if (t != null && !"all".equals(arg) && !String.valueOf(t.optLong("start")).equals(arg)) keep.put(t);
                     }
                     trips = keep;
                     prefs.edit().putString("trips", trips.toString()).apply();
@@ -201,6 +202,7 @@ final class Obd {
                 close(); // stop: the loop sees "paused"; reconnect: it connects again
             } catch (Exception e) {
                 Log.w(TAG, "obd: " + e);
+                parked(); // the adapter often loses power with the ignition
                 error = String.valueOf(e.getMessage());
                 status = "error";
                 close();
@@ -480,7 +482,7 @@ final class Obd {
 
     /* ---------- settings from the Setup tab ---------- */
 
-    /** "key=value": coolantMax, fuelMin (percent, 0 = off), engineL (litres), fuelKind (petrol | diesel | ""), batteryAlert (on | off). */
+    /** "key=value": coolantMax, fuelMin (percent, 0 = off), engineL (litres), fuelFactor (correction from fill-ups, 1 = none), fuelKind (petrol | diesel | ""), batteryAlert (on | off). */
     private void setting(String arg) {
         int i = arg == null ? -1 : arg.indexOf('=');
         if (i < 0) return;
@@ -489,6 +491,7 @@ final class Obd {
             if ("coolantMax".equals(k)) prefs.edit().putInt(k, clamp(Integer.parseInt(v), 100, 120)).apply();
             else if ("fuelMin".equals(k)) prefs.edit().putInt(k, clamp(Integer.parseInt(v), 0, 30)).apply();
             else if ("engineL".equals(k)) prefs.edit().putFloat(k, Math.max(0f, Math.min(9f, Float.parseFloat(v)))).apply();
+            else if ("fuelFactor".equals(k)) prefs.edit().putFloat(k, Math.max(0.6f, Math.min(1.6f, Float.parseFloat(v)))).apply();
             else if ("fuelKind".equals(k)) prefs.edit().putString(k, "diesel".equals(v) || "petrol".equals(v) ? v : "").apply();
             else if ("batteryAlert".equals(k)) prefs.edit().putBoolean(k, !"off".equals(v)).apply();
         } catch (NumberFormatException ignored) { }
@@ -539,7 +542,28 @@ final class Obd {
     private double lastSpeed = -1;
     private long lastSpeedAt = 0, harshAt = 0;
 
+    // Everything burnt and driven so far, before any correction: the launcher notes these at each
+    // fill-up and compares them with the litres paid for.
+    private double totFuel, totKm;
+    // The end of a trip, for the launcher's summary.
+    private volatile long parkedAt = 0;
+    private long parkedTrip = 0, stoppedSince = 0;
+    private double parkedKm = 0, lastV = 0;
+
+    /** The engine is off after a drive of 1 km or more: tells the launcher once. */
+    private void parked() {
+        if (tripStart == 0 || lastV > 8 || System.currentTimeMillis() - tripLast > 5 * 60000) return; // a dropped link while driving isn't parking
+        if (tripKm - (parkedTrip == tripStart ? parkedKm : 0) < 1) return;
+        parkedTrip = tripStart; parkedKm = tripKm; parkedAt = System.currentTimeMillis();
+        saveTrip();
+        send(true);
+    }
+
     private void restore() {
+        try {
+            JSONObject t = new JSONObject(prefs.getString("totals", "{}"));
+            totFuel = t.optDouble("fuel", 0); totKm = t.optDouble("km", 0);
+        } catch (Exception ignored) { }
         try { trips = new JSONArray(prefs.getString("trips", "[]")); } catch (Exception ignored) { }
         try { batt = new JSONArray(prefs.getString("batt", "[]")); } catch (Exception ignored) { }
         try { seen = new JSONArray(prefs.getString("seen", "[]")); } catch (Exception ignored) { }
@@ -580,7 +604,8 @@ final class Obd {
     }
 
     private void saveTrip() {
-        try { synchronized (store) { prefs.edit().putString("trip", tripJson().toString()).apply(); } } catch (Exception ignored) { }
+        try { synchronized (store) { prefs.edit().putString("trip", tripJson().toString())
+                .putString("totals", new JSONObject().put("fuel", r3(totFuel)).put("km", r2(totKm)).toString()).apply(); } } catch (Exception ignored) { }
         savedTrip = android.os.SystemClock.elapsedRealtime();
     }
 
@@ -595,16 +620,26 @@ final class Obd {
         clockOffset = offset;
         boolean engine = rpm != null && rpm > 300;
         boolean running = engine || (sp != null && sp > 2); // hybrids also drive with the engine off
-        Double lph = engine ? litresPerHour() : null;
+        Double raw = engine ? litresPerHour() : null;
+        Double lph = raw == null ? null : (Double) (raw * prefs.getFloat("fuelFactor", 1f));
         if (lph != null) put("lph", lph); else drop("lph");
         if (lph != null && sp != null && sp > 5) put("lp100", lph / sp * 100); else drop("lp100");
-        if (!running) { lastTick = 0; lastSpeed = -1; return; }
+        if (!running) {
+            lastTick = 0; lastSpeed = -1;
+            // Stop-start engines rest at the lights: only 45 seconds counts as parked.
+            if (rpm != null && sp != null) { lastV = sp; if (stoppedSince == 0) stoppedSince = el; else if (el - stoppedSince > 45000) parked(); }
+            return;
+        }
+        stoppedSince = 0;
         if (tripStart == 0 || Math.abs(now - tripLast) > TRIP_GAP) newTrip(now);
         double v = sp == null ? 0 : sp;
+        if (sp != null) lastV = v;
         if (lastTick > 0) {
             double dt = Math.min(5, (el - lastTick) / 1000.0);
             synchronized (store) {
                 tripKm += v * dt / 3600;
+                totKm += v * dt / 3600;
+                if (raw != null) totFuel += raw * dt / 3600;
                 tripSec += dt;
                 if (v > tripMax) tripMax = v;
                 if (v > 2) tripMoveSec += dt; else { tripIdleSec += dt; if (lph != null) tripIdleFuel += lph * dt / 3600; }
@@ -671,6 +706,7 @@ final class Obd {
                 if ("reconnect".equals(c[0])) throw new StopException(); // the loop connects again (new adapter)
                 if ("scan".equals(c[0])) { lastCodes = 0; scans = 0; }
                 if ("clear".equals(c[0])) clearCodes();
+                if ("race".equals(c[0])) { race(); continue; }
                 if ("newtrip".equals(c[0])) { newTrip(System.currentTimeMillis()); send(true); }
             }
             boolean answered = false;
@@ -688,12 +724,62 @@ final class Obd {
             }
             // The ignition was switched off: the adapter stays on, the car goes quiet. Look for it again.
             silent = answered ? 0 : silent + 1;
-            if (silent >= 4) { saveTrip(); note("the car stopped answering (ignition off?)"); throw new StopException(); }
+            if (silent >= 4) { saveTrip(); parked(); note("the car stopped answering (ignition off?)"); throw new StopException(); }
             if (now - lastCodes > 30000 || lastCodes == 0) { readCodes(); lastCodes = android.os.SystemClock.elapsedRealtime(); }
             checkAlerts();
             send(false);
             try { Thread.sleep(150); } catch (InterruptedException ignored) { }
         }
+    }
+
+    /* ---------- the 0-100 timer: only the speed is asked for, as fast as the adapter can ---------- */
+
+    private volatile String race = ""; // "" | stop (stop the car first) | ready | go | done | cancelled
+    private volatile long raceAt = 0;  // when it moved off
+    private volatile double race60 = 0, race100 = 0; // seconds
+
+    private void race() throws IOException, StopException {
+        race = "stop"; race60 = race100 = 0; raceAt = 0;
+        send(true);
+        long armed = android.os.SystemClock.elapsedRealtime(), prevT = 0;
+        double start = 0, prev = -1;
+        int fails = 0;
+        String end = "cancelled";
+        while (true) {
+            String[] c = queue.peek();
+            if (c != null) { if (c[0].startsWith("race")) queue.poll(); break; } // cancelled, or something else to do
+            long a = android.os.SystemClock.elapsedRealtime();
+            if (!ask("0D")) { if (++fails >= 8) break; continue; }
+            fails = 0;
+            long b = android.os.SystemClock.elapsedRealtime(), t = (a + b) / 2;
+            speedAt = b;
+            Double now = val("speed");
+            double v = now == null ? 0 : now;
+            tripTick();
+            if (start == 0) {
+                if (v < 1) { if (!"ready".equals(race)) { race = "ready"; send(true); } }
+                else if (prev >= 0 && prev < 1) {
+                    start = (prevT + t) / 2.0;
+                    raceAt = System.currentTimeMillis() - Math.round(b - start);
+                    race = "go"; send(true);
+                }
+                if (start == 0 && b - armed > 90000) break;
+            } else {
+                if (v < 1 || t - start > 60000) break;
+                if (race60 == 0 && v >= 60) { race60 = cross(60, prev, prevT, v, t, start); send(true); }
+                if (v >= 100) { race100 = cross(100, prev, prevT, v, t, start); end = "done"; break; }
+            }
+            prev = v; prevT = t;
+            send(false);
+        }
+        race = end;
+        send(true);
+    }
+
+    /** When the speed passed x, between two readings, in seconds from the start. */
+    private static double cross(double x, double v0, long t0, double v1, long t1, double start) {
+        double t = v1 > v0 && v0 < x ? t0 + (x - v0) / (v1 - v0) * (t1 - t0) : t1;
+        return r2((t - start) / 1000);
     }
 
     // A reading the car stops answering is dropped after three misses, so an old number never stays up.
@@ -1097,11 +1183,14 @@ final class Obd {
                 // The histories only go along now and then (the page keeps the last ones it got).
                 if (full) o.put("trips", new JSONArray(trips.toString())).put("batt", new JSONArray(batt.toString())).put("seen", new JSONArray(seen.toString()));
             }
+            o.put("totals", new JSONObject().put("fuel", r3(totFuel)).put("km", r2(totKm))).put("parkedAt", parkedAt);
+            o.put("race", new JSONObject().put("state", race).put("at", raceAt).put("t60", race60).put("t100", race100));
             o.put("monitors", monitors).put("fuelFrom", fuelFrom);
             JSONObject fz = freeze;
             if (fz != null) o.put("freeze", fz);
             o.put("cfg", new JSONObject().put("coolantMax", prefs.getInt("coolantMax", 110)).put("fuelMin", prefs.getInt("fuelMin", 10))
                     .put("engineL", r2(prefs.getFloat("engineL", 0f))).put("fuelKind", prefs.getString("fuelKind", ""))
+                    .put("fuelFactor", r3(prefs.getFloat("fuelFactor", 1f)))
                     .put("batteryAlert", prefs.getBoolean("batteryAlert", true)));
             o.put("status", status).put("error", error).put("mil", mil).put("vin", vin)
                     .put("scannedAt", scannedAt).put("cleared", cleared).put("at", System.currentTimeMillis())

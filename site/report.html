@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Car report · MK Launcher</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/report.js"></script>
+<script src="/dtc.js" defer></script>
+<style>
+:root { --bg: #f4f5f7; --card: #fff; --ink: #14171c; --dim: #5d6673; --line: #e3e6ea; --bad: #c62828; --warn: #9a6200; --blue: #0a66d6; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111419; --card: #1b1f26; --ink: #f2f4f7; --dim: #a2abb8; --line: #2c323c; --bad: #ff8a80; --warn: #ffc857; --blue: #7ab8ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; } h2 { font-size: 17px; margin: 0 0 8px; }
+p { margin: 0; } .dim { color: var(--dim); font-size: 14px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 12px; break-inside: avoid; }
+.row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); } .row:first-of-type { border-top: 0; }
+.row b { text-align: end; } .code { font: 700 17px ui-monospace, Menlo, Consolas, monospace; }
+.bad { color: var(--bad); } .warn { color: var(--warn); }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--blue); cursor: pointer; }
+.acts { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+@media print { :root { --bg: #fff; --card: #fff; --ink: #000; --dim: #444; --line: #ccc; --bad: #a00; --warn: #750; } button, .acts { display: none; } main { padding: 0; } }
+</style>
+</head>
+<body><main id="report"></main></body>
+</html>

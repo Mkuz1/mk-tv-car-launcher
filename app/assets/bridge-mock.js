@@ -94,11 +94,13 @@
       batt: Array.from({ length: 14 }, (_, i) => { const t = new Date(Date.now() - (13 - i) * 864e5); return { day: t.toISOString().slice(0, 10), rest: 12.5 - i * 0.012 - (i === 6 ? 0.45 : 0), charge: 14.1 }; }),
       seen: [{ code: "P0420", first: Date.now() - 9 * 864e5, last: Date.now() }, { code: "P0113", first: Date.now() - 40 * 864e5, last: Date.now() - 38 * 864e5 }],
       monitors: ["misfire", "fuelsys", "components", "cat", "evap", "o2", "o2heater", "egr"].map((k) => ({ k, done: k !== "evap" && k !== "cat" })), fuelFrom: "maf",
-      freeze: { code: "P0420", speed: 96, rpm: 2310, coolant: 92, load: 41, throttle: 22 }, cfg: { coolantMax: 110, fuelMin: 10, engineL: 0, fuelKind: "", batteryAlert: true },
+      totals: { fuel: 412.6, km: 5210 }, parkedAt: /parked/.test(location.search) ? Date.now() : 0, race: { state: "", at: 0, t60: 0, t100: 0 },
+      freeze: { code: "P0420", speed: 96, rpm: 2310, coolant: 92, load: 41, throttle: 22 }, cfg: { coolantMax: 110, fuelMin: 10, engineL: 0, fuelKind: "", batteryAlert: true, fuelFactor: 1 },
       codes: /ok/.test(location.search) ? [] : [{ code: "P0420", kind: "stored" }, { code: "P0171", kind: "pending" }],
       devices: [{ name: "OBDII", address: "00:1D:A5:68:98:8B" }, { name: "Galaxy Buds", address: "A4:C1:38:00:11:22" }, { name: "V-LINK", address: "11:22:33:44:55:66" }],
     })),
-    obdCommand: (c, a) => { console.log("obd", c, a);
+    obdCommand: (c, a) => { console.log("obd", c, a); (window.__cmds = window.__cmds || []).push(c + " " + a);
+      if (c === "race") { const r = window.__obd.race, st = (x) => { Object.assign(r, x); window.onObd && window.onObd(); }; st({ state: "ready" }); setTimeout(() => st({ state: "go", at: Date.now(), t60: 0, t100: 0 }), 700); setTimeout(() => st({ t60: 1.2 }), 1900); setTimeout(() => st({ state: "done", t100: 2.1 }), 2800); }
       if (c === "scanBle") { window.__obd.bleScan = "scanning"; setTimeout(() => { window.__obd.ble = [{ name: "IOS-Vlink", address: "11:22:33:44:55:66", rssi: -60, obd: true }]; window.__obd.bleScan = "done"; window.onObd && window.onObd(); }, 1500); } if (c === "clear") { window.__obd.codes = []; window.__obd.mil = false; window.__obd.cleared = "ok"; setTimeout(() => window.onObd && window.onObd(), 300); } },
     openIn: (u, p) => { console.log('openIn', u, p); return true; },
     speedLimitChanged: () => {},

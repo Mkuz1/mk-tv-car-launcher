@@ -1,4 +1,14 @@
-### What's new (2.10.8)
+### What's new (2.10.9)
+
+- Car: **Car status is now a full app** with its own icon in Apps. Choose what the four dials show, open a **speedometer**, tap any reading for a graph and a plain explanation in Arabic or English, and see what the car was doing when a fault happened. Needs **MK Car Helper 1.5.3** (install it first).
+- Car: **Service log by km**: oil, tyres, brakes, battery, filters and more, each with its own distance, cost and reminder.
+- Car: **Mechanic report**: a QR code your mechanic scans to read the faults, readings, battery and last services. Nothing is uploaded, and the VIN isn't in it.
+- Car: **All trips in one list**, with a driving score, fuel used standing, a 7-day chart and a **summary when you park**.
+- Car: **Better fuel use**: corrected from your own fill-ups, and worked out from the engine size on cars without an air flow sensor.
+- Car: **0–100 km/h timer**, for a closed or empty road where it's legal.
+- Car: prayer and travel reminders appear **in the launcher's style over other apps**, and every banner has an **X**. The split-screen app list scrolls again.
+
+### 2.10.8
 
 - Car: Car status **tries harder to connect to classic Bluetooth adapters** (five ways, a moment apart) and shows the real reason when it can't, in Arabic or English, instead of "BLE connect timed out". Needs MK Car Helper 1.5.2.
 
