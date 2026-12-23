@@ -82,10 +82,14 @@
     // Car status (OBD2): ?obd=nodevice|connecting|noecu|off|none shows the other screens.
     obdSupport: () => (/obd=none/.test(location.search) ? 0 : 3),
     obdState: () => JSON.stringify(window.__obd || (window.__obd = {
-      status: (location.search.match(/obd=(\w+)/) || [])[1] || "connected", stage: /obd=connecting/.test(location.search) ? "link" : "", elm: "ELM327 V1.5", error: /obd=error/.test(location.search) ? "the adapter refused the connection: is it powered (ignition on) and not connected to another phone or app?" : "", log: /obd=(connecting|error)/.test(location.search) ? ["13:28:01  opening Bluetooth to 00:10:CC:4F:36:03 (paired)", "13:28:01  try 1 of 3 (secure)", "13:28:16  try 1 failed: no answer from the adapter in 15 s", "13:28:16  try 2 of 3 (insecure)"] : [], mil: true, vin: "JTMHV05J804123456", voice: true,
+      status: (location.search.match(/obd=(\w+)/) || [])[1] || "connected", stage: /obd=connecting/.test(location.search) ? "link" : "", elm: "ELM327 V1.5", error: /obd=error/.test(location.search) ? "the adapter refused the connection: is it powered (ignition on) and not connected to another phone or app?" : "", log: /obd=(connecting|error)/.test(location.search) ? ["13:28:01  opening Bluetooth to 00:10:CC:4F:36:03 (paired)", "13:28:01  try 1 of 3 (secure)", "13:28:16  try 1 failed: no answer from the adapter in 15 s", "13:28:16  try 2 of 3 (insecure)"] : [], mil: !/ok/.test(location.search), vin: "JTMHV05J804123456", voice: true,
       scannedAt: Date.now() - 4 * 60000, cleared: "", at: Date.now(), address: "00:1D:A5:68:98:8B", device: "OBDII",
-      values: { speed: 0, rpm: 760, coolant: 104, oil: 98, battery: 14.2, fuel: 18, load: 22, intake: 41, ambient: 37, throttle: 14, runtime: 1260, sinceCleared: 340, odometer: 84213 },
-      codes: [{ code: "P0420", kind: "stored" }, { code: "P0171", kind: "pending" }],
+      values: Object.assign({ speed: /drive/.test(location.search) ? 72 : 0, rpm: /drive/.test(location.search) ? 2150 : 760, coolant: /ok/.test(location.search) ? 88 : 104, oil: 98, battery: 14.2, load: 22, intake: 41, ambient: 37, throttle: 14, runtime: 1260, sinceCleared: 340, odometer: 84213,
+        maf: /drive/.test(location.search) ? 14.2 : 3.9, map: 34, timing: 11.5, stft: 1.6, ltft: -2.3, baro: 101, ecuVolt: 14.1, lph: /drive/.test(location.search) ? 4.7 : 1.3 }, /nofuel/.test(location.search) ? {} : { fuel: 18 }, /drive/.test(location.search) ? { lp100: 6.5 } : {}),
+      pids: ["04","05","06","07","0B","0C","0D","0E","0F","10","11","1F","21","31","33","42","46","5C","A6"].concat(/nofuel/.test(location.search) ? [] : ["2F"]),
+      protocol: "ISO 15765-4 (CAN 11/500)", elm: "ELM327 V1.5",
+      trip: { start: Date.now() - 38 * 60000, last: Date.now(), km: 24.6, fuel: 1.92, max: 118, sec: 2280, moveSec: 1890 },
+      codes: /ok/.test(location.search) ? [] : [{ code: "P0420", kind: "stored" }, { code: "P0171", kind: "pending" }],
       devices: [{ name: "OBDII", address: "00:1D:A5:68:98:8B" }, { name: "Galaxy Buds", address: "A4:C1:38:00:11:22" }, { name: "V-LINK", address: "11:22:33:44:55:66" }],
     })),
     obdCommand: (c, a) => { console.log("obd", c, a);

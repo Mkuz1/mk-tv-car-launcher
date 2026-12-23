@@ -72,6 +72,8 @@
                 <action android:name="com.mk.splithelper.CHECK_SPLIT" />
                 <action android:name="com.mk.splithelper.MEDIA" />
                 <action android:name="com.mk.splithelper.OBD" />
+                <!-- Prayer alerts, travel dua and reminders as a card over other apps, with an X. -->
+                <action android:name="com.mk.splithelper.CARD" />
             </intent-filter>
         </receiver>
     </application>

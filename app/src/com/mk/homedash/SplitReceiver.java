@@ -19,7 +19,9 @@ public class SplitReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         String a = intent.getAction();
-        if (OBD.equals(a)) {
+        if (OverlayCard.ACTION.equals(a)) {
+            if (OverlayCard.handle(context, intent)) setResultCode(1);
+        } else if (OBD.equals(a)) {
             Obd.get(context).command(intent.getStringExtra("cmd"), intent.getStringExtra("arg"), intent.getStringExtra("lang"));
         } else if (CHECK.equals(a)) {
             SplitService.leaveSplit(context);

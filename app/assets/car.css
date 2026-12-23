@@ -780,12 +780,18 @@ body.rtl .cs-item b.tr-km { align-items: flex-start; }
 .ab-app i { flex: none; width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font: 700 36px "Amiri", serif; font-style: normal; }
 
 /* Car status dashboard (2.10.5): tabs on the side, health card, gauges, issues explained. */
-#obd.dash .ob-panel { width: 1500px; height: 640px; }
+/* Car status as a full-screen app */
+#obd.dash { background: #12151b; }
+#obd.dash .ob-panel { left: 0; top: 0; width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0; padding: 18px 26px 18px; transform: none; background: radial-gradient(1200px 600px at 75% 0%, rgba(10,132,255,0.10), transparent 60%), #14171d; box-shadow: none; }
+#obd.dash .xf-head { min-height: 56px; }
+#obd.dash .ob-body { margin-top: 8px; overflow: hidden; }
+#obd.dash .ob-panel { overflow: hidden; }
+#obd.dash ::-webkit-scrollbar { display: none; width: 0; }
 #obd.dash .ob-foot { display: none; }
 #obd.dash .ob-body { margin-top: 12px; }
 .od { flex: 1; min-width: 0; min-height: 0; display: flex; gap: 22px; }
-.od-nav { flex: 0 0 210px; display: flex; flex-direction: column; gap: 8px; }
-.od-tab { height: 62px; border-radius: 20px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,0.06); color: var(--ink-2); font-size: 19px; font-weight: 700; text-align: start; }
+.od-nav { flex: 0 0 214px; display: flex; flex-direction: column; gap: 6px; }
+.od-tab { height: 64px; border-radius: 20px; padding: 0 16px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.06); color: var(--ink-2); font-size: 19px; font-weight: 700; text-align: start; }
 .od-tab.on { background: rgba(255,255,255,0.18); color: #fff; }
 .od-tab i { font-style: normal; min-width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: 15px; font-family: "Inter", system-ui, sans-serif; color: #111; }
 .od-tab:active { transform: scale(.97); }
@@ -865,3 +871,110 @@ body.rtl .od-det p, body.rtl .od-det li, body.rtl .od-health p { line-height: 1.
 .od-help h4, .od-log h4 { margin: 0 0 6px; font-size: 16px; color: var(--ink-2); }
 .od-help ul { margin: 0; padding-inline-start: 22px; font-size: 17px; line-height: 1.5; }
 .od-log pre { margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(0,0,0,0.3); font: 14px/1.5 "Roboto Mono", ui-monospace, monospace; color: #cfd3da; white-space: pre-wrap; direction: ltr; text-align: left; }
+
+.od-tab svg { width: 26px; height: 26px; flex: 0 0 26px; }
+.od-tab span { flex: 1; min-width: 0; }
+.od-tab.on svg { color: #64D2FF; }
+/* dials */
+.od-dial circle { fill: none; stroke-linecap: round; }
+.od-dial .bg { stroke: rgba(255,255,255,0.10); stroke-width: 14; }
+.od-dial .fg { stroke: var(--gc, #0A84FF); stroke-width: 14; transition: stroke-dasharray .9s cubic-bezier(.3,.7,.3,1); }
+.od-dial .red { stroke: rgba(255,69,58,0.55); stroke-width: 14; stroke-linecap: butt; }
+.od-dial.warn { --gc: #FFD60A; } .od-dial.bad { --gc: #FF453A; }
+.od-dial .tk line { stroke: rgba(255,255,255,0.35); stroke-width: 2.5; }
+.od-dial .tk text { fill: rgba(255,255,255,0.6); font: 600 17px "Inter", system-ui, sans-serif; text-anchor: middle; }
+.od-g .od-dial { width: 236px; height: 236px; }
+.od-g.warn { --gc: #FFD60A; } .od-g.bad { --gc: #FF453A; }
+.od-g.na em { font-style: normal; font-size: 14px; color: var(--ink-2); text-align: center; max-width: 120px; line-height: 1.3; }
+.od-gw svg.od-dial { width: 236px; height: 236px; }
+.od-home .od-gw { width: 236px; height: 214px; }
+.od-home .od-gv b { font-size: 54px; }
+.od-home .od-gv small { font-size: 18px; }
+.od-home .od-g > span { font-size: 20px; }
+.od-home .od-g { gap: 10px; }
+.od-health .od-hstat { margin-top: auto; }
+.od-side .xf-btns { flex-direction: column; align-items: stretch; }
+.od-side .xf-btns .pk-btn { white-space: nowrap; }
+.od-hstat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.od-hstat > div { border-radius: 16px; background: rgba(255,255,255,0.07); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.od-hstat b { font: 800 24px "Inter", system-ui, sans-serif; direction: ltr; text-align: start; }
+.od-hstat span { font-size: 13px; color: var(--ink-2); }
+/* drive */
+.od-drive { flex: 1; min-width: 0; display: grid; grid-template-columns: 360px minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr) auto; gap: 14px 18px; align-items: center; }
+.od-rpm, .od-speed { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; height: 100%; }
+.od-rpm .od-dial { width: 340px; height: 340px; }
+.od-speed .od-dial { width: 520px; height: 520px; max-height: 100%; }
+.od-speed .od-dial .fg { stroke-width: 18; } .od-speed .od-dial .bg { stroke-width: 18; }
+.od-speed .od-dial .tk text { font-size: 22px; }
+.od-dv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Inter", system-ui, sans-serif; direction: ltr; }
+.od-dv b { font-size: 64px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.od-dv.big b { font-size: 150px; letter-spacing: -4px; }
+.od-dv small { font-size: 20px; color: var(--ink-2); font-weight: 700; margin-top: 4px; }
+.od-dv.big small { font-size: 26px; }
+.od-sub { margin-top: 8px; font-size: 18px; color: #64D2FF; font-weight: 700; min-height: 22px; }
+.od-side2 { display: flex; flex-direction: column; gap: 12px; }
+.od-use { border-radius: 24px; padding: 16px 20px; background: rgba(48,209,88,0.12); display: flex; flex-direction: column; gap: 2px; }
+.od-use span { font-size: 16px; color: var(--ink-2); font-weight: 700; }
+.od-use b { font: 800 52px "Inter", system-ui, sans-serif; direction: ltr; text-align: start; color: #30D158; line-height: 1.05; }
+.od-use small, .od-bar small, .od-mini small, .od-dstrip small, .od-tt small { font-size: 16px; color: var(--ink-2); margin-inline-start: 6px; font-weight: 700; }
+.od-use em { font-style: normal; font-size: 13px; color: var(--ink-2); }
+.od-bar { border-radius: 20px; padding: 12px 18px; background: rgba(255,255,255,0.06); }
+.od-bar > div { display: flex; justify-content: space-between; align-items: baseline; }
+.od-bar span { font-size: 16px; color: var(--ink-2); }
+.od-bar b { font: 800 26px "Inter", system-ui, sans-serif; direction: ltr; }
+.od-bar i, .od-use i, .od-strip i, .od-rd i { font-style: normal; }
+.od-bar u { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); margin-top: 8px; overflow: hidden; }
+.od-bar s { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #0A84FF, #64D2FF); transition: width .8s ease; }
+body.rtl .od-bar u { direction: ltr; }
+.od-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.od-mini > div { border-radius: 18px; padding: 10px 16px; background: rgba(255,255,255,0.06); display: flex; flex-direction: column; }
+.od-mini span { font-size: 14px; color: var(--ink-2); }
+.od-mini b { font: 800 26px "Inter", system-ui, sans-serif; direction: ltr; text-align: start; }
+.od-mini .warn b { color: #FFD60A; } .od-mini .bad b { color: #FF6961; }
+.od-dstrip { grid-column: 1 / 4; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.od-dstrip > div { border-radius: 18px; padding: 10px 16px; background: rgba(255,255,255,0.06); display: flex; flex-direction: column; min-width: 0; }
+.od-dstrip span { font-size: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-dstrip b { font: 800 26px "Inter", system-ui, sans-serif; direction: ltr; text-align: start; white-space: nowrap; }
+.od-dstrip p { grid-column: 1 / -1; margin: 0; color: var(--ink-2); font-size: 17px; text-align: center; }
+/* readings */
+.od-readings { flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; }
+.od-readings::-webkit-scrollbar, .od-adapter::-webkit-scrollbar, .od-det::-webkit-scrollbar, .od-list::-webkit-scrollbar { display: none; }
+.od-readings section h4 { margin: 0 0 8px; font-size: 16px; color: var(--ink-2); font-weight: 800; letter-spacing: .3px; }
+.od-rgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.od-rd { border-radius: 20px; background: rgba(255,255,255,0.06); padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 96px; }
+.od-rt { display: flex; flex-direction: column; gap: 2px; }
+.od-rt span { font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-rt b { font: 800 28px "Inter", system-ui, sans-serif; direction: ltr; text-align: start; font-variant-numeric: tabular-nums; }
+.od-rt small { font-size: 15px; color: var(--ink-2); margin-inline-start: 5px; font-weight: 700; }
+.od-rt em { font-style: normal; font-size: 15px; color: rgba(255,255,255,0.4); }
+.od-rd.na { background: rgba(255,255,255,0.03); }
+.od-rd.warn b { color: #FFD60A; } .od-rd.bad b { color: #FF6961; } .od-rd.bad { background: rgba(255,69,58,0.12); }
+.od-spark { width: 100%; height: 30px; }
+.od-spark polyline { fill: none; stroke: #64D2FF; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+/* trip */
+.od-trip { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.od-th { display: flex; align-items: baseline; gap: 14px; }
+.od-th h3 { margin: 0; font-size: 28px; }
+.od-th span { color: var(--ink-2); font-size: 17px; }
+.od-tgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.od-tt { border-radius: 22px; background: rgba(255,255,255,0.06); padding: 14px 20px; display: flex; flex-direction: column; gap: 2px; }
+.od-tt span { font-size: 15px; color: var(--ink-2); }
+.od-tt b { font: 800 34px "Inter", system-ui, sans-serif; direction: ltr; text-align: start; white-space: nowrap; }
+.od-tt.big { padding: 20px 22px; background: linear-gradient(160deg, rgba(10,132,255,0.18), rgba(255,255,255,0.05)); }
+.od-tt.big b { font-size: 48px; }
+.od-trip .xf-btns { justify-content: flex-start; }
+body.rtl .od-dv, body.rtl .od-tt b, body.rtl .od-rt b, body.rtl .od-use b, body.rtl .od-bar b, body.rtl .od-mini b, body.rtl .od-dstrip b, body.rtl .od-hstat b { font-family: "Inter", "Roboto", system-ui, sans-serif; }
+body.rtl .od-tt b, body.rtl .od-rt b, body.rtl .od-use b, body.rtl .od-mini b, body.rtl .od-dstrip b, body.rtl .od-hstat b { text-align: right; }
+.od-hstat b small { font-size: 14px; color: var(--ink-2); margin-inline-start: 4px; font-weight: 700; }
+.od-rpm .od-sub { color: var(--ink-2); font-size: 15px; margin-top: 2px; }
+body.obd-open:not(.cc-open):not(.cc-drag) #cc { display: none; }
+/* The X on notices */
+.nx { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); color: var(--ink); }
+.nx svg { width: 20px; height: 20px; }
+.nx:active { transform: scale(.9); }
+#alert .nx { margin-inline-start: 4px; }
+#alert.now .nx { background: rgba(0,0,0,0.18); color: var(--gold-ink, #2a1d05); }
+#toast { display: flex; align-items: center; gap: 14px; padding-inline-end: 10px; }
+#toast[hidden] { display: flex; }
+#toast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#toast .nx { width: 36px; height: 36px; }

@@ -93,8 +93,32 @@ public class PrayerAlert extends BroadcastReceiver {
         show(ctx, in.getStringExtra("title"), in.getStringExtra("text"), 10, NOTIFICATION_ID);
     }
 
+    /**
+     * In the car launcher: first as a card over the app in front, drawn by MK Car Helper (azan style,
+     * with an X); if the helper isn't there or can't draw, as the notification below.
+     */
+    static void show(final Context ctx, final String title, final String text, final int minutes, final int id) {
+        if (!MediaListener.LAUNCHER.equals(ctx.getPackageName())) { post(ctx, title, text, minutes, id); return; }
+        try {
+            // The token proves to the helper that the request is the launcher's own.
+            PendingIntent from = PendingIntent.getBroadcast(ctx, 0, new Intent("com.mk.carlauncher.CARD_TOKEN").setPackage(ctx.getPackageName()),
+                    PendingIntent.FLAG_IMMUTABLE);
+            Intent card = new Intent(OverlayCard.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+                    .putExtra("title", title).putExtra("text", text).putExtra("from", from)
+                    .putExtra("kind", id == NOTIFICATION_ID ? "prayer" : "note")
+                    .putExtra("seconds", id == NOTIFICATION_ID ? Math.min(180, minutes * 60) : 90);
+            ctx.sendOrderedBroadcast(card, null, new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    if (getResultCode() != 1) post(ctx, title, text, minutes, id);
+                }
+            }, null, 0, null, null);
+        } catch (Exception e) {
+            post(ctx, title, text, minutes, id);
+        }
+    }
+
     /** A silent banner (no sound, no vibration) that goes away by itself after some minutes. */
-    static void show(Context ctx, String title, String text, int minutes, int id) {
+    static void post(Context ctx, String title, String text, int minutes, int id) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         // High importance so it shows as a banner over other apps, but without sound or vibration.
         NotificationChannel ch = new NotificationChannel(CHANNEL, "Prayer times", NotificationManager.IMPORTANCE_HIGH);

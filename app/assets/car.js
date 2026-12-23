@@ -268,6 +268,7 @@
     if (openItem) renderFolder();
     fitAzkarText();
     placeAlert();
+    if (has("picker-open")) placePicker();
   }
   addEventListener("resize", fit);
   // The prayer banner sits over the azkar card, so the clock and prayer list stay in view.
@@ -338,6 +339,7 @@
     "app.organicmaps", "com.mapswithme.maps.pro", "com.tomtom.gplay.navapp", "com.baidu.BaiduMap", "com.autonavi.minimap",
   ]);
   function launch(a) {
+    if (a.pkg === MK_CAR) return openObd();
     TV.launch(a.pkg);
     if (NAV_APPS.has(a.pkg) || a.category === 6) startTrip();
   }
@@ -346,10 +348,15 @@
   // layout (saved): entries are an app package, or a folder {id, name, apps: [packages]}.
   // items (shown): {type: "app", app} or {type: "folder", f, apps: [app]} — hidden/uninstalled apps left out.
   let installed = [], layout = [], items = [], appsStamp = -1;
+  // Car status is part of the launcher, but it sits with the apps so it opens like one.
+  const MK_CAR = "mk.carstatus";
+  const MK_CAR_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3442"/><stop offset="1" stop-color="#11151c"/></linearGradient><linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#30D158"/><stop offset=".6" stop-color="#0A84FF"/><stop offset="1" stop-color="#64D2FF"/></linearGradient></defs><rect width="192" height="192" fill="url(#g)"/><path d="M46 132a58 58 0 1 1 100 0" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="15" stroke-linecap="round"/><path d="M46 132a58 58 0 0 1 82-77" fill="none" stroke="url(#a)" stroke-width="15" stroke-linecap="round"/><path d="M96 112l28-34" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="96" cy="112" r="11" fill="#fff"/></svg>');
+  const mkApps = () => [{ pkg: MK_CAR, label: T("obdTitle"), icon: MK_CAR_ICON, system: true, mk: true }];
   function loadApps(reread = true) {
     if (reread) {
       try { appsStamp = TV.appsStamp(); } catch (e) {}
       try { installed = JSON.parse(TV.apps()) || []; } catch (e) { installed = []; }
+      installed = installed.filter((a) => a.pkg !== MK_CAR).concat(mkApps());
     }
     const hidden = new Set(store.get("home.hidden", []));
     const exclude = new Set(C.homeExclude);
@@ -1118,26 +1125,30 @@
   const at2 = (t) => (lang === "ar" ? `الساعة ${D.hm(t)} ${ampm(t)}` : null);
   const soonText = (k, en, mins, t) => [`باقٍ ${arMinutes(mins)} على صلاة ${PRAYER_AR[k]}`, at2(t) || `${en} in ${mins} minute${mins === 1 ? "" : "s"} · ${D.hm(t)} ${D.ampm(t)}`];
   const nowText = (k, en, t) => [`حان الآن موعد صلاة ${PRAYER_AR[k]}`, at2(t) || `It's time for ${en} prayer · ${D.hm(t)} ${D.ampm(t)}`];
-  let alertKey = "";
+  let alertKey = "", alertShut = "";
+  // The X on a notice: the prayer banner stays closed until the next prayer's.
+  const CLOSE_X = '<button class="nx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   function renderAlert(t) {
     const pa = C.prayerAlert, el = $("alert");
-    let lines = null, mode = "", key = "";
+    let lines = null, mode = "", key = "", pk = "";
     for (const [k, en] of D.PRAYERS) {
       if (!PRAYER_AR[k]) continue;
       const at = today[k], diff = at - t;
       if (diff > 0 && diff <= pa.minutesBefore * 60000) {
         const mins = Math.ceil(diff / 60000);
-        lines = soonText(k, en, mins, at); mode = "soon"; key = k + mins;
+        lines = soonText(k, en, mins, at); mode = "soon"; key = k + mins; pk = k;
       } else if (diff <= 0 && -diff < pa.minutesAfter * 60000) {
-        lines = nowText(k, en, at); mode = "now"; key = k + "now";
+        lines = nowText(k, en, at); mode = "now"; key = k + "now"; pk = k;
       }
     }
-    if (!pa.enabled || !lines) { el.hidden = true; alertKey = ""; return; }
+    if (pk && alertShut && pk + lastDay !== alertShut) alertShut = "";
+    if (!pa.enabled || !lines || (alertShut && pk + lastDay === alertShut)) { el.hidden = true; alertKey = ""; return; }
     if (key === alertKey) return;
     alertKey = key;
     el.classList.toggle("now", mode === "now");
     placeAlert();
-    el.innerHTML = `<div class="al-icon">${MOSQUE}</div><div class="al-text"><div class="al-ar" dir="rtl">${lines[0]}</div><div class="al-en">${lines[1]}</div></div>`;
+    el.innerHTML = `<div class="al-icon">${MOSQUE}</div><div class="al-text"><div class="al-ar" dir="rtl">${lines[0]}</div><div class="al-en">${lines[1]}</div></div>${CLOSE_X}`;
+    el.dataset.p = pk + lastDay;
     el.hidden = false;
   }
   function scheduleAlerts(t) {
@@ -1475,16 +1486,22 @@
   function openPicker() {
     picked = [];
     const all = [];
-    for (const it of items) (it.type === "app" ? [it.app] : it.apps).forEach((a) => all.push(a));
+    for (const it of items) (it.type === "app" ? [it.app] : it.apps).forEach((a) => { if (!a.mk) all.push(a); });
     $("pkGrid").innerHTML = all.map((a) => `<button class="pk-app" data-pkg="${escapeHtml(a.pkg)}">` +
       `${artHtml(a)}<div class="name">${escapeHtml(a.label)}</div><span class="pk-badge"></span></button>`).join("");
-    const main = $("main"), pl = document.querySelector(".pk-panel");
-    pl.style.left = main.offsetLeft + 20 + "px";
-    pl.style.top = main.offsetTop + 10 + "px";
-    pl.style.width = main.offsetWidth - 40 + "px";
-    pl.style.height = main.offsetHeight - 20 + "px";
+    placePicker();
     renderPicked();
     document.body.classList.add("picker-open");
+  }
+  // Over the home area, kept inside the screen; again whenever the window changes size (coming back
+  // from a split pair, the launcher can still be in its narrow half when the picker opens).
+  function placePicker() {
+    const main = $("main"), pl = document.querySelector("#picker .pk-panel");
+    const left = Math.max(10, main.offsetLeft + 20), top = Math.max(10, main.offsetTop + 10);
+    pl.style.left = left + "px";
+    pl.style.top = top + "px";
+    pl.style.width = Math.max(320, Math.min(main.offsetWidth - 40, SW - left - 10)) + "px";
+    pl.style.height = Math.max(300, Math.min(main.offsetHeight - 20, SH - top - 10)) + "px";
   }
   function closePicker() { document.body.classList.remove("picker-open"); }
   function renderPicked() {
@@ -2392,7 +2409,7 @@
     renderObd();
     obdCmd("state");
     clearInterval(obdTimer);
-    obdTimer = setInterval(() => { if (has("obd-open")) obdCmd("state"); }, 8000);
+    obdTimer = setInterval(() => { if (has("obd-open")) obdCmd("state"); }, 5000);
   }
   window.openObd = openObd;
   function closeObd() { document.body.classList.remove("obd-open"); clearInterval(obdTimer); }
@@ -2427,51 +2444,154 @@
     return out.sort((a, b) => I.RANK[a.sev] - I.RANK[b.sev] || (a.pending ? 1 : 0) - (b.pending ? 1 : 0));
   }
   const sevName = (s) => (window.OBD_INFO ? window.OBD_INFO.SEV[s][lang === "ar" ? "ar" : "en"] : s);
-  function gauge(label, v, unit, min, max, lv, dec) {
-    const r = 74, C = 2 * Math.PI * r, arc = C * 0.75, has0 = v != null && !isNaN(v);
-    const f = has0 ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0;
-    const txt = has0 ? (dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US")) : "–";
-    return `<div class="od-g ${lv}"><div class="od-gw"><svg viewBox="0 0 180 180"><circle class="bg" cx="90" cy="90" r="${r}" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 90 90)"/>
-      <circle class="fg" cx="90" cy="90" r="${r}" stroke-dasharray="${(arc * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 90 90)"/></svg>
-      <div class="od-gv"><b>${txt}</b><small>${escapeHtml(unit)}</small></div></div><span>${escapeHtml(label)}</span></div>`;
-  }
-  // The helper's reasons, in the page's language.
-  const OB_ERR_AR = [
-    [/refused the connection/, "القطعة رفضت الاتصال: هل هي تعمل (كهرباء السيارة مشغّلة) وغير متصلة بهاتف أو تطبيق آخر؟"],
-    [/didn't answer: is it plugged/, "القطعة لا تستجيب: هل هي مركّبة وكهرباء السيارة مشغّلة؟"],
-    [/out of reach/, "القطعة بعيدة أو مطفأة"],
-    [/connected but doesn't answer/, "القطعة متصلة لكنها لا تستجيب"],
+  // Every reading Car status knows: [key, PID, English, Arabic, unit, decimals, group, min, max].
+  const OB_READ = [
+    ["rpm", "0C", "Engine RPM", "دورات المحرك", "rpm", 0, "engine", 0, 7000], ["load", "04", "Engine load", "حمل المحرك", "%", 0, "engine", 0, 100],
+    ["coolant", "05", "Engine temp", "حرارة المحرك", "°C", 0, "engine", 40, 130], ["oil", "5C", "Oil temp", "حرارة الزيت", "°C", 0, "engine", 40, 150],
+    ["timing", "0E", "Ignition timing", "توقيت الإشعال", "°", 1, "engine", -10, 50], ["runtime", "1F", "Engine on", "منذ تشغيل المحرك", "min", 0, "engine", 0, 0],
+    ["maf", "10", "Air flow (MAF)", "تدفق الهواء (MAF)", "g/s", 1, "air", 0, 60], ["map", "0B", "Intake pressure", "ضغط السحب", "kPa", 0, "air", 0, 110],
+    ["intake", "0F", "Intake air", "هواء السحب", "°C", 0, "air", 0, 80], ["throttle", "11", "Throttle", "دواسة الوقود", "%", 0, "air", 0, 100],
+    ["baro", "33", "Air pressure", "الضغط الجوي", "kPa", 0, "air", 80, 105], ["ambient", "46", "Outside air", "حرارة الجو", "°C", 0, "air", 0, 55],
+    ["lp100", "", "Fuel use now", "الاستهلاك الآن", "L/100", 1, "fuel", 0, 25], ["lph", "", "Fuel flow", "تدفق الوقود", "L/h", 1, "fuel", 0, 15],
+    ["fuel", "2F", "Fuel level", "مستوى الوقود", "%", 0, "fuel", 0, 100], ["stft", "06", "Short fuel trim", "تصحيح الوقود القصير", "%", 1, "fuel", -25, 25],
+    ["ltft", "07", "Long fuel trim", "تصحيح الوقود الطويل", "%", 1, "fuel", -25, 25], ["fuelPressure", "0A", "Fuel pressure", "ضغط الوقود", "kPa", 0, "fuel", 0, 700],
+    ["battery", "", "Battery", "البطارية", "V", 1, "power", 10, 16], ["ecuVolt", "42", "Computer voltage", "جهد الكمبيوتر", "V", 1, "power", 10, 16],
+    ["speed", "0D", "Speed", "السرعة", "km/h", 0, "dist", 0, 200], ["odometer", "A6", "Odometer", "عداد المسافة", "km", 0, "dist", 0, 0],
+    ["sinceCleared", "31", "Since codes cleared", "منذ مسح الأعطال", "km", 0, "dist", 0, 0], ["milDistance", "21", "With engine light on", "مع لمبة المحرك", "km", 0, "dist", 0, 0],
   ];
-  const obErr = (e) => { if (lang !== "ar" || !e) return e || ""; const m = OB_ERR_AR.find(([r]) => r.test(e)); return m ? m[1] : e; };
-  const obStageText = () => ({ link: T("stLink"), adapter: T("stAdapter"), car: T("stCar") })[obd.stage] || "";
-  function obTips(st) {
-    const k = st === "noecu" ? "tipsCar" : obd.stage === "adapter" ? "tipsAdapter" : obd.stage === "car" ? "tipsCar" : "tipsLink";
-    return T(k);
+  const OB_GROUPS = [["engine", "Engine", "المحرك"], ["air", "Air", "الهواء"], ["fuel", "Fuel", "الوقود"], ["power", "Electrical", "الكهرباء"], ["dist", "Distance", "المسافة"]];
+  const obRead = (k) => OB_READ.find((r) => r[0] === k);
+  const obLabel = (r) => (lang === "ar" ? r[3] : r[2]);
+  // The car said which PIDs it answers: a reading it doesn't support is "not reported", not "–".
+  const obSupports = (r) => !r[1] || !(obd.pids || []).length || obd.pids.includes(r[1]) || (r[0] === "lp100" || r[0] === "lph");
+  const obUnit = (u) => (u === "min" ? T("obMin") : u);
+  function obNum(k, v, dec) {
+    if (v == null || isNaN(v)) return "–";
+    if (k === "runtime") v = v / 60;
+    return dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US");
+  }
+  // The last 10 minutes of each reading, for the little graphs.
+  const obHist = {};
+  function obRecord() {
+    const v = obd.values || {}, t = Date.now();
+    for (const k in v) {
+      const h = obHist[k] || (obHist[k] = []);
+      if (h.length && t - h[h.length - 1][0] < 900) continue;
+      h.push([t, v[k]]);
+      while (h.length && t - h[0][0] > 600000) h.shift();
+    }
+  }
+  function spark(k) {
+    const h = obHist[k] || [];
+    if (h.length < 3) return "";
+    const vs = h.map((p) => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), r = hi - lo || 1, t0 = h[0][0], tw = (h[h.length - 1][0] - t0) || 1;
+    const pts = h.map(([t, v]) => `${((t - t0) / tw * 200).toFixed(1)},${(34 - (v - lo) / r * 30).toFixed(1)}`).join(" ");
+    return `<svg class="od-spark" viewBox="0 0 200 36" preserveAspectRatio="none"><polyline points="${pts}"/></svg>`;
+  }
+  const OBX = {
+    en: { home: "Overview", drive: "Drive", issues: "Issues", live: "Readings", trip: "Trip", adapter: "Adapter",
+      notReported: "Not reported by your car", fuelUse: "Fuel use", fuelNone: "Your car doesn't report the fuel level, so it can't be shown. Fuel use is worked out from the engine's air flow instead.",
+      tripTitle: "This trip", tripSub: (t) => `Since the engine started at ${t}`, tKm: "Distance", tEngine: "Engine running", tMoving: "Moving", tAvg: "Average speed", tMax: "Top speed",
+      tFuel: "Fuel used", tUse: "Average fuel use", tCost: "Fuel cost", tCostHint: "Add a fill-up in Fuel cost to see what trips cost", tNone: "The trip starts when the car connects.",
+      openFuel: "Fuel cost", openTrips: "Trip computer", estimated: "estimated from air flow", stopped: "Standing", gearN: "N", protocol: "Protocol", pidsN: "Readings the car offers",
+      kmh: "km/h", idle: "Idle" },
+    ar: { home: "نظرة عامة", drive: "القيادة", issues: "المشاكل", live: "القراءات", trip: "الرحلة", adapter: "القطعة",
+      notReported: "سيارتك لا ترسل هذه القراءة", fuelUse: "الاستهلاك", fuelNone: "سيارتك لا ترسل مستوى الوقود، لذلك لا يمكن عرضه. يُحسب الاستهلاك من تدفق هواء المحرك بدلًا منه.",
+      tripTitle: "هذه الرحلة", tripSub: (t) => `منذ تشغيل المحرك الساعة ${t}`, tKm: "المسافة", tEngine: "تشغيل المحرك", tMoving: "أثناء الحركة", tAvg: "متوسط السرعة", tMax: "أعلى سرعة",
+      tFuel: "الوقود المستهلك", tUse: "متوسط الاستهلاك", tCost: "تكلفة الوقود", tCostHint: "أضف تعبئة في «تكلفة الوقود» لترى تكلفة الرحلات", tNone: "تبدأ الرحلة عند اتصال السيارة.",
+      openFuel: "تكلفة الوقود", openTrips: "حاسبة الرحلات", estimated: "تقدير من تدفق الهواء", stopped: "متوقفة", gearN: "N", protocol: "البروتوكول", pidsN: "القراءات التي تدعمها السيارة",
+      kmh: "كم/س", idle: "سلانسيه" },
+  };
+  const X = (k, ...a) => { const v = OBX[lang === "ar" ? "ar" : "en"][k]; return typeof v === "function" ? v(...a) : v; };
+  const TAB_ICONS = {
+    home: '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    drive: '<path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 16l4-5"/>',
+    issues: '<path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17v.1"/>',
+    live: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    trip: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+    adapter: '<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
+  };
+  // A dial: a 270° arc, filled to v. ticks: a list of [value, label].
+  function dial(cls, v, min, max, lv, opts = {}) {
+    const R = opts.r || 74, C = 2 * Math.PI * R, arc = C * 0.75, size = (R + 16) * 2, c = R + 16;
+    const f = v == null || isNaN(v) ? 0 : Math.max(0, Math.min(1, (v - min) / (max - min)));
+    let ticks = "";
+    if (opts.ticks) for (const [tv, tl] of opts.ticks) {
+      const a = (135 + 270 * (tv - min) / (max - min)) * Math.PI / 180, r1 = R - 18, r2 = R - 8, rl = R - 36;
+      ticks += `<line x1="${(c + r1 * Math.cos(a)).toFixed(1)}" y1="${(c + r1 * Math.sin(a)).toFixed(1)}" x2="${(c + r2 * Math.cos(a)).toFixed(1)}" y2="${(c + r2 * Math.sin(a)).toFixed(1)}"/>` +
+        (tl != null ? `<text x="${(c + rl * Math.cos(a)).toFixed(1)}" y="${(c + rl * Math.sin(a) + 6).toFixed(1)}">${tl}</text>` : "");
+    }
+    let red = "";
+    if (opts.red != null) {
+      const rf = (opts.red - min) / (max - min);
+      red = `<circle class="red" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="0 ${(arc * rf).toFixed(1)} ${(arc * (1 - rf)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 ${c} ${c})"/>`;
+    }
+    return `<svg class="od-dial ${cls} ${lv || ""}" viewBox="0 0 ${size} ${size}"><circle class="bg" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 ${c} ${c})"/>${red}
+      <circle class="fg" data-live="${cls}" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="${(arc * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 ${c} ${c})"/><g class="tk">${ticks}</g></svg>`;
+  }
+  function gauge(key, label, v, unit, min, max, lv, dec, note) {
+    const txt = note ? "" : obNum(key, v, dec);
+    return `<div class="od-g ${lv}${note ? " na" : ""}"><div class="od-gw">${dial("g-" + key, note ? null : v, min, max, lv)}
+      <div class="od-gv">${note ? `<em>${escapeHtml(note)}</em>` : `<b data-live="v-${key}">${txt}</b><small>${escapeHtml(unit)}</small>`}</div></div><span>${escapeHtml(label)}</span></div>`;
+  }
+  const hm = (ms) => { const d = new Date(ms); return lang === "ar" ? `${D.hm(d)} ${ampm(d)}` : `${D.hm(d)} ${D.ampm(d)}`; };
+  // Price of a litre from the last fill-up with litres in Fuel cost.
+  function litrePrice() {
+    const f = fuels().filter((x) => x.litres > 0 && x.cost > 0);
+    return f.length ? f[f.length - 1].cost / f[f.length - 1].litres : 0;
   }
   function obDash(st, sub, dev) {
     const vals = obd.values || {}, issues = st === "connected" ? obIssues() : [];
     const worst = issues.length ? issues[0].sev : "ok";
-    const tabs = [["home", "odHome"], ["issues", "odIssues"], ["live", "odLive"], ["adapter", "odAdapterTab"]];
-    const nav = `<nav class="od-nav">${tabs.map(([k, t]) => `<button class="od-tab${obTab === k ? " on" : ""}" data-ob="tab" data-v="${k}"><span>${escapeHtml(T(t))}</span>${k === "issues" && issues.length ? `<i class="sev-${worst}">${issues.length}</i>` : ""}</button>`).join("")}
+    const tabs = ["home", "drive", "issues", "live", "trip", "adapter"];
+    const nav = `<nav class="od-nav">${tabs.map((k) => `<button class="od-tab${obTab === k ? " on" : ""}" data-ob="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[k]}</svg><span>${escapeHtml(X(k))}</span>${k === "issues" && issues.length ? `<i class="sev-${worst}">${issues.length}</i>` : ""}</button>`).join("")}
       <div class="od-live${st === "connected" ? " on" : ""}"><i></i><span>${escapeHtml(st === "connected" ? dev : sub)}</span></div></nav>`;
+    const batt = vals.battery != null ? vals.battery : vals.ecuVolt;
+    const noFuel = vals.fuel == null && (obd.pids || []).length > 0 && !obd.pids.includes("2F");
+    const fuelUse = vals.lp100 != null ? [vals.lp100, "L/100"] : vals.lph != null ? [vals.lph, "L/h"] : [null, "L/100"];
+    const trip = obd.trip;
     let main = "";
     if (obTab === "home") {
       const n = issues.length, top = issues[0];
       const head = st !== "connected" ? sub : !n ? T("odOk") : worst === "stop" ? T("odStop") : worst === "soon" ? T("odSoon", issues.filter((x) => x.sev !== "later").length) : T("odLater", n);
       const line = st !== "connected" ? (st === "connecting" ? obStageText() : st === "error" && obd.error ? obErr(obd.error) : "") : !n ? T("odOkSub") : top.title + (n > 1 ? " · " + T("odAlso", n - 1) : "");
       const icon = st !== "connected" ? SEV_ICON.wait : SEV_ICON[worst];
-      const batt = vals.battery != null ? vals.battery : vals.ecuVolt;
       const mins = obd.scannedAt ? Math.floor((Date.now() - obd.scannedAt) / 60000) : -1;
+      const strip = [["speed", "obSpeed", "km/h"], ["load", "obLoad", "%"], ["intake", "obIntake", "°C"], ["oil", "obOil", "°C"], ["throttle", "obThrottle", "%"], ["ambient", "obAmbient", "°C"], ["maf", "", "g/s"], ["odometer", "obOdometer", "km"]]
+        .filter(([k]) => vals[k] != null).slice(0, 6);
       main = `<div class="od-home">
         <div class="od-health sev-${st === "connected" ? worst : "wait"}"><div class="od-hi">${icon}</div><h2>${escapeHtml(head)}</h2>${line ? `<p>${escapeHtml(line)}</p>` : ""}
           ${top ? `<p class="od-hd">${escapeHtml(top.drive)}</p>` : ""}
           ${st !== "connected" && st !== "off" ? `<ul class="od-tips">${obTips(st).slice(0, 2).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""}
+          ${st === "connected" && trip && trip.km > 0.05 ? `<div class="od-hstat"><div><span>${escapeHtml(X("tKm"))}</span><b>${trip.km.toFixed(1)}<small>km</small></b></div><div><span>${escapeHtml(X("tFuel"))}</span><b>${trip.fuel ? trip.fuel.toFixed(2) : "–"}<small>L</small></b></div><div><span>${escapeHtml(X("tEngine"))}</span><b>${durFmt(trip.sec * 1000)}</b></div></div>` : ""}
           <div class="od-hb">${n ? obBtn("tab", T("odSee"), true, 'data-v="issues"') : ""}${st === "connected" ? `<span class="ob-mil${obd.mil ? " on" : ""}">${escapeHtml(T(obd.mil ? "obMilOn" : "obMilOff"))}</span>` : ""}</div>
           ${st === "connected" ? `<small>${escapeHtml(mins < 0 ? T("obNotChecked") : T("obChecked", mins))}</small>` : ""}</div>
-        <div class="od-gauges">${gauge(T("obCoolant"), vals.coolant, "°C", 40, 130, obLevel("coolant", vals.coolant, vals))}${gauge(T("obBattery"), batt, "V", 10, 16, obLevel("battery", batt, vals), 1)}
-          ${gauge(T("obRpm"), vals.rpm, "rpm", 0, 7000, "")}${gauge(T("obFuel"), vals.fuel, "%", 0, 100, obLevel("fuel", vals.fuel, vals))}</div>
-        <div class="od-strip">${[["speed", "obSpeed", "km/h"], ["oil", "obOil", "°C"], ["load", "obLoad", "%"], ["intake", "obIntake", "°C"], ["ambient", "obAmbient", "°C"], ["odometer", "obOdometer", "km"]]
-          .filter(([k]) => vals[k] != null).map(([k, t, u]) => `<div class="${obLevel(k, vals[k], vals)}"><span>${escapeHtml(T(t))}</span><b>${obFmt(k, vals[k], 0)}<small>${u}</small></b></div>`).join("")}</div></div>`;
+        <div class="od-gauges">${gauge("coolant", T("obCoolant"), vals.coolant, "°C", 40, 130, obLevel("coolant", vals.coolant, vals))}${gauge("battery", T("obBattery"), batt, "V", 10, 16, obLevel("battery", batt, vals), 1)}
+          ${gauge("rpm", T("obRpm"), vals.rpm, "rpm", 0, 7000, "")}${noFuel || vals.fuel == null ? gauge("use", X("fuelUse"), fuelUse[0], fuelUse[1], 0, fuelUse[1] === "L/h" ? 10 : 20, "", 1) : gauge("fuel", T("obFuel"), vals.fuel, "%", 0, 100, obLevel("fuel", vals.fuel, vals))}</div>
+        <div class="od-strip">${strip.map(([k, t, u]) => `<div class="${obLevel(k, vals[k], vals)}"><span>${escapeHtml(t ? T(t) : obLabel(obRead(k)))}</span><b><i data-live="s-${k}">${obNum(k, vals[k], k === "maf" ? 1 : 0)}</i><small>${u}</small></b></div>`).join("")}</div></div>`;
+    } else if (obTab === "drive") {
+      let gps = null;
+      try { const m = JSON.parse(TV.carMotion()); if (m && m.speed >= 0 && Date.now() - m.at < 8000) gps = m.speed * 3.6; } catch (e) {}
+      const sp = vals.speed != null ? vals.speed : gps;
+      const ticks = [];
+      for (let t = 0; t <= 220; t += 20) ticks.push([t, t % 40 === 0 ? t : null]);
+      const rt = [];
+      for (let t = 0; t <= 8; t++) rt.push([t * 1000, t]);
+      const bar = (k, label, v, max, unit) => `<div class="od-bar"><div><span>${escapeHtml(label)}</span><b><i data-live="b-${k}">${v == null ? "–" : Math.round(v)}</i><small>${unit}</small></b></div><u><s data-live="w-${k}" style="width:${v == null ? 0 : Math.max(0, Math.min(100, v / max * 100))}%"></s></u></div>`;
+      const use = fuelUse[0];
+      main = `<div class="od-drive">
+        <div class="od-rpm">${dial("d-rpm", vals.rpm, 0, 8000, (vals.rpm || 0) > 6000 ? "bad" : "", { r: 140, ticks: rt, red: 6000 })}
+          <div class="od-dv"><b data-live="v-drpm">${obNum("rpm", vals.rpm)}</b><small>rpm</small><span class="od-sub">× 1000</span></div></div>
+        <div class="od-speed">${dial("d-speed", sp, 0, 220, "", { r: 232, ticks })}
+          <div class="od-dv big"><b data-live="v-dspeed">${sp == null ? "–" : Math.round(sp)}</b><small>${escapeHtml(X("kmh"))}</small>
+          <span class="od-sub">${vals.speed == null && sp != null ? "GPS" : sp === 0 ? escapeHtml(vals.rpm > 300 ? X("idle") : X("stopped")) : ""}</span></div></div>
+        <div class="od-side2">
+          <div class="od-use"><span>${escapeHtml(X("fuelUse"))}</span><b><i data-live="v-use">${use == null ? "–" : use.toFixed(1)}</i><small>${fuelUse[1]}</small></b>${vals.fuelRate == null && use != null ? `<em>${escapeHtml(X("estimated"))}</em>` : ""}</div>
+          ${bar("throttle", T("obThrottle"), vals.throttle, 100, "%")}${bar("load", T("obLoad"), vals.load, 100, "%")}
+          <div class="od-mini">${[["coolant", "°C", "obCoolant"], ["battery", "V", "obBattery"]].map(([k, u, t]) => { const v = k === "battery" ? batt : vals[k]; return `<div class="${obLevel(k, v, vals)}"><span>${escapeHtml(T(t))}</span><b>${obNum(k, v, k === "battery" ? 1 : 0)}<small>${u}</small></b></div>`; }).join("")}</div>
+        </div>
+        <div class="od-dstrip">${trip ? [["tKm", trip.km.toFixed(1), "km"], ["tEngine", durFmt(trip.sec * 1000), ""], ["tAvg", trip.moveSec > 30 ? Math.round(trip.km / (trip.moveSec / 3600)) : "–", "km/h"], ["tMax", Math.round(trip.max), "km/h"],
+          ["tFuel", trip.fuel ? trip.fuel.toFixed(2) : "–", "L"], ["tUse", trip.km > 1 && trip.fuel ? (trip.fuel / trip.km * 100).toFixed(1) : "–", "L/100"]].map(([k, v, u]) => `<div><span>${escapeHtml(X(k))}</span><b>${v}<small>${u}</small></b></div>`).join("") : `<p>${escapeHtml(X("tNone"))}</p>`}</div></div>`;
     } else if (obTab === "issues") {
       const sel = issues.find((x) => x.id === obSel) || issues[0];
       const moving = (vals.speed || 0) > 0, armed = Date.now() - obClearArmed < 4000, hasCodes = (obd.codes || []).length > 0;
@@ -2489,21 +2609,38 @@
           <div class="xf-btns">${st === "connected" ? obBtn("scan", T("obScan")) : ""}${st === "connected" && hasCodes ? obBtn("clear", moving ? T("obClearStop") : armed ? T("obClearAgain") : T("obClear"), armed) : ""}</div>
           ${armed ? `<p class="ob-hint">${escapeHtml(T("obClearNote"))}</p>` : ""}</div>${det}</div>`;
     } else if (obTab === "live") {
-      const tiles = OB_VALUES.filter(([k]) => vals[k] != null || (k === "battery" && vals.ecuVolt != null)).map(([k, label, unit, dec]) => {
-        const v = k === "battery" && vals[k] == null ? vals.ecuVolt : vals[k];
-        return `<div class="ob-tile ${obLevel(k, v, vals)}"><span>${escapeHtml(T(label))}</span><b>${obFmt(k, v, dec)}<small>${unit === "min" ? T("obMin") : unit}</small></b></div>`;
-      }).join("");
-      main = `<div class="ob-vals od-vals">${tiles || `<div class="ob-none">${escapeHtml(st === "connected" ? "…" : sub)}</div>`}</div>`;
+      const v = { ...vals };
+      if (v.battery == null && v.ecuVolt != null) v.battery = v.ecuVolt;
+      main = `<div class="od-readings">${OB_GROUPS.map(([g, en, ar]) => {
+        const rows = OB_READ.filter((r) => r[6] === g).map((r) => {
+          const val = v[r[0]], ok = val != null, sup = obSupports(r);
+          if (!ok && !sup && r[0] !== "fuel") return "";
+          const lv = ok ? obLevel(r[0], val, vals) : "";
+          return `<div class="od-rd ${lv}${ok ? "" : " na"}"><div class="od-rt"><span>${escapeHtml(obLabel(r))}</span>${ok ? `<b><i data-live="r-${r[0]}">${obNum(r[0], val, r[5])}</i><small>${escapeHtml(obUnit(r[4]))}</small></b>` : `<em>${escapeHtml(sup ? "…" : X("notReported"))}</em>`}</div>${ok ? spark(r[0]) : ""}</div>`;
+        }).join("");
+        return rows ? `<section><h4>${escapeHtml(lang === "ar" ? ar : en)}</h4><div class="od-rgrid">${rows}</div></section>` : "";
+      }).join("")}${noFuel ? `<p class="od-note">${escapeHtml(X("fuelNone"))}</p>` : ""}</div>`;
+    } else if (obTab === "trip") {
+      const price = litrePrice();
+      const tile = (k, v, u, big) => `<div class="od-tt${big ? " big" : ""}"><span>${escapeHtml(X(k))}</span><b>${v}<small>${u || ""}</small></b></div>`;
+      main = !trip ? `<div class="od-empty">${SEV_ICON.wait}<p>${escapeHtml(X("tNone"))}</p></div>` : `<div class="od-trip">
+        <div class="od-th"><h3>${escapeHtml(X("tripTitle"))}</h3><span>${escapeHtml(X("tripSub", hm(trip.start)))}</span></div>
+        <div class="od-tgrid">${tile("tKm", trip.km.toFixed(1), "km", true)}${tile("tFuel", trip.fuel ? trip.fuel.toFixed(2) : "–", "L", true)}${tile("tUse", trip.km > 1 && trip.fuel ? (trip.fuel / trip.km * 100).toFixed(1) : "–", "L/100", true)}
+          ${tile("tCost", price && trip.fuel ? money(trip.fuel * price) : "–", "", true)}
+          ${tile("tEngine", durFmt(trip.sec * 1000))}${tile("tMoving", durFmt(trip.moveSec * 1000))}${tile("tAvg", trip.moveSec > 30 ? Math.round(trip.km / (trip.moveSec / 3600)) : "–", "km/h")}${tile("tMax", Math.round(trip.max), "km/h")}</div>
+        <p class="od-note">${escapeHtml(vals.fuelRate == null ? X("estimated") + ". " : "")}${price ? "" : escapeHtml(X("tCostHint"))}${noFuel ? " " + escapeHtml(X("fuelNone")) : ""}</p>
+        <div class="xf-btns">${obBtn("fuellog", X("openFuel"))}${obBtn("trips", X("openTrips"))}</div></div>`;
     } else {
       const row = (k, v) => `<div class="cs-item"><div><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div></div>`;
       main = `<div class="od-adapter"><div class="cs-list">${row(T("obAdapter"), dev + (obd.address ? "  ·  " + obd.address : ""))}${row(T("odType"), obd.type === "ble" ? T("odBleType") : T("odClassic"))}
-          ${row(T("odStatus"), (st === "connecting" && obStageText()) || (st === "error" && obErr(obd.error)) || sub || "–")}${obd.elm ? row(T("odElm"), obd.elm) : ""}${obd.vin ? row(T("odVin"), obd.vin) : ""}</div>
+          ${row(T("odStatus"), (st === "connecting" && obStageText()) || (st === "error" && obErr(obd.error)) || sub || "–")}${obd.elm ? row(T("odElm"), obd.elm) : ""}${obd.protocol ? row(X("protocol"), obd.protocol) : ""}
+          ${(obd.pids || []).length ? row(X("pidsN"), String(obd.pids.length)) : ""}${obd.vin ? row(T("odVin"), obd.vin) : ""}</div>
         ${st !== "connected" && st !== "off" ? `<div class="od-help"><h4>${escapeHtml(T("odTips"))}</h4><ul>${obTips(st).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>` : ""}
-        ${(obd.log || []).length ? `<div class="od-log"><h4>${escapeHtml(T("odLog"))}</h4><pre>${escapeHtml(obd.log.slice(-10).join("\n"))}</pre></div>` : ""}
         <div class="xf-btns">${obBtn("voice", T(obd.voice === false ? "obVoiceOff" : "obVoiceOn"))}${obBtn("change", T("obChange"))}${st === "off" ? obBtn("connect", T("obConnect"), true) : obBtn("disconnect", T("obDisconnect"))}</div>
+        ${(obd.log || []).length ? `<div class="od-log"><h4>${escapeHtml(T("odLog"))}</h4><pre>${escapeHtml(obd.log.slice(-10).join("\n"))}</pre></div>` : ""}
         <p class="ob-hint">${escapeHtml(T("obReadOnly"))}</p></div>`;
     }
-    return `<div class="od">${nav}<div class="od-main">${main}</div></div>`;
+    return `<div class="od" data-sig="${obTab}|${st}|${issues.map((x) => x.id).join()}|${Object.keys(vals).sort().join()}|${obSel}|${obClearArmed}">${nav}<div class="od-main">${main}</div></div>`;
   }
   function renderObd() {
     const sup = obdSupport(), st = obd.status, dev = obd.device || obd.address || "OBDII";
@@ -2531,6 +2668,29 @@
     }
     $("obd").classList.toggle("dash", !!body && body.startsWith('<div class="od"'));
     $("obSub").textContent = sub;
+    // Same screen as before with new numbers: change only those, so the dials glide.
+    const old = $("obBody").firstElementChild, sig = (body.match(/^<div class="od" data-sig="([^"]*)"/) || [])[1];
+    if (old && sig && old.dataset.sig === sig && (obTab === "home" || obTab === "drive" || obTab === "trip")) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = body;
+      tmp.querySelectorAll("[data-live]").forEach((n) => {
+        const o = old.querySelector(`[data-live="${n.dataset.live}"]`);
+        if (!o) return;
+        if (n.tagName === "circle") o.setAttribute("stroke-dasharray", n.getAttribute("stroke-dasharray"));
+        else if (n.tagName === "S") o.style.width = n.style.width;
+        else if (o.textContent !== n.textContent) o.textContent = n.textContent;
+      });
+      // Text that isn't marked (trip numbers, chips): swap those blocks whole.
+      for (const c of [".od-dstrip", ".od-hstat", ".od-mini", ".od-use em", ".od-sub", ".od-tgrid", ".od-health"]) {
+        const a = old.querySelector(c), b = tmp.querySelector(c);
+        if (a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+      }
+      old.querySelectorAll(".od-g, .od-strip > div, .od-dial").forEach((el, i) => {
+        const b = tmp.querySelectorAll(".od-g, .od-strip > div, .od-dial")[i];
+        if (b && el.className.baseVal === undefined && el.className !== b.className) el.className = b.className;
+      });
+      return;
+    }
     $("obBody").innerHTML = body;
     $("obFoot").innerHTML = foot;
     $("obFoot").hidden = !foot;
@@ -2541,6 +2701,8 @@
     if (!b) return;
     const a = b.dataset.ob;
     if (a === "updates") { closeObd(); window.MKUpdate && window.MKUpdate.check(true); }
+    else if (a === "fuellog") { closeObd(); openSettings("fuel"); }
+    else if (a === "trips") { closeObd(); openSettings("trips"); }
     else if (a === "bton") { try { TV.setBluetooth(true); } catch (e2) {} setTimeout(() => obdCmd("connect"), 2500); }
     else if (a === "allow") { try { TV.obdSetup(); } catch (e2) {} }
     else if (a === "btsettings") { try { TV.bluetoothSettings(); } catch (e2) {} }
@@ -2585,6 +2747,7 @@
   window.onObd = () => {
     const before = obd.cleared;
     readObd();
+    obRecord();
     if (obClearPending && obd.cleared) { toast(T(obd.cleared === "ok" ? "obCleared" : "obClearFail")); obClearPending = false; }
     if (obBleAsked && obd.bleScan === "permission") { obBleAsked = false; try { TV.obdSetup(); } catch (e) {} }
     if (obd.bleScan && obd.bleScan !== "scanning" && obd.bleScan !== "permission") obBleAsked = false;
@@ -2598,9 +2761,20 @@
 
   /* ---------------- toast: a short note at the bottom ---------------- */
   let toastTimer = null;
+  // X on the prayer banner and on short notes.
+  $("alert").addEventListener("click", (e) => {
+    if (!e.target.closest(".nx")) return;
+    alertShut = $("alert").dataset.p || "";
+    $("alert").hidden = true;
+  });
+  $("toast").addEventListener("click", (e) => {
+    if (!e.target.closest(".nx")) return;
+    clearTimeout(toastTimer);
+    $("toast").hidden = true;
+  });
   function toast(text, ms = 3200) {
     const el = $("toast");
-    el.textContent = text;
+    el.innerHTML = `<span>${escapeHtml(text)}</span>${CLOSE_X}`;
     el.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.hidden = true; }, ms);
@@ -2624,6 +2798,8 @@
   $("langBtn").addEventListener("click", () => {
     lang = lang === "ar" ? "en" : "ar";
     store.set("car.lang", lang); try { TV.speedLimitChanged(); } catch (e) {}
+    installed.forEach((x) => { if (x.mk) x.label = T("obdTitle"); });
+    renderGrid(); renderDock();
     applyLang();
     tick();
   });

@@ -409,6 +409,7 @@ final class Obd {
             note("car answer: " + (t.isEmpty() ? "nothing" : t));
             return false;
         }
+        protocol = cmd("ATDP", 1500).replaceAll("[\\r\\n>]+", " ").replace("AUTO,", "").trim();
         String dp = cmd("ATDPN", 1500).replace("A", "");
         can = dp.length() > 0 && "6789".indexOf(dp.charAt(dp.length() - 1)) >= 0;
         supported.clear();
@@ -453,8 +454,50 @@ final class Obd {
     }
 
     // What to read: every round, and every fifth round.
-    private static final String[] FAST = {"0D", "0C"};
-    private static final String[] SLOW = {"05", "5C", "2F", "04", "0F", "46", "11", "1F", "21", "31", "42", "A6"};
+    // Speed, RPM and what fuel use is worked out from (air flow, fuel rate, load, throttle, manifold
+    // pressure) every round; the rest every fifth. Only PIDs the car says it supports are asked.
+    private static final String[] FAST = {"0D", "0C", "10", "5E", "04", "11", "0B"};
+    private static final String[] SLOW = {"05", "5C", "2F", "0F", "46", "1F", "21", "31", "42", "A6", "0E", "06", "07", "08", "09", "0A", "23", "33", "2E", "51"};
+
+    /* ---------- trip: distance and fuel since the engine started (kept across short drop-outs) ---------- */
+    private double tripKm = 0, tripFuel = 0, tripMax = 0, tripSec = 0, tripMoveSec = 0;
+    private long tripStart = 0, tripLast = 0, lastTick = 0;
+    private String protocol = "";
+
+    /** Litres per hour from the fuel-rate PID, or from air flow (petrol 14.7:1, 745 g/L; diesel 14.5:1, 832 g/L). */
+    private Double litresPerHour() {
+        Double rate = val("fuelRate");
+        if (rate != null) return rate;
+        Double maf = val("maf");
+        if (maf == null) return null;
+        Double ft = val("fuelType");
+        boolean diesel = ft != null && (ft == 4 || ft == 5 || ft == 23);
+        return diesel ? maf * 3600 / (14.5 * 832) : maf * 3600 / (14.7 * 745);
+    }
+
+    private void tripTick() {
+        long now = System.currentTimeMillis();
+        if (tripLast == 0 || now - tripLast > 10 * 60000) { // a new trip after 10 minutes without the car
+            tripKm = 0; tripFuel = 0; tripMax = 0; tripSec = 0; tripMoveSec = 0; tripStart = now; lastTick = 0;
+        }
+        tripLast = now;
+        if (lastTick > 0) {
+            double dt = Math.min(5, (now - lastTick) / 1000.0);
+            Double sp = val("speed"), rpm = val("rpm");
+            double v = sp == null ? 0 : sp;
+            tripKm += v * dt / 3600;
+            if (v > tripMax) tripMax = v;
+            if (rpm != null && rpm > 300) tripSec += dt;
+            if (v > 2) tripMoveSec += dt;
+            Double lph = litresPerHour();
+            if (lph != null && rpm != null && rpm > 300) tripFuel += lph * dt / 3600;
+            if (lph != null) {
+                put("lph", lph);
+                if (v > 5) put("lp100", lph / v * 100); else synchronized (values) { values.remove("lp100"); }
+            }
+        }
+        lastTick = now;
+    }
 
     private void poll() throws IOException, StopException {
         int round = 0;
@@ -468,6 +511,7 @@ final class Obd {
                 if ("clear".equals(c[0])) clearCodes();
             }
             for (String pid : FAST) readPid(pid);
+            tripTick();
             if (round % 5 == 0) {
                 for (String pid : SLOW) readPid(pid);
                 String v = cmd("ATRV", 1500).replaceAll("[^0-9.]", "");
@@ -506,6 +550,19 @@ final class Obd {
                 case "21": if (b >= 0) put("milDistance", a * 256 + b); break;
                 case "31": if (b >= 0) put("sinceCleared", a * 256 + b); break;
                 case "42": if (b >= 0) put("ecuVolt", (a * 256 + b) / 1000.0); break;
+                case "10": if (b >= 0) put("maf", (a * 256 + b) / 100.0); break;
+                case "5E": if (b >= 0) put("fuelRate", (a * 256 + b) / 20.0); break;
+                case "0B": put("map", a); break;
+                case "0E": put("timing", a / 2.0 - 64); break;
+                case "06": put("stft", (a - 128) * 100 / 128.0); break;
+                case "07": put("ltft", (a - 128) * 100 / 128.0); break;
+                case "08": put("stft2", (a - 128) * 100 / 128.0); break;
+                case "09": put("ltft2", (a - 128) * 100 / 128.0); break;
+                case "0A": put("fuelPressure", a * 3); break;
+                case "23": if (b >= 0) put("railPressure", (a * 256 + b) * 10); break;
+                case "33": put("baro", a); break;
+                case "2E": put("evap", a * 100 / 255.0); break;
+                case "51": put("fuelType", a); break;
                 case "A6": {
                     int c3 = byteAt(d, 2), c4 = byteAt(d, 3);
                     if (b >= 0 && c4 >= 0) put("odometer", ((long) a << 24 | (long) b << 16 | (long) c3 << 8 | c4) / 10.0);
@@ -748,7 +805,12 @@ final class Obd {
             JSONObject o = new JSONObject();
             JSONArray lg = new JSONArray();
             synchronized (log) { for (String l : log) lg.put(l); }
-            o.put("stage", stage).put("elm", elm).put("log", lg);
+            o.put("stage", stage).put("elm", elm).put("log", lg).put("protocol", protocol);
+            JSONArray sp = new JSONArray();
+            for (String p : supported) sp.put(p);
+            o.put("pids", sp);
+            if (tripStart > 0) o.put("trip", new JSONObject().put("start", tripStart).put("last", tripLast).put("km", tripKm)
+                    .put("fuel", tripFuel).put("max", tripMax).put("sec", tripSec).put("moveSec", tripMoveSec));
             o.put("status", status).put("error", error).put("mil", mil).put("vin", vin)
                     .put("scannedAt", scannedAt).put("cleared", cleared).put("at", System.currentTimeMillis())
                     .put("voice", prefs.getBoolean("voice", true));
