@@ -51,15 +51,19 @@ public class SplitService extends AccessibilityService {
      * Once a pair has had time to open: if an app still fills the screen, Android ignored the request.
      * Android 9 does that, without a word, when the car's own launcher (its recent-apps screen) is disabled.
      */
-    static void checkPair(final boolean ar) {
+    static void checkPair(final boolean ar) { checkPair(ar, false); }
+
+    /** Looks twice, so a screen that is only slow isn't reported. */
+    private static void checkPair(final boolean ar, final boolean last) {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override public void run() {
                 SplitService s = instance;
                 if (s == null || s.dividerShown() || !s.appFillsScreen()) return;
+                if (!last) { checkPair(ar, true); return; }
                 android.widget.Toast.makeText(s, ar ? "لم يقسم أندرويد الشاشة. تأكد أن لانشر السيارة الأصلي غير معطّل في الإعدادات ثم التطبيقات."
                         : "Android didn't split the screen. Check that the car's original launcher isn't disabled in Settings, Apps.", android.widget.Toast.LENGTH_LONG).show();
             }
-        }, 5000);
+        }, 7000);
     }
 
     private boolean appFillsScreen() {
