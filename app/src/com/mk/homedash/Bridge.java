@@ -243,7 +243,7 @@ public class Bridge {
             @Override public void run() {
                 if (helperVersion(context) < 12) { toggleSplit(context); return; } // an older helper doesn't answer
                 context.sendOrderedBroadcast(new Intent(SplitReceiver.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
-                        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("enter", !again), null, new android.content.BroadcastReceiver() {
+                        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("enter", !again).putExtra("pair", true).putExtra("ar", arabic()), null, new android.content.BroadcastReceiver() {
                     @Override public void onReceive(Context c, Intent i) {
                         int r = getResultCode();
                         if (r == SplitReceiver.DONE) return;

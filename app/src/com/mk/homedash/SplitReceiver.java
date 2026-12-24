@@ -41,6 +41,7 @@ public class SplitReceiver extends BroadcastReceiver {
         } else {
             int r = SplitService.press(intent.getBooleanExtra("enter", false));
             if (isOrderedBroadcast()) setResultCode(r);
+            if (r == DONE && intent.getBooleanExtra("pair", false)) SplitService.checkPair(intent.getBooleanExtra("ar", false));
         }
     }
 }

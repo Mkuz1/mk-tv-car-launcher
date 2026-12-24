@@ -47,6 +47,35 @@ public class SplitService extends AccessibilityService {
         return old ? SplitReceiver.CLOSED_OLD : SplitReceiver.DONE;
     }
 
+    /**
+     * Once a pair has had time to open: if an app still fills the screen, Android ignored the request.
+     * Android 9 does that, without a word, when the car's own launcher (its recent-apps screen) is disabled.
+     */
+    static void checkPair(final boolean ar) {
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override public void run() {
+                SplitService s = instance;
+                if (s == null || s.dividerShown() || !s.appFillsScreen()) return;
+                android.widget.Toast.makeText(s, ar ? "لم يقسم أندرويد الشاشة. تأكد أن لانشر السيارة الأصلي غير معطّل في الإعدادات ثم التطبيقات."
+                        : "Android didn't split the screen. Check that the car's original launcher isn't disabled in Settings, Apps.", android.widget.Toast.LENGTH_LONG).show();
+            }
+        }, 5000);
+    }
+
+    private boolean appFillsScreen() {
+        try {
+            android.graphics.Point size = new android.graphics.Point();
+            ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(size);
+            android.graphics.Rect r = new android.graphics.Rect();
+            for (AccessibilityWindowInfo w : getWindows()) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                w.getBoundsInScreen(r);
+                if (r.width() > size.x * 0.9 && r.height() > size.y * 0.75) return true;
+            }
+        } catch (Exception ignored) { }
+        return false;
+    }
+
     /** Docks the app in front to one side; the next app opened with LAUNCH_ADJACENT fills the other. */
     static boolean toggleSplit() {
         SplitService s = instance;
