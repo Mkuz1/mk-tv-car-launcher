@@ -14,7 +14,7 @@ final class Web {
     private Web() {
     }
 
-    static WebView create(Context context, String page) {
+    static WebView create(Context context, String page, final Runnable gone) {
         WebView web = new WebView(context);
         // Phone: see-through until the page draws, so the window's wallpaper shows at once.
         web.setBackgroundColor("phone.html".equals(page) ? Color.TRANSPARENT : Color.BLACK);
@@ -23,7 +23,16 @@ final class Web {
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER); // no edge glow when a finger hits the end
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            // Without this Android closes the whole app when the page's own process ends (short of
+            // memory, or an error in it): make the page again instead.
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                boolean crashed = android.os.Build.VERSION.SDK_INT >= 26 && d.didCrash();
+                Crash.note(v.getContext(), crashed ? "the page's process crashed" : "the page's process was closed to free memory", null);
+                if (gone != null) gone.run();
+                return true;
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onConsoleMessage(ConsoleMessage m) {

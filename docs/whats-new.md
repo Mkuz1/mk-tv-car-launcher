@@ -1,4 +1,9 @@
-### What's new (2.10.9)
+### What's new (2.10.10)
+
+- Car: **fix for the launcher closing and split screen not opening.** The launcher now recovers by itself when Android closes its page, finishes a split that was interrupted, closes a split left behind before opening a new one, and tells you when the split helper has stopped. Needs **MK Car Helper 1.5.4** (install it first).
+- Car: if the launcher keeps restarting it comes back in **safe mode** (no map or car readings), and **MK settings → About** shows the last problem so you can send a photo of it.
+
+### 2.10.9
 
 - Car: **Car status is now a full app** with its own icon in Apps. Choose what the four dials show, open a **speedometer**, tap any reading for a graph and a plain explanation in Arabic or English, and see what the car was doing when a fault happened. Needs **MK Car Helper 1.5.3** (install it first).
 - Car: **Service log by km**: oil, tyres, brakes, battery, filters and more, each with its own distance, cost and reminder.

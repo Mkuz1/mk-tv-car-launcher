@@ -1089,3 +1089,6 @@ body.rtl .od-ck span, body.rtl .od-opt > span, body.rtl .od-tr b { font-size: 21
 body.rtl .od-sv b { font-size: 21px; } body.rtl .od-sv span, body.rtl .od-svt { font-size: 18px; } body.rtl .od-rbtn { font-size: 21px; }
 body.portrait #parked { min-width: 0; } body.portrait #parked .pk-s { flex-wrap: wrap; }
 #parked { background: rgba(28,30,36,0.97); box-shadow: 0 18px 60px rgba(0,0,0,.5); }
+
+/* About: the last error, to photograph. */
+.ab-err { margin: 6px 0 10px; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.35); font: 15px/1.45 monospace; white-space: pre-wrap; word-break: break-word; text-align: left; user-select: text; }

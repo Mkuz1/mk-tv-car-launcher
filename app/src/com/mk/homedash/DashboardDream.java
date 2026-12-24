@@ -15,7 +15,9 @@ public class DashboardDream extends DreamService {
         setInteractive(false); // any button press wakes the TV back to what was on screen
         setFullscreen(true);
         setScreenBright(true);
-        web = Web.create(this, "screensaver.html");
+        web = Web.create(this, "screensaver.html", new Runnable() {
+            @Override public void run() { finish(); }
+        });
         setContentView(web);
     }
 

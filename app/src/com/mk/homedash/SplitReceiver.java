@@ -16,8 +16,12 @@ public class SplitReceiver extends BroadcastReceiver {
     static final String MEDIA = "com.mk.splithelper.MEDIA";
     static final String OBD = "com.mk.splithelper.OBD";
 
+    // Answers to a split-screen request (0: no answer, the helper isn't running).
+    static final int DONE = 1, STOPPED = 2, CLOSED_OLD = 3;
+
     @Override
     public void onReceive(Context context, Intent intent) {
+        Crash.install(context);
         String a = intent.getAction();
         if (OverlayCard.ACTION.equals(a)) {
             if (OverlayCard.handle(context, intent)) setResultCode(1);
@@ -35,7 +39,8 @@ public class SplitReceiver extends BroadcastReceiver {
             else if (cmd == null || "state".equals(cmd)) m.refresh();
             else m.command(cmd, intent.getLongExtra("value", 0));
         } else {
-            SplitService.toggleSplit();
+            int r = SplitService.press(intent.getBooleanExtra("enter", false));
+            if (isOrderedBroadcast()) setResultCode(r);
         }
     }
 }

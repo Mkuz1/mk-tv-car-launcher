@@ -116,6 +116,7 @@ final class Obd {
         switch (cmd) {
             case "state":
                 watchUntil = System.currentTimeMillis() + 12000;
+                if ("all".equals(arg)) fullAt = 0; // the page has just opened
                 if (worker == null || !worker.isAlive()) { updateIdleStatus(); autostart(); }
                 send(true);
                 break;
@@ -155,7 +156,7 @@ final class Obd {
                         JSONObject t = trips.optJSONObject(i);
                         if (t != null && !"all".equals(arg) && !String.valueOf(t.optLong("start")).equals(arg)) keep.put(t);
                     }
-                    trips = keep;
+                    trips = keep; fullAt = 0;
                     prefs.edit().putString("trips", trips.toString()).apply();
                 }
                 send(true);
@@ -169,7 +170,15 @@ final class Obd {
 
     private synchronized void ensureWorker() {
         if (worker != null && worker.isAlive()) return;
-        worker = new Thread(new Runnable() { @Override public void run() { loop(); } }, "MK OBD");
+        worker = new Thread(new Runnable() {
+            @Override public void run() {
+                // An error here must never close the helper: split screen and Now Playing run in it too.
+                while (true) {
+                    try { loop(); return; } catch (Throwable e) { Crash.note(ctx, "car readings", e); }
+                    try { Thread.sleep(5000); } catch (InterruptedException ignored) { }
+                }
+            }
+        }, "MK OBD");
         worker.setDaemon(true);
         worker.start();
     }
@@ -400,8 +409,8 @@ final class Obd {
     }
 
     private void close() {
-        try { if (socket != null) socket.close(); } catch (IOException ignored) { }
-        if (ble != null) ble.close();
+        try { if (socket != null) socket.close(); } catch (Exception ignored) { }
+        try { if (ble != null) ble.close(); } catch (Exception ignored) { }
         socket = null; ble = null; in = null; out = null;
         synchronized (values) { values.clear(); }
     }
@@ -592,6 +601,7 @@ final class Obd {
             if (tripStart > 0 && tripKm >= 0.3) {
                 try {
                     trips.put(tripJson());
+                    fullAt = 0;
                     while (trips.length() > MAX_TRIPS) trips.remove(0);
                     prefs.edit().putString("trips", trips.toString()).apply();
                 } catch (Exception ignored) { }
@@ -954,6 +964,7 @@ final class Obd {
                     if (Math.abs(now - e.optLong("last")) > 600000) { e.put("last", now); changed = true; }
                 }
                 while (seen.length() > 40) seen.remove(0);
+                if (changed) fullAt = 0;
                 if (changed) prefs.edit().putString("seen", seen.toString()).apply();
             }
         } catch (Exception ignored) { }
@@ -1157,6 +1168,7 @@ final class Obd {
     /* ---------- to the launcher ---------- */
 
     private long sentAt = 0;
+    private volatile long fullAt = 0; // when the histories last went along; 0: they changed, or were asked for
 
     /** The state for the launcher: always on a change, every round only while it is showing it. */
     private void send(boolean force) {
@@ -1170,6 +1182,10 @@ final class Obd {
 
     @SuppressWarnings("MissingPermission")
     private String stateJson(boolean full) {
+        long el = android.os.SystemClock.elapsedRealtime();
+        // The histories are most of a report's size: at most every 30 s, unless they changed.
+        boolean hist = full && (fullAt == 0 || el - fullAt > 30000);
+        if (hist) fullAt = el;
         try {
             JSONObject o = new JSONObject();
             JSONArray lg = new JSONArray();
@@ -1181,7 +1197,7 @@ final class Obd {
             synchronized (store) {
                 if (tripStart > 0) o.put("trip", tripJson());
                 // The histories only go along now and then (the page keeps the last ones it got).
-                if (full) o.put("trips", new JSONArray(trips.toString())).put("batt", new JSONArray(batt.toString())).put("seen", new JSONArray(seen.toString()));
+                if (hist) o.put("trips", new JSONArray(trips.toString())).put("batt", new JSONArray(batt.toString())).put("seen", new JSONArray(seen.toString()));
             }
             o.put("totals", new JSONObject().put("fuel", r3(totFuel)).put("km", r2(totKm))).put("parkedAt", parkedAt);
             o.put("race", new JSONObject().put("state", race).put("at", raceAt).put("t60", race60).put("t100", race100));
@@ -1228,6 +1244,7 @@ final class Obd {
                 });
                 for (String[] f : sorted) le.put(new JSONObject().put("name", f[0]).put("address", f[1]).put("rssi", Integer.parseInt(f[2])).put("obd", obdName(f[0])));
             }
+            o.put("crash", Crash.last(ctx));
             o.put("ble", le).put("bleScan", bleScan).put("type", prefs.getString("type", "classic"));
             return o.toString();
         } catch (Exception e) {

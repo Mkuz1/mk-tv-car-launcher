@@ -6,6 +6,8 @@
 // Smoothness: nothing is blurred live (the wallpaper is pre-blurred), only transform/opacity animate,
 // and the app list is re-read only when an app was installed or removed.
 (function () {
+  // Android 9 screens whose WebView was never updated (Chrome before 73) don't have this one.
+  if (!Object.fromEntries) Object.fromEntries = (l) => { const o = {}; for (const [k, v] of l) o[k] = v; return o; };
   const C = window.CONFIG;
   const D = window.DASH;
   const TV = window.TV || window.MOCK_TV;
@@ -16,6 +18,8 @@
     get(k, d) { try { const v = JSON.parse(TV.getPref(k)); return v == null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { TV.setPref(k, JSON.stringify(v)); } catch (e) {} },
   };
+  // After several restarts in a row the launcher comes back without the map and the car readings.
+  const SAFE = (() => { try { return !!TV.safeMode(); } catch (e) { return false; } })();
   const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const has = (cls) => document.body.classList.contains(cls);
 
@@ -71,6 +75,8 @@
       places: "Places", mkSettings: "MK settings", androidSettings: "Android settings",
       csSpeed: "Speed warning", csPapers: "Car papers", csPlaces: "Saved places", csDriving: "While driving",
       csTrips: "Trips", csFuel: "Fuel cost", csAbout: "About",
+      safeMode: "Safe mode: the launcher restarted several times, so the map and car readings are off. The reason is in MK settings, About.",
+      abErr: "Last launcher problem", abErrHelper: "Last MK Car Helper problem", abErrHint: "Kept on this screen only. Take a photo of it to get help.",
       trNow: "This trip", trNone: "No trips yet. They're counted from the GPS as you drive: a trip ends after the car stands still for 5 minutes.",
       trToday: "Today", trMonth: "This month", trLast: "Recent trips", trClear: "Clear history", trCleared: "Trip history cleared",
       trAvg: "avg", trMax: "max", trTrips: (n) => (n === 1 ? "1 trip" : `${n} trips`), trCost: (c) => `about ${c}`,
@@ -180,6 +186,8 @@
       places: "الأماكن", mkSettings: "إعدادات MK", androidSettings: "إعدادات أندرويد",
       csSpeed: "تنبيه السرعة", csPapers: "أوراق السيارة", csPlaces: "الأماكن المحفوظة", csDriving: "أثناء القيادة",
       csTrips: "الرحلات", csFuel: "تكلفة الوقود", csAbout: "حول",
+      safeMode: "الوضع الآمن: أُعيد تشغيل اللانشر عدة مرات، لذلك أُوقفت الخريطة وقراءات السيارة. السبب في إعدادات MK، حول.",
+      abErr: "آخر مشكلة في اللانشر", abErrHelper: "آخر مشكلة في MK Car Helper", abErrHint: "محفوظة على هذه الشاشة فقط. صوّرها للحصول على المساعدة.",
       trNow: "هذه الرحلة", trNone: "لا توجد رحلات بعد. تُحسب من GPS أثناء القيادة، وتنتهي الرحلة بعد توقف السيارة 5 دقائق.",
       trToday: "اليوم", trMonth: "هذا الشهر", trLast: "الرحلات الأخيرة", trClear: "مسح السجل", trCleared: "تم مسح سجل الرحلات",
       trAvg: "متوسط", trMax: "أقصى", trTrips: (n) => (n === 1 ? "رحلة واحدة" : `${n} رحلات`), trCost: (c) => `حوالي ${c}`,
@@ -1637,6 +1645,7 @@
     document.head.appendChild(sc);
   }
   function showMap(force = false) {
+    if (SAFE) return;
     sizeMap();
     const p = carPos();
     turn(p);
@@ -2228,12 +2237,20 @@
         <div class="cs-h">${escapeHtml(T("abMore"))}</div><p class="ob-hint">${escapeHtml(T("abMoreSub"))}</p>
         <div class="cs-list">${OUR_APPS.map(([p, n, d, g, bg, fg]) => `<div class="cs-item ab-app"><i style="background:${bg};color:${fg}">${g}</i><div><b>${escapeHtml(T(n))}</b><span>${escapeHtml(T(d))}</span></div>${hasApp(p) ? csBtn("appOpen", T("abOpen"), false, `data-p="${p}"`) : csBtn("appGet", T("abGet"), true, `data-p="${p}"`)}</div>`).join("")}</div>
         <div class="xf-btns">${csBtn("site", T("abSite"))}</div>
-        <p class="ob-hint">${escapeHtml(T("abShare"))}</p>`;
+        <p class="ob-hint">${escapeHtml(T("abShare"))}</p>${problems()}`;
     } else {
       const on = store.get("car.driveLock", true) !== false;
       h = `<div class="cs-row"><span>${escapeHtml(T("dlLock"))}</span>${csBtn("lock", T(on ? "dlOn" : "dlOff"), on)}</div><p class="ob-hint">${escapeHtml(T("dlHint"))}</p>`;
     }
     $("csBody").innerHTML = h;
+  }
+  // The last error that closed the launcher or the helper, to photograph and send.
+  function problems() {
+    let own = "", help = "";
+    try { own = TV.lastProblem() || ""; } catch (e) {}
+    try { help = JSON.parse(TV.obdState()).crash || ""; } catch (e) {}
+    const box = (n, t) => (t ? `<div class="cs-h">${escapeHtml(n)}</div><pre class="ab-err" dir="ltr">${escapeHtml(t)}</pre>` : "");
+    return own || help ? box(T("abErr"), own) + box(T("abErrHelper"), help) + `<p class="ob-hint">${escapeHtml(T("abErrHint"))}</p>` : "";
   }
   function askText(title, value, done) {
     zone = "prompt";
@@ -2404,7 +2421,7 @@
     document.body.classList.add("obd-open");
     readObd();
     renderObd();
-    obdCmd("state");
+    obdCmd("state", "all");
     clearInterval(obdTimer);
     obdTimer = setInterval(() => { if (has("obd-open")) obdCmd("state"); }, 5000);
   }
@@ -3170,6 +3187,7 @@
   // "Find Bluetooth LE adapter" without the scan permission yet: the helper asks for it, then searches.
   let obBleAsked = false;
   window.onObd = () => {
+    if (SAFE && !has("obd-open")) return;
     const before = obd.cleared;
     readObd();
     obRecord();
@@ -3183,8 +3201,8 @@
   };
   window.onObdAlert = (text) => { if (text) toast(text); };
   // Keep the chip fresh while Drive is on screen.
-  setInterval(() => { if (!paused && screen === 1 && obdSupport() >= 2) obdCmd("state"); }, 9000);
-  setTimeout(() => { readObd(); renderCarChip(); if (obdSupport() >= 2) obdCmd("state"); }, 1500);
+  setInterval(() => { if (!SAFE && !paused && screen === 1 && obdSupport() >= 2) obdCmd("state"); }, 9000);
+  setTimeout(() => { if (SAFE) return toast(T("safeMode"), 9000); readObd(); renderCarChip(); if (obdSupport() >= 2) obdCmd("state", "all"); }, 1500);
 
   /* ---------------- toast: a short note at the bottom ---------------- */
   let toastTimer = null;

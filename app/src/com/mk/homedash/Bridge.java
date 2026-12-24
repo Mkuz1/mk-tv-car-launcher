@@ -192,47 +192,103 @@ public class Bridge {
 
     @JavascriptInterface
     public String launchSplit(String first, String second) {
+        if (launchIntentFor(first) == null || launchIntentFor(second) == null) return "missing";
+        boolean helper = splitHelperOn();
+        // Remembered so MainActivity can put the second app back if Android closes it (low memory)
+        // and Home falls into its place beside the first, or finish the pair if the launcher itself
+        // was closed while opening it.
+        splitLaunchAt = System.currentTimeMillis();
+        context.getSharedPreferences("split", 0).edit().putString("first", first).putString("second", second)
+                .putLong("at", splitLaunchAt).putBoolean("open", true).commit();
+        openPair(first, second, helper, false);
+        return helper ? "split" : "tried";
+    }
+
+    /** The launcher was closed (and started again) in the seconds a pair takes to open: open it once more. */
+    static void finishSplit(Context context) {
+        android.content.SharedPreferences sp = context.getSharedPreferences("split", 0);
+        long age = System.currentTimeMillis() - sp.getLong("at", 0);
+        String a = sp.getString("first", null), b = sp.getString("second", null);
+        if (splitLaunchAt != 0 || !sp.getBoolean("open", false)) return;
+        sp.edit().putBoolean("open", false).commit(); // once only
+        if (a == null || b == null || age < 0 || age > 8000) return;
+        Bridge br = new Bridge(context);
+        if (br.launchIntentFor(a) != null && br.launchIntentFor(b) != null) br.openPair(a, b, splitHelperOn(context), false);
+    }
+
+    /** again: a split left behind was just closed, so this is the second try. */
+    private void openPair(final String first, final String second, final boolean helper, final boolean again) {
         final Intent a = launchIntentFor(first), b = launchIntentFor(second);
-        if (a == null || b == null) return "missing";
+        if (a == null || b == null) return;
         a.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         // No MULTIPLE_TASK: apps like Google Maps can't run a second copy of themselves (it opened
         // black); the app's own task moves beside the first one instead.
         b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
-        final boolean helper = splitHelperOn();
         splitLaunchAt = System.currentTimeMillis(); // Home shows beside the first app for a moment: not a leftover
-        // Remembered so MainActivity can put the second app back if Android closes it (low memory)
-        // and Home falls into its place beside the first.
-        context.getSharedPreferences("split", 0).edit().putString("second", second)
-                .putLong("at", splitLaunchAt).apply();
-        main.post(new Runnable() {
-            @Override public void run() {
-                try {
-                    if (helper) {
-                        context.startActivity(a);
-                    } else {
-                        android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
-                        // Hidden API: WINDOWING_MODE_SPLIT_SCREEN_PRIMARY = 3.
-                        android.app.ActivityOptions.class.getMethod("setLaunchWindowingMode", int.class).invoke(o, 3);
-                        context.startActivity(a, o.toBundle());
-                    }
-                } catch (Exception e) {
-                    Log.w("HomeDash", "split launch: " + e);
-                    try { context.startActivity(a); } catch (Exception ignored) { }
-                }
-            }
-        });
-        if (helper) {
-            main.postDelayed(new Runnable() {
-                @Override public void run() { toggleSplit(context); }
-            }, 1400); // the first app must be up before it can be docked (slow head units)
-        }
-        main.postDelayed(new Runnable() {
+        final Runnable openSecond = new Runnable() {
             @Override public void run() {
                 try { context.startActivity(b); } catch (Exception e) { Log.w("HomeDash", "split second: " + e); }
+                context.getSharedPreferences("split", 0).edit().putBoolean("open", false).apply();
             }
-        }, helper ? 2800 : 1100);
-        return helper ? "split" : "tried";
+        };
+        main.post(new Runnable() {
+            @Override public void run() {
+                if (!helper) { startDocked(a); return; }
+                try { context.startActivity(a); } catch (Exception e) { Log.w("HomeDash", "split first: " + e); }
+            }
+        });
+        main.postDelayed(openSecond, helper ? 2800 : 1100);
+        if (!helper) return;
+        main.postDelayed(new Runnable() { // the first app must be up before it can be docked (slow head units)
+            @Override public void run() {
+                if (helperVersion(context) < 12) { toggleSplit(context); return; } // an older helper doesn't answer
+                context.sendOrderedBroadcast(new Intent(SplitReceiver.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+                        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("enter", !again), null, new android.content.BroadcastReceiver() {
+                    @Override public void onReceive(Context c, Intent i) {
+                        int r = getResultCode();
+                        if (r == SplitReceiver.DONE) return;
+                        if (r == SplitReceiver.CLOSED_OLD) { // another pair was still open: it's closed now, start over
+                            main.removeCallbacks(openSecond);
+                            splitLaunchAt = System.currentTimeMillis();
+                            main.postDelayed(new Runnable() { @Override public void run() { openPair(first, second, true, true); } }, 900);
+                            return;
+                        }
+                        // Switched on in Accessibility, but its service isn't running: say so, and try the direct way.
+                        boolean ar = arabic();
+                        android.widget.Toast.makeText(context, ar ? "مساعد تقسيم الشاشة متوقف. أوقف MK Split Screen ثم شغّله من إمكانية الوصول."
+                                : "The split screen helper has stopped. Turn MK Split Screen off and on in Accessibility.", android.widget.Toast.LENGTH_LONG).show();
+                        startDocked(a);
+                    }
+                }, null, 0, null, null);
+            }
+        }, 1400);
     }
+
+    private boolean arabic() {
+        String l = context.getSharedPreferences("home", Context.MODE_PRIVATE).getString("car.lang", null);
+        return l == null ? java.util.Locale.getDefault().getLanguage().equals("ar") : l.contains("ar");
+    }
+
+    /** Without the helper: ask Android for a split-screen launch directly. */
+    private void startDocked(Intent a) {
+        try {
+            android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+            // Hidden API: WINDOWING_MODE_SPLIT_SCREEN_PRIMARY = 3.
+            android.app.ActivityOptions.class.getMethod("setLaunchWindowingMode", int.class).invoke(o, 3);
+            context.startActivity(a, o.toBundle());
+        } catch (Exception e) {
+            Log.w("HomeDash", "split launch: " + e);
+            try { context.startActivity(a); } catch (Exception ignored) { }
+        }
+    }
+
+    /** True after several restarts in a row: the page leaves out the map and the car readings. */
+    @JavascriptInterface
+    public boolean safeMode() { return Crash.safe; }
+
+    /** The last error that closed the launcher or its page, for MK settings, About ("" if none). */
+    @JavascriptInterface
+    public String lastProblem() { return Crash.last(context); }
 
     /** The second app of the last split pair opened from Home, ready to open beside the first again (or null). */
     static Intent splitSecondIntent(Context context) {

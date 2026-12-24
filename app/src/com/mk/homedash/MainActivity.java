@@ -29,6 +29,10 @@ public class MainActivity extends Activity {
         }
     };
 
+    private static final java.util.regex.Pattern PARKED = java.util.regex.Pattern.compile("\"parkedAt\":(\\d+)");
+    private String parkedAt = "0";
+    private boolean missed; // reports that came while the page slept
+
     // Car: what's playing in any app, from the MK Car Helper (see MediaListener).
     private final BroadcastReceiver media = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -40,6 +44,14 @@ public class MainActivity extends Activity {
                 String st = i.getStringExtra("state");
                 if (st != null) Bridge.obdState = st;
                 String alert = i.getStringExtra("alert");
+                // Behind other apps the page is left asleep, except for a finished trip's summary.
+                if (!started) {
+                    missed = true;
+                    java.util.regex.Matcher m = st == null ? null : PARKED.matcher(st);
+                    String at = m != null && m.find() ? m.group(1) : parkedAt;
+                    if (at.equals(parkedAt)) return;
+                    parkedAt = at;
+                }
                 if (alert != null) js("window.onObdAlert && window.onObdAlert(" + org.json.JSONObject.quote(alert) + ")");
                 js("window.onObd && window.onObd()");
                 return;
@@ -47,10 +59,12 @@ public class MainActivity extends Activity {
             if ("com.mk.carlauncher.NOTIFS".equals(i.getAction())) {
                 String list = i.getStringExtra("list");
                 Bridge.notifs = list == null ? "[]" : list;
+                if (!started) { missed = true; return; }
                 js("window.onNotifs && window.onNotifs()");
                 return;
             }
             Bridge.mediaState = Bridge.mediaJson(i);
+            if (!started) { missed = true; return; }
             js("window.onMedia && window.onMedia()");
         }
     };
@@ -58,6 +72,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Crash.install(this);
         homeIntentAt = System.currentTimeMillis(); // started by a Home press (or at boot): never restore a split now
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -79,7 +94,7 @@ public class MainActivity extends Activity {
         }
         phone = "phone".equals(flavor);
         // No FLAG_KEEP_SCREEN_ON here: the screensaver must be able to start on top of Home.
-        web = Web.create(this, car ? "car.html" : phone ? "phone.html" : "home.html");
+        web = makeWeb();
         if (phone) {
             // Other apps' widgets sit in a layer above the page (see AppWidgets).
             android.widget.FrameLayout root = new android.widget.FrameLayout(this);
@@ -99,6 +114,35 @@ public class MainActivity extends Activity {
             location = new CarLocation(this);
             location.start();
         }
+        if (car) Bridge.finishSplit(this); // closed while a pair was opening: open it again
+    }
+
+    private boolean started;
+
+    private WebView makeWeb() {
+        return Web.create(this, car ? "car.html" : phone ? "phone.html" : "home.html", new Runnable() {
+            @Override public void run() { pageGone(); }
+        });
+    }
+
+    /** The page's process ended. Car: a new page now, or when Home is next on screen if other apps are. */
+    private void pageGone() {
+        if (!car) { recreate(); return; }
+        final WebView old = web;
+        web = null;
+        setContentView(new View(this));
+        if (old != null) old.post(new Runnable() { @Override public void run() { old.destroy(); } });
+        getWindow().getDecorView().postDelayed(new Runnable() {
+            @Override public void run() { if (started) newPage(); }
+        }, 1500);
+    }
+
+    private void newPage() {
+        if (web != null || isFinishing() || isDestroyed()) return;
+        web = makeWeb();
+        setContentView(web);
+        hideSystemUi();
+        web.requestFocus();
     }
 
     @Override
@@ -121,12 +165,20 @@ public class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        started = true;
+        if (car && web == null) newPage();
         if (phone && AppWidgets.instance != null) AppWidgets.instance.start();
-        if (car && web != null) { web.onResume(); web.resumeTimers(); }
+        if (car && web != null) {
+            web.onResume();
+            web.resumeTimers();
+            // What came in while the page slept, once.
+            if (missed) { missed = false; js("window.onObd && window.onObd()"); js("window.onNotifs && window.onNotifs()"); js("window.onMedia && window.onMedia()"); }
+        }
     }
 
     @Override
     protected void onStop() {
+        started = false;
         if (phone && AppWidgets.instance != null) AppWidgets.instance.stop();
         // Car: the page (and its live map) sleeps while other apps are on screen, leaving the head
         // unit's memory and processor to them, so Android doesn't close one of a split pair.

@@ -53,6 +53,7 @@ public class MediaListener extends NotificationListenerService {
 
     @Override
     public void onListenerConnected() {
+        Crash.install(this);
         Obd.get(this).autostart(); // car health: reconnect to the OBD adapter chosen before
         instance = this;
         try {

@@ -22,6 +22,7 @@ public class SplitService extends AccessibilityService {
 
     @Override
     protected void onServiceConnected() {
+        Crash.install(this);
         instance = this;
         Obd.get(this).autostart(); // car health: reconnect to the OBD adapter chosen before
     }
@@ -36,6 +37,14 @@ public class SplitService extends AccessibilityService {
     public void onDestroy() {
         instance = null;
         super.onDestroy();
+    }
+
+    /** enter: a pair is being opened, so a split left from before is closed instead (the launcher then starts over). */
+    static int press(boolean enter) {
+        SplitService s = instance;
+        boolean old = enter && s != null && s.dividerShown();
+        if (!toggleSplit()) return SplitReceiver.STOPPED;
+        return old ? SplitReceiver.CLOSED_OLD : SplitReceiver.DONE;
     }
 
     /** Docks the app in front to one side; the next app opened with LAUNCH_ADJACENT fills the other. */
