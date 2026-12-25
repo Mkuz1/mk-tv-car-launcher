@@ -137,6 +137,22 @@ public class MainActivity extends Activity {
         }, 1500);
     }
 
+    /**
+     * Car: memory is running out while other apps are on screen. Give back the page's share (it's
+     * loaded again on the way Home), so Android needn't close the launcher or one of a split pair.
+     */
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (!car || level < 5 || level == TRIM_MEMORY_UI_HIDDEN || level == TRIM_MEMORY_BACKGROUND) return;
+        Crash.state(this, (started ? "Home on screen" : "other apps on screen") + ", memory low (" + level + ")");
+        if (started || web == null || level < TRIM_MEMORY_MODERATE) return;
+        WebView old = web;
+        web = null;
+        setContentView(new View(this));
+        old.destroy();
+    }
+
     private void newPage() {
         if (web != null || isFinishing() || isDestroyed()) return;
         web = makeWeb();
@@ -166,6 +182,7 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         started = true;
+        if (car) Crash.state(this, "Home on screen");
         if (car && web == null) newPage();
         if (phone && AppWidgets.instance != null) AppWidgets.instance.start();
         if (car && web != null) {
@@ -179,6 +196,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         started = false;
+        if (car) Crash.state(this, "other apps on screen");
         if (phone && AppWidgets.instance != null) AppWidgets.instance.stop();
         // Car: the page (and its live map) sleeps while other apps are on screen, leaving the head
         // unit's memory and processor to them, so Android doesn't close one of a split pair.
@@ -234,7 +252,7 @@ public class MainActivity extends Activity {
     };
 
     private void leaveSplit() {
-        if (!car || !Bridge.splitHelperOn(this)) return;
+        if (!car || !(Bridge.splitHelperOn(this) || Bridge.helperVersion(this) >= 14)) return;
         long now = System.currentTimeMillis();
         long wait = Bridge.splitLaunchAt + 5000 - now;
         // Home pressed since the pair was opened: close the split, however long ago that was.
@@ -282,11 +300,28 @@ public class MainActivity extends Activity {
         @Override public void run() { if (hasWindowFocus() && !inSplit()) askClose(); }
     };
 
+    private int insists = 3;
+    private boolean insisting = false;
+    /**
+     * Still squeezed after asking: the helper's accessibility service isn't running (Android may have
+     * closed it) or the action was ignored. Open the helper's screen that can't be split, which ends it.
+     */
+    private final Runnable insist = new Runnable() {
+        @Override public void run() {
+            if (!started || !inSplit() || insists <= 0) { insisting = false; return; }
+            insists--;
+            Bridge.closeSplitDirectly(MainActivity.this);
+            getWindow().getDecorView().postDelayed(this, 3500);
+        }
+    };
+
     /** Helper 13+: closes a split if there is one, and comes back Home. It ignores this while already doing so. */
     private void askClose() {
         sendBroadcast(new Intent(SplitReceiver.CHECK).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
-                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
-                .putExtra("second", getSharedPreferences("split", 0).getString("second", null)));
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND));
+        if (insisting || Bridge.helperVersion(this) < 14 || !inSplit()) return;
+        insisting = true;
+        getWindow().getDecorView().postDelayed(insist, 2500);
     }
 
     /** Opens the pair's second app again next to the docked one; at most 3 times in 10 minutes. */
@@ -355,6 +390,7 @@ public class MainActivity extends Activity {
         }
         js("window.onTvHome && window.onTvHome()");
         homeIntentAt = System.currentTimeMillis(); // Home pressed: leave split screen, don't restore it
+        insists = 3;
         leaveSplit();
     }
 

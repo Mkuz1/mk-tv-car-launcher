@@ -76,7 +76,7 @@
       csSpeed: "Speed warning", csPapers: "Car papers", csPlaces: "Saved places", csDriving: "While driving",
       csTrips: "Trips", csFuel: "Fuel cost", csAbout: "About",
       safeMode: "Safe mode: the launcher restarted several times, so the map and car readings are off. The reason is in MK settings, About.",
-      abErr: "Last launcher problem", abErrHelper: "Last MK Car Helper problem", abErrHint: "Kept on this screen only. Take a photo of it to get help.",
+      abErr: "Launcher report", abErrHelper: "MK Car Helper report", abErrHint: "Kept on this screen only. Take a photo of it to get help.",
       trNow: "This trip", trNone: "No trips yet. They're counted from the GPS as you drive: a trip ends after the car stands still for 5 minutes.",
       trToday: "Today", trMonth: "This month", trLast: "Recent trips", trClear: "Clear history", trCleared: "Trip history cleared",
       trAvg: "avg", trMax: "max", trTrips: (n) => (n === 1 ? "1 trip" : `${n} trips`), trCost: (c) => `about ${c}`,
@@ -187,7 +187,7 @@
       csSpeed: "تنبيه السرعة", csPapers: "أوراق السيارة", csPlaces: "الأماكن المحفوظة", csDriving: "أثناء القيادة",
       csTrips: "الرحلات", csFuel: "تكلفة الوقود", csAbout: "حول",
       safeMode: "الوضع الآمن: أُعيد تشغيل اللانشر عدة مرات، لذلك أُوقفت الخريطة وقراءات السيارة. السبب في إعدادات MK، حول.",
-      abErr: "آخر مشكلة في اللانشر", abErrHelper: "آخر مشكلة في MK Car Helper", abErrHint: "محفوظة على هذه الشاشة فقط. صوّرها للحصول على المساعدة.",
+      abErr: "تقرير اللانشر", abErrHelper: "تقرير MK Car Helper", abErrHint: "محفوظة على هذه الشاشة فقط. صوّرها للحصول على المساعدة.",
       trNow: "هذه الرحلة", trNone: "لا توجد رحلات بعد. تُحسب من GPS أثناء القيادة، وتنتهي الرحلة بعد توقف السيارة 5 دقائق.",
       trToday: "اليوم", trMonth: "هذا الشهر", trLast: "الرحلات الأخيرة", trClear: "مسح السجل", trCleared: "تم مسح سجل الرحلات",
       trAvg: "متوسط", trMax: "أقصى", trTrips: (n) => (n === 1 ? "رحلة واحدة" : `${n} رحلات`), trCost: (c) => `حوالي ${c}`,
@@ -2250,6 +2250,7 @@
     try { own = TV.lastProblem() || ""; } catch (e) {}
     try { help = JSON.parse(TV.obdState()).crash || ""; } catch (e) {}
     const box = (n, t) => (t ? `<div class="cs-h">${escapeHtml(n)}</div><pre class="ab-err" dir="ltr">${escapeHtml(t)}</pre>` : "");
+    try { own = ("" + (own ? own + "\n\n" : "") + (TV.deviceReport ? TV.deviceReport() : "")).trim(); } catch (e) {}
     return own || help ? box(T("abErr"), own) + box(T("abErrHelper"), help) + `<p class="ob-hint">${escapeHtml(T("abErrHint"))}</p>` : "";
   }
   function askText(title, value, done) {

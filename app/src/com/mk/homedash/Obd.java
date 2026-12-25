@@ -1244,7 +1244,7 @@ final class Obd {
                 });
                 for (String[] f : sorted) le.put(new JSONObject().put("name", f[0]).put("address", f[1]).put("rssi", Integer.parseInt(f[2])).put("obd", obdName(f[0])));
             }
-            o.put("crash", Crash.last(ctx));
+            o.put("crash", (Crash.last(ctx) + Crash.starts(ctx)).trim());
             o.put("ble", le).put("bleScan", bleScan).put("type", prefs.getString("type", "classic"));
             return o.toString();
         } catch (Exception e) {

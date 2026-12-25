@@ -286,6 +286,23 @@ public class Bridge {
     @JavascriptInterface
     public boolean safeMode() { return Crash.safe; }
 
+    /** Ends split screen without the helper's accessibility service (helper 14+). */
+    static void closeSplitDirectly(Context context) {
+        try { context.startActivity(Unsplit.intent()); } catch (Exception e) { Log.w("HomeDash", "unsplit: " + e); }
+    }
+
+    /** What a photo of About should show: versions, the split service, memory, and the last starts. */
+    @JavascriptInterface
+    public String deviceReport() {
+        StringBuilder b = new StringBuilder("Launcher " + versionOf(context.getPackageName()) + "   Helper " + versionOf(SplitReceiver.PACKAGE)
+                + "   Split service " + (splitHelperOn() ? "on" : "OFF") + "   Android " + android.os.Build.VERSION.RELEASE);
+        return b.append('\n').append(Crash.memory(context)).append(Crash.starts(context)).toString();
+    }
+
+    private String versionOf(String pkg) {
+        try { return context.getPackageManager().getPackageInfo(pkg, 0).versionName; } catch (Exception e) { return "not installed"; }
+    }
+
     /** The last error that closed the launcher or its page, for MK settings, About ("" if none). */
     @JavascriptInterface
     public String lastProblem() { return Crash.last(context); }

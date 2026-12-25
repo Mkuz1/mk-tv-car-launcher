@@ -1,4 +1,10 @@
-### What's new (2.10.11)
+### What's new (2.10.12)
+
+- Car: **Home closes the split screen even when Android has stopped the split helper.** Needs **MK Car Helper 1.5.6** (install it first).
+- Car: the launcher gives memory back when the screen runs low while other apps are open, so Android has less reason to close it.
+- Car: **MK settings → About** shows the installed versions, free memory and why the launcher last restarted. Updating or switching the car on no longer triggers safe mode.
+
+### 2.10.11
 
 - Car: **Home now closes the split screen** and comes back full screen, instead of staying squeezed beside the first app. Needs **MK Car Helper 1.5.5** (install it first).
 

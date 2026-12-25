@@ -97,55 +97,43 @@ public class SplitService extends AccessibilityService {
     /**
      * Home was pressed while two apps were side by side: Android keeps the first app docked as a
      * strip beside Home. Presses the system action only while the split is on screen, waits for it to
-     * go, brings the car home screen back in front, then looks once more. second: the pair's second
-     * app, for firmwares that can't leave a split while Home is beside it.
+     * go, brings the car home screen back in front, then looks once more.
      */
-    static void leaveSplit(Context context, String second) {
+    static void leaveSplit(Context context) {
         SplitService s = instance;
         if (s == null || closing || !s.splitShown()) return;
         closing = true;
-        close(context.getApplicationContext(), second, 0, ++closeRun);
+        close(context.getApplicationContext(), 0, ++closeRun);
     }
 
-    private static void close(final Context context, final String second, final int n, final int run) {
+    private static void close(final Context context, final int n, final int run) {
         if (run != closeRun) return;
         SplitService s = instance;
         if (s == null) { closing = false; return; }
-        if (!s.splitShown()) { closed(context, second, n, run); return; }
+        if (!s.splitShown()) { closed(context, n, run); return; }
         if (n >= 4) {
             closing = false;
             Crash.note(context, "Home: the split screen didn't close after " + n + " tries (divider " + s.dividerShown() + ")", null);
             return;
         }
-        Intent b = n % 2 == 0 || second == null ? null : context.getPackageManager().getLaunchIntentForPackage(second);
-        if (b == null) {
-            toggleSplit();
-            awaitClosed(context, second, n, run, 9);
-            return;
-        }
-        try { context.startActivity(b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)); } catch (Exception ignored) { }
-        HANDLER.postDelayed(new Runnable() {
-            @Override public void run() {
-                SplitService t = instance;
-                if (run != closeRun) return;
-                if (t != null && t.splitShown()) toggleSplit();
-                awaitClosed(context, second, n, run, 9);
-            }
-        }, 1500);
+        // First the system's own action; if the split is still there, the screen that can't be split.
+        if (n == 0) toggleSplit();
+        else try { context.startActivity(Unsplit.intent()); } catch (Exception ignored) { }
+        awaitClosed(context, n, run, 9);
     }
 
-    private static void awaitClosed(final Context context, final String second, final int n, final int run, final int looks) {
+    private static void awaitClosed(final Context context, final int n, final int run, final int looks) {
         HANDLER.postDelayed(new Runnable() {
             @Override public void run() {
                 if (run != closeRun) return;
                 SplitService s = instance;
-                if (s != null && s.splitShown() && looks > 1) awaitClosed(context, second, n, run, looks - 1);
-                else close(context, second, n + 1, run);
+                if (s != null && s.splitShown() && looks > 1) awaitClosed(context, n, run, looks - 1);
+                else close(context, n + 1, run);
             }
         }, 300);
     }
 
-    private static void closed(final Context context, final String second, final int n, final int run) {
+    private static void closed(final Context context, final int n, final int run) {
         HANDLER.postDelayed(new Runnable() {
             @Override public void run() {
                 if (run != closeRun) return;
@@ -154,7 +142,7 @@ public class SplitService extends AccessibilityService {
                     @Override public void run() {
                         if (run != closeRun) return;
                         SplitService s = instance;
-                        if (s != null && s.splitShown()) close(context, second, n, run);
+                        if (s != null && s.splitShown()) close(context, n, run);
                         else closing = false;
                     }
                 }, 1500);

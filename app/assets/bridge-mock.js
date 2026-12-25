@@ -103,6 +103,7 @@
       if (c === "race") { const r = window.__obd.race, st = (x) => { Object.assign(r, x); window.onObd && window.onObd(); }; st({ state: "ready" }); setTimeout(() => st({ state: "go", at: Date.now(), t60: 0, t100: 0 }), 700); setTimeout(() => st({ t60: 1.2 }), 1900); setTimeout(() => st({ state: "done", t100: 2.1 }), 2800); }
       if (c === "scanBle") { window.__obd.bleScan = "scanning"; setTimeout(() => { window.__obd.ble = [{ name: "IOS-Vlink", address: "11:22:33:44:55:66", rssi: -60, obd: true }]; window.__obd.bleScan = "done"; window.onObd && window.onObd(); }, 1500); } if (c === "clear") { window.__obd.codes = []; window.__obd.mil = false; window.__obd.cleared = "ok"; setTimeout(() => window.onObd && window.onObd(), 300); } },
     safeMode: () => /safe=1/.test(location.search),
+    deviceReport: () => "Launcher 2.10.12   Helper 1.5.6   Split service on   Android 9\nmemory 412 of 1874 MB free\n25 Dec 13:20:41  CLOSED BY ANDROID, other apps on screen, memory low (80)  [on 14 min, memory 96 of 1874 MB free, LOW]\n25 Dec 13:06:02  the screen was switched on  [on 0 min, memory 803 of 1874 MB free]",
     lastProblem: () => (/problem/.test(location.search) ? "24 Dec 18:20:11  2.10.10  closed (main)\njava.lang.IllegalStateException: example\n  MainActivity.onResume:210\n  android.app.Activity.performResume:7300" : ""),
     openIn: (u, p) => { console.log('openIn', u, p); return true; },
     speedLimitChanged: () => {},

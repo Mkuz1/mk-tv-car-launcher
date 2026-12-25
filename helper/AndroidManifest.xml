@@ -9,8 +9,8 @@
      APK because some head units refuse apps that declare an accessibility service. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mk.splithelper"
-    android:versionCode="13"
-    android:versionName="1.5.5">
+    android:versionCode="14"
+    android:versionName="1.5.6">
 
     <!-- Car health: the ELM327 OBD2 adapter over classic Bluetooth (paired) or Bluetooth LE,
          and its spoken alerts as notifications. -->
@@ -63,6 +63,15 @@
             android:name="com.mk.homedash.ObdSetup"
             android:exported="true"
             android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Ends a split screen: it can't be split, so Android closes the split to show it; it then goes Home. -->
+        <activity
+            android:name="com.mk.homedash.Unsplit"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:resizeableActivity="false"
+            android:taskAffinity="com.mk.splithelper.unsplit"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- The launcher's requests: split screen, and Now Playing. -->

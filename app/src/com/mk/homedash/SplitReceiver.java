@@ -28,7 +28,7 @@ public class SplitReceiver extends BroadcastReceiver {
         } else if (OBD.equals(a)) {
             Obd.get(context).command(intent.getStringExtra("cmd"), intent.getStringExtra("arg"), intent.getStringExtra("lang"));
         } else if (CHECK.equals(a)) {
-            SplitService.leaveSplit(context, intent.getStringExtra("second"));
+            SplitService.leaveSplit(context);
         } else if (MEDIA.equals(a)) {
             String cmd = intent.getStringExtra("cmd");
             if ("systemshade".equals(cmd)) { SplitService.systemShade(); return; }
