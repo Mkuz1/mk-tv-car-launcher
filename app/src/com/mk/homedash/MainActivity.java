@@ -237,11 +237,28 @@ public class MainActivity extends Activity {
         if (!car || !Bridge.splitHelperOn(this)) return;
         long now = System.currentTimeMillis();
         long wait = Bridge.splitLaunchAt + 5000 - now;
-        if (wait > 0) {
+        // Home pressed since the pair was opened: close the split, however long ago that was.
+        boolean homePressed = homeIntentAt > Bridge.splitLaunchAt;
+        if (wait > 0 && homeIntentAt < Bridge.splitLaunchAt + 3200) {
             // A pair is still opening (Home shows beside the first app for a moment): look again
             // once it's had time, in case Home was pressed meanwhile.
             getWindow().getDecorView().removeCallbacks(recheck);
             getWindow().getDecorView().postDelayed(recheck, wait + 300);
+            return;
+        }
+        if (Bridge.helperVersion(this) >= 13) {
+            // The helper closes the split by itself: two of us pressing a toggle opened it again.
+            if (homePressed) { askClose(); return; }
+            if (!inSplit()) { // came back without a Home press: give the size time to settle first
+                getWindow().getDecorView().removeCallbacks(lookLater);
+                getWindow().getDecorView().postDelayed(lookLater, 800);
+                return;
+            }
+            if (now - unsplitAt < 3000) return;
+            unsplitAt = now;
+            // Android closed the second app of the pair (usually to free memory) and Home fell into
+            // its place. Put that app back beside the first one.
+            if (!restoreSplit(now)) askClose();
             return;
         }
         if (inSplit()) {
@@ -259,6 +276,17 @@ public class MainActivity extends Activity {
         if (Bridge.helperVersion(this) >= 2) {
             sendBroadcast(new Intent(SplitReceiver.CHECK).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()));
         }
+    }
+
+    private final Runnable lookLater = new Runnable() {
+        @Override public void run() { if (hasWindowFocus() && !inSplit()) askClose(); }
+    };
+
+    /** Helper 13+: closes a split if there is one, and comes back Home. It ignores this while already doing so. */
+    private void askClose() {
+        sendBroadcast(new Intent(SplitReceiver.CHECK).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+                .putExtra("second", getSharedPreferences("split", 0).getString("second", null)));
     }
 
     /** Opens the pair's second app again next to the docked one; at most 3 times in 10 minutes. */

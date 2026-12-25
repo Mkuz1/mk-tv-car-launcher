@@ -42,7 +42,9 @@ public class SplitService extends AccessibilityService {
     /** enter: a pair is being opened, so a split left from before is closed instead (the launcher then starts over). */
     static int press(boolean enter) {
         SplitService s = instance;
-        boolean old = enter && s != null && s.dividerShown();
+        closeRun++; // a pair is being opened: stop closing the one before
+        closing = false;
+        boolean old = enter && s != null && s.splitShown();
         if (!toggleSplit()) return SplitReceiver.STOPPED;
         return old ? SplitReceiver.CLOSED_OLD : SplitReceiver.DONE;
     }
@@ -58,7 +60,7 @@ public class SplitService extends AccessibilityService {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override public void run() {
                 SplitService s = instance;
-                if (s == null || s.dividerShown() || !s.appFillsScreen()) return;
+                if (s == null || s.splitShown() || !s.appFillsScreen()) return;
                 if (!last) { checkPair(ar, true); return; }
                 android.widget.Toast.makeText(s, ar ? "لم يقسم أندرويد الشاشة. تأكد أن لانشر السيارة الأصلي غير معطّل في الإعدادات ثم التطبيقات."
                         : "Android didn't split the screen. Check that the car's original launcher isn't disabled in Settings, Apps.", android.widget.Toast.LENGTH_LONG).show();
@@ -86,35 +88,78 @@ public class SplitService extends AccessibilityService {
         return s != null && s.performGlobalAction(GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN);
     }
 
-    private static long leftAt = 0;
+    // Closing a split for Home. Only this closes it (the system action is a toggle, so a second press
+    // would open the split again). The number changes when a new pair is opened, which ends an older run.
+    private static boolean closing = false;
+    private static int closeRun = 0;
+    private static final Handler HANDLER = new Handler(Looper.getMainLooper());
 
     /**
      * Home was pressed while two apps were side by side: Android keeps the first app docked as a
-     * strip beside Home. If the split-screen divider is on screen, close the split and bring the
-     * car home screen back in front of the app that leaving split screen makes full screen.
+     * strip beside Home. Presses the system action only while the split is on screen, waits for it to
+     * go, brings the car home screen back in front, then looks once more. second: the pair's second
+     * app, for firmwares that can't leave a split while Home is beside it.
      */
-    static void leaveSplit(final Context context) {
-        final SplitService s = instance;
-        if (s == null || !s.dividerShown()) return;
-        long now = System.currentTimeMillis();
-        if (now - leftAt < 3000) return;
-        leftAt = now;
-        s.performGlobalAction(GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN);
-        final Handler h = new Handler(Looper.getMainLooper());
-        h.postDelayed(new Runnable() {
+    static void leaveSplit(Context context, String second) {
+        SplitService s = instance;
+        if (s == null || closing || !s.splitShown()) return;
+        closing = true;
+        close(context.getApplicationContext(), second, 0, ++closeRun);
+    }
+
+    private static void close(final Context context, final String second, final int n, final int run) {
+        if (run != closeRun) return;
+        SplitService s = instance;
+        if (s == null) { closing = false; return; }
+        if (!s.splitShown()) { closed(context, second, n, run); return; }
+        if (n >= 4) {
+            closing = false;
+            Crash.note(context, "Home: the split screen didn't close after " + n + " tries (divider " + s.dividerShown() + ")", null);
+            return;
+        }
+        Intent b = n % 2 == 0 || second == null ? null : context.getPackageManager().getLaunchIntentForPackage(second);
+        if (b == null) {
+            toggleSplit();
+            awaitClosed(context, second, n, run, 9);
+            return;
+        }
+        try { context.startActivity(b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)); } catch (Exception ignored) { }
+        HANDLER.postDelayed(new Runnable() {
             @Override public void run() {
-                home(context);
-                // Some firmwares need a second go.
-                h.postDelayed(new Runnable() {
-                    @Override public void run() {
-                        SplitService t = instance;
-                        if (t != null && t.dividerShown()) { t.performGlobalAction(GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN); h.postDelayed(new Runnable() {
-                            @Override public void run() { home(context); }
-                        }, 700); }
-                    }
-                }, 1200);
+                SplitService t = instance;
+                if (run != closeRun) return;
+                if (t != null && t.splitShown()) toggleSplit();
+                awaitClosed(context, second, n, run, 9);
             }
-        }, 700);
+        }, 1500);
+    }
+
+    private static void awaitClosed(final Context context, final String second, final int n, final int run, final int looks) {
+        HANDLER.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (run != closeRun) return;
+                SplitService s = instance;
+                if (s != null && s.splitShown() && looks > 1) awaitClosed(context, second, n, run, looks - 1);
+                else close(context, second, n + 1, run);
+            }
+        }, 300);
+    }
+
+    private static void closed(final Context context, final String second, final int n, final int run) {
+        HANDLER.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (run != closeRun) return;
+                home(context);
+                HANDLER.postDelayed(new Runnable() {
+                    @Override public void run() {
+                        if (run != closeRun) return;
+                        SplitService s = instance;
+                        if (s != null && s.splitShown()) close(context, second, n, run);
+                        else closing = false;
+                    }
+                }, 1500);
+            }
+        }, 300);
     }
 
     private static void home(Context context) {
@@ -122,6 +167,26 @@ public class SplitService extends AccessibilityService {
             context.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                     .setPackage(MediaListener.LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception ignored) { }
+    }
+
+    /** Two apps are side by side: the divider is there, or (firmwares that hide it) two tall windows and none filling the screen. */
+    boolean splitShown() {
+        if (dividerShown()) return true;
+        try {
+            android.graphics.Point size = new android.graphics.Point();
+            ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(size);
+            android.graphics.Rect r = new android.graphics.Rect();
+            int halves = 0;
+            for (AccessibilityWindowInfo w : getWindows()) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                w.getBoundsInScreen(r);
+                if (r.height() < size.y * 0.75) continue;
+                if (r.width() > size.x * 0.9) return false;
+                halves++;
+            }
+            return halves >= 2;
+        } catch (Exception ignored) { }
+        return false;
     }
 
     /** Whether the split-screen divider is on screen (it only exists while two apps are docked). */
