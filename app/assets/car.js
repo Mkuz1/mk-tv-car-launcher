@@ -74,15 +74,25 @@
       xfJoin: "Car Wi-Fi", xfOpen: "Open files", xfHotFail: "Couldn't create the car's Wi-Fi (turn on Location and try again)",
       places: "Places", mkSettings: "MK settings", androidSettings: "Android settings",
       csSpeed: "Speed warning", csPapers: "Car papers", csPlaces: "Saved places", csDriving: "While driving",
-      csTrips: "Trips", csFuel: "Fuel cost", csAbout: "About",
+      csTrips: "Trips", csFuel: "Fuel cost", csShare: "Trips on my phone", csAbout: "About",
+      cdTitle: "Prayer and travel cards over other apps", cdOn: "On: they appear in the launcher's style, over Maps too", cdOff: "Android shows them its own way. Allow MK Car Helper to display over other apps", cdWait: "Checking…", cdOld: "Needs the newest MK Car Helper", cdAllow: "Allow", cdTry: "Show one now",
+      cdTryText: "This is how prayer times and the travel dua appear over other apps.", cdMissed: "A prayer or travel card couldn't appear in the launcher's style. Allow it in MK settings, While driving.",
+      shIntro: "See your trips, their routes, fuel and monthly costs from your phone anywhere, even when the car is off.", shHow: ["Choose a password and scan the code with your phone.", "Trips are locked with your password on this screen before they are sent. Without the code and the password nobody can read them, not even us.", "The car sends new trips by itself while it has internet."],
+      shOn: "Turn on", shPass: "Choose a password (6 characters or more)", shShort: "The password needs 6 characters or more", shScan: "Scan with your phone, then enter your password", shBusy: "Sending…", shLast: (t) => `Last sent ${t}`, shNever: "Nothing sent yet",
+      shNow: "Send now", shNew: "Change password", shStop: "Turn off and delete", shSure: "Tap again to delete the online copy", shGone: "The online copy will be deleted when the car has internet", shForgot: "Forgot the password? Choose a new one here. The code stays the same.",
+      shErr: { offline: "No internet now. It will be sent later.", setup: "The website's storage isn't switched on yet.", refused: "The website refused the update. Turn this off and on again.", failed: "Couldn't send. The car will try again." },
+      shRoutes: "Keep each trip's route", shRoutesHint: "The way of every trip, drawn on a map. Kept for 13 months, on this screen and in your locked online copy.",
       safeMode: "Safe mode: the launcher restarted several times, so the map and car readings are off. The reason is in MK settings, About.",
       abErr: "Launcher report", abErrHelper: "MK Car Helper report", abErrHint: "Kept on this screen only. Take a photo of it to get help.",
       trNow: "This trip", trNone: "No trips yet. They're counted from the GPS as you drive: a trip ends after the car stands still for 5 minutes.",
       trToday: "Today", trMonth: "This month", trLast: "Recent trips", trClear: "Clear history", trCleared: "Trip history cleared",
       trAvg: "avg", trMax: "max", trTrips: (n) => (n === 1 ? "1 trip" : `${n} trips`), trCost: (c) => `about ${c}`,
       trHint: "Trip distances come from the GPS, so they can differ a little from the car's trip meter. Costs use your fuel log.",
-      fuAdd: "Add fill-up", fuPaid: (c) => `Amount paid (${c})`, fuLitres: "Litres (optional)", fuNone: "No fill-ups yet. Add one each time you fill the tank to see your consumption and cost per km.",
-      fuThis: "This month", fuPrev: "Last month", fuUse: "Consumption", fuPerKm: "Cost per km", fuNeed: "Needs two full fill-ups with the odometer set",
+      fuAdd: "Add fill-up", fuPaid: (c) => `Amount paid (${c})`, fuLitres: "Litres (optional: worked out from the month's price)", fuNone: "No fill-ups yet. Add one each time you fill the tank to see your consumption and cost per km.",
+      fuUse: "Consumption", fuPerKm: "Cost per km", fuNeed: "Needs two full fill-ups with the odometer set, or the OBD adapter",
+      fuType: "Fuel", fuTypes: { 98: "98", 95: "95", 91: "91", diesel: "Diesel" }, fuCost: "Fuel cost", fuDriven: "Driven", fuPrice: (m) => `Price per litre, ${m}`, fuSet: "Set price", fuChange: "Change price", fuNoPrice: "No price set", fuNoLitres: "Fuel used isn't known yet",
+      fuAsk: (t, c, m) => `Price of a litre of ${t} in ${m} (${c})`, fuFills: "average of your fill-ups", fuPaidAll: (v) => `Paid at the pump: ${v}`, fuMonths: "Month by month", fuLog: "Fill-ups", fuAbout: "about", fuNow: (m) => `${m} has started. Set its petrol price in MK settings, Fuel cost.`,
+      fuRule: "Each month is worked out only from its own price: the litres used on that month's trips, times that month's price.",
       fuDel: "Delete", fuCurrency: "Currency", fuHint: "Fill the tank to full each time for accurate figures. The km come from the odometer in Car papers (or the OBD adapter).",
       fuOdo: (n) => `at ${n} km`, fuL: (n) => `${n} L`,
       abTitle: "MK Launcher", abBy: "Made by Koussa", abMore: "More apps from us", abMoreSub: "Free on Google Play. If you like this launcher, you'll like these too.",
@@ -185,15 +195,25 @@
       xfJoin: "شبكة السيارة", xfOpen: "فتح الملفات", xfHotFail: "تعذّر إنشاء شبكة السيارة (شغّل الموقع وحاول مجدداً)",
       places: "الأماكن", mkSettings: "إعدادات MK", androidSettings: "إعدادات أندرويد",
       csSpeed: "تنبيه السرعة", csPapers: "أوراق السيارة", csPlaces: "الأماكن المحفوظة", csDriving: "أثناء القيادة",
-      csTrips: "الرحلات", csFuel: "تكلفة الوقود", csAbout: "حول",
+      csTrips: "الرحلات", csFuel: "تكلفة الوقود", csShare: "الرحلات على هاتفي", csAbout: "حول",
+      cdTitle: "بطاقات الصلاة والسفر فوق التطبيقات", cdOn: "تعمل: تظهر بتصميم اللانشر، حتى فوق الخرائط", cdOff: "يعرضها أندرويد بطريقته. اسمح لـ MK Car Helper بالظهور فوق التطبيقات الأخرى", cdWait: "جارٍ التحقق…", cdOld: "يحتاج أحدث إصدار من MK Car Helper", cdAllow: "سماح", cdTry: "اعرض واحدة الآن",
+      cdTryText: "هكذا تظهر مواقيت الصلاة ودعاء السفر فوق التطبيقات الأخرى.", cdMissed: "تعذر عرض بطاقة الصلاة أو السفر بتصميم اللانشر. اسمح بها من إعدادات MK، أثناء القيادة.",
+      shIntro: "شاهد رحلاتك ومساراتها والوقود والتكلفة الشهرية من هاتفك في أي مكان، حتى والسيارة مطفأة.", shHow: ["اختر كلمة مرور وامسح الرمز بهاتفك.", "تُقفل الرحلات بكلمة مرورك على هذه الشاشة قبل إرسالها. لا يستطيع أحد قراءتها دون الرمز وكلمة المرور، ولا حتى نحن.", "ترسل السيارة الرحلات الجديدة تلقائيًا عند توفر الإنترنت."],
+      shOn: "تشغيل", shPass: "اختر كلمة مرور (6 أحرف أو أكثر)", shShort: "كلمة المرور تحتاج 6 أحرف أو أكثر", shScan: "امسح الرمز بهاتفك ثم أدخل كلمة المرور", shBusy: "جارٍ الإرسال…", shLast: (t) => `آخر إرسال ${t}`, shNever: "لم يُرسل شيء بعد",
+      shNow: "أرسل الآن", shNew: "تغيير كلمة المرور", shStop: "إيقاف وحذف", shSure: "اضغط مرة أخرى لحذف النسخة من الإنترنت", shGone: "ستُحذف النسخة من الإنترنت عند توفر الاتصال", shForgot: "نسيت كلمة المرور؟ اختر كلمة جديدة هنا. يبقى الرمز كما هو.",
+      shErr: { offline: "لا يوجد إنترنت الآن. ستُرسل لاحقًا.", setup: "لم يُفعّل التخزين في الموقع بعد.", refused: "رفض الموقع التحديث. أوقف هذه الميزة ثم شغّلها من جديد.", failed: "تعذر الإرسال. ستحاول السيارة مرة أخرى." },
+      shRoutes: "حفظ مسار كل رحلة", shRoutesHint: "مسار كل رحلة مرسومًا على الخريطة. يُحفظ 13 شهرًا على هذه الشاشة وفي نسختك المقفلة على الإنترنت.",
       safeMode: "الوضع الآمن: أُعيد تشغيل اللانشر عدة مرات، لذلك أُوقفت الخريطة وقراءات السيارة. السبب في إعدادات MK، حول.",
       abErr: "تقرير اللانشر", abErrHelper: "تقرير MK Car Helper", abErrHint: "محفوظة على هذه الشاشة فقط. صوّرها للحصول على المساعدة.",
       trNow: "هذه الرحلة", trNone: "لا توجد رحلات بعد. تُحسب من GPS أثناء القيادة، وتنتهي الرحلة بعد توقف السيارة 5 دقائق.",
       trToday: "اليوم", trMonth: "هذا الشهر", trLast: "الرحلات الأخيرة", trClear: "مسح السجل", trCleared: "تم مسح سجل الرحلات",
       trAvg: "متوسط", trMax: "أقصى", trTrips: (n) => (n === 1 ? "رحلة واحدة" : `${n} رحلات`), trCost: (c) => `حوالي ${c}`,
       trHint: "مسافات الرحلات من GPS، لذا قد تختلف قليلاً عن عداد الرحلة في السيارة. التكلفة من سجل الوقود.",
-      fuAdd: "إضافة تعبئة", fuPaid: (c) => `المبلغ المدفوع (${c})`, fuLitres: "اللترات (اختياري)", fuNone: "لا توجد تعبئات بعد. أضف تعبئة كلما ملأت الخزان لترى الاستهلاك والتكلفة لكل كم.",
-      fuThis: "هذا الشهر", fuPrev: "الشهر الماضي", fuUse: "الاستهلاك", fuPerKm: "التكلفة لكل كم", fuNeed: "يحتاج تعبئتين كاملتين مع ضبط عداد المسافة",
+      fuAdd: "إضافة تعبئة", fuPaid: (c) => `المبلغ المدفوع (${c})`, fuLitres: "اللترات (اختياري: تُحسب من سعر الشهر)", fuNone: "لا توجد تعبئات بعد. أضف تعبئة كلما ملأت الخزان لترى الاستهلاك والتكلفة لكل كم.",
+      fuUse: "الاستهلاك", fuPerKm: "التكلفة لكل كم", fuNeed: "يحتاج تعبئتين كاملتين مع ضبط عداد المسافة، أو جهاز OBD",
+      fuType: "الوقود", fuTypes: { 98: "98", 95: "95", 91: "91", diesel: "ديزل" }, fuCost: "تكلفة الوقود", fuDriven: "المسافة", fuPrice: (m) => `سعر اللتر، ${m}`, fuSet: "تحديد السعر", fuChange: "تغيير السعر", fuNoPrice: "لم يُحدد السعر", fuNoLitres: "الوقود المستهلك غير معروف بعد",
+      fuAsk: (t, c, m) => `سعر لتر ${t} في ${m} (${c})`, fuFills: "متوسط تعبئاتك", fuPaidAll: (v) => `المدفوع في المحطة: ${v}`, fuMonths: "شهرًا بشهر", fuLog: "التعبئات", fuAbout: "حوالي", fuNow: (m) => `بدأ شهر ${m}. حدد سعر الوقود من إعدادات MK، تكلفة الوقود.`,
+      fuRule: "يُحسب كل شهر بسعره فقط: لترات رحلات ذلك الشهر × سعر ذلك الشهر.",
       fuDel: "حذف", fuCurrency: "العملة", fuHint: "املأ الخزان بالكامل كل مرة لأرقام دقيقة. الكيلومترات من عداد المسافة في أوراق السيارة (أو جهاز OBD).",
       fuOdo: (n) => `عند ${n} كم`, fuL: (n) => `${n} لتر`,
       abTitle: "MK Launcher", abBy: "من تطوير Koussa", abMore: "تطبيقات أخرى من تطويرنا", abMoreSub: "مجانية على Google Play. إذا أعجبك هذا المشغّل فستعجبك هذه أيضاً.",
@@ -2156,17 +2176,51 @@
   const ccy = () => store.get("car.currency", "AED");
   const money = (n) => `${!n ? "0" : n >= 100 ? Math.round(n).toLocaleString("en-US") : n.toFixed(n < 1 ? 2 : 1)} ${ccy()}`;
   const fuels = () => store.get("car.fuel", []);
-  // Full-to-full: what was put in after the first fill-up was burnt over the km between them.
-  function fuelStats() {
-    const l = fuels().filter((f) => f.km > 0).sort((a, b) => a.km - b.km);
-    if (l.length < 2) return null;
-    const dist = l[l.length - 1].km - l[0].km;
-    if (dist < 50) return null;
-    const after = l.slice(1), cost = after.reduce((a, f) => a + f.cost, 0), litres = after.reduce((a, f) => a + (f.litres || 0), 0);
-    const allL = after.every((f) => f.litres > 0);
-    return { perKm: cost / dist, use: allL ? (litres / dist) * 100 : 0 };
+  /* Fuel by calendar month: car.fuelPrices {"2026-12": {t: "95", p: {"95": 2.58}}}, each month with its own
+     price and type; the sums are in fueltrips.js, shared with the phone page. */
+  const FT = window.FuelTrips, FUELS = ["98", "95", "91", "diesel"];
+  const fuelType = () => String(store.get("car.fuelType", "95"));
+  const fuelData = () => ({ fuel: fuels(), prices: store.get("car.fuelPrices", {}), car: carTrips(), gps: allTrips(), now: curTrip() });
+  const monthName = (key, short) => { const [y, m] = key.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(lang === "ar" ? "ar-AE-u-nu-latn-ca-gregory" : "en-GB", { month: short ? "short" : "long", year: "numeric" }); };
+  const priceFmt = (p) => `${p.toFixed(3).replace(/0$/, "")} ${ccy()}`;
+  let fuMonth = "";
+  function setMonthPrice(key, type, price) {
+    const all = store.get("car.fuelPrices", {}), m = all[key] || { t: type, p: {} };
+    m.t = type;
+    if (price > 0) m.p[type] = Math.round(price * 1000) / 1000;
+    all[key] = m;
+    store.set("car.fuelPrices", all);
   }
-  const monthSpend = (back) => { const d = new Date(), y = d.getFullYear(), m = d.getMonth() - back, from = new Date(y, m, 1).getTime(), to = new Date(y, m + 1, 1).getTime(); return fuels().filter((f) => f.at >= from && f.at < to).reduce((a, f) => a + f.cost, 0); };
+  /* The adapter's trips, kept here too: the helper holds only its last 60. car.obdTrips, oldest first. */
+  let obdTripsKept = null, keptSig = "";
+  const carTrips = () => obdTripsKept || (obdTripsKept = store.get("car.obdTrips", []));
+  function keepTrips() {
+    const cur = obd.trip, over = cur && cur.km > 0.3 && Date.now() - cur.last > 10 * 60000 ? [cur] : [], list = (obd.trips || []).concat(over);
+    if (!list.length) return;
+    const sig = list.length + "|" + list[list.length - 1].start + "|" + list[list.length - 1].last;
+    if (sig === keptSig) return;
+    keptSig = sig;
+    const gone = store.get("car.obdGone", { at: 0, ids: [] }), by = {}, was = carTrips();
+    for (const t of was) by[t.start] = t;
+    let changed = false;
+    for (const t of list) if (t.last > gone.at && !gone.ids.includes(t.start) && (!by[t.start] || by[t.start].last !== t.last || by[t.start].km !== t.km)) { by[t.start] = t; changed = true; }
+    if (!changed) return;
+    obdTripsKept = Object.values(by).sort((a, b) => a.start - b.start).slice(-600);
+    store.set("car.obdTrips", obdTripsKept);
+  }
+  function dropTrip(t) { // null: all of them
+    const gone = store.get("car.obdGone", { at: 0, ids: [] });
+    if (t) gone.ids = gone.ids.concat(t.start).slice(-80); else { gone.at = Date.now(); gone.ids = []; }
+    store.set("car.obdGone", gone);
+    obdTripsKept = t ? carTrips().filter((x) => x.start !== t.start) : [];
+    keptSig = "";
+    store.set("car.obdTrips", obdTripsKept);
+    const mine = (x) => !t || (t.routes || []).includes(x.start), c = store.get("car.trip", null);
+    store.set("car.trips", store.get("car.trips", []).filter((x) => !mine(x)));
+    if (c && mine(c) && !curTrip()) store.set("car.trip", null);
+    try { if (t) (t.routes || []).forEach((x) => TV.deleteRoute(String(x))); else TV.deleteRoute("all"); } catch (e) {}
+    try { TV.shareSync(true); } catch (e) {}
+  }
   const tripDate = (t) => new Date(t).toLocaleDateString(lang === "ar" ? "ar-AE-u-nu-latn" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
   const timeFmt = (t) => `${D.hm(new Date(t))} ${ampm(new Date(t))}`;
   // Our other apps, on Google Play.
@@ -2185,11 +2239,12 @@
     document.body.classList.add("cset-open");
     renderSettings();
     if (csTab === "fuel" && obdSupport() >= 4) obdCmd("state"); // the totals a new fill-up is compared with
+    if (csTab === "driving") askCard();
   }
   function closeSettings() { document.body.classList.remove("cset-open"); }
   const csBtn = (act, label, on, extra = "") => `<button class="pk-btn${on ? " main" : ""}" data-cs="${act}" ${extra}>${escapeHtml(label)}</button>`;
   function renderSettings() {
-    const tabs = [["fuel", "csFuel"], ["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"], ["about", "csAbout"]];
+    const tabs = [["fuel", "csFuel"], ["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"], ...(typeof TV !== "undefined" && TV.shareState ? [["share", "csShare"]] : []), ["about", "csAbout"]];
     const sl = serviceLeft();
     const due = PAPERS.some(([k]) => papers()[k] && daysTo(papers()[k]) <= 30) || (sl != null && sl <= 1000);
     $("csTabs").innerHTML = tabs.map(([k, t]) => `<button class="cs-tab${k === csTab ? " on" : ""}${k === "papers" && due ? " due" : ""}" data-tab="${k}">${escapeHtml(T(t))}</button>`).join("");
@@ -2222,14 +2277,36 @@
         <div class="xf-btns">${csBtn("placeHere", T("plHere"))}${csBtn("placeAddr", T("plAddr"), true)}</div>
         <p class="ob-hint">${escapeHtml(T("plHint"))}</p>`;
     } else if (csTab === "fuel") {
-      const l = fuels(), fs = fuelStats();
-      h = `<div class="tr-tiles"><div class="tr-tile"><span>${escapeHtml(T("fuThis"))}</span><b>${money(monthSpend(0))}</b><small>${escapeHtml(T("fuPrev") + ": " + money(monthSpend(1)))}</small></div>
-          <div class="tr-tile"><span>${escapeHtml(T("fuPerKm"))}</span><b>${fs ? money(fs.perKm) : "–"}</b><small>${escapeHtml(fs ? "" : T("fuNeed"))}</small></div>
-          <div class="tr-tile"><span>${escapeHtml(T("fuUse"))}</span><b>${fs && fs.use ? fs.use.toFixed(1) + " L/100 km" : "–"}</b><small>${escapeHtml(fs && fs.use ? (100 / fs.use).toFixed(1) + " km/L" : fs ? "" : T("fuNeed"))}</small></div></div>
+      const l = fuels(), d = fuelData(), nowK = FT.monthKey(Date.now()), key = fuMonth || nowK, all = FT.months(d), u = FT.usage(d), next = FT.step(nowK, 1);
+      const m = all.find((x) => x.key === key) || { km: 0, litres: 0, paid: 0, cost: null, price: 0, perKm: null, trips: 0 }, saved = d.prices[key], type = saved ? saved.t : fuelType();
+      const ab = (x) => (x.est ? T("fuAbout") + " " : ""), tile = (n, v, sm) => `<div class="tr-tile"><span>${escapeHtml(n)}</span><b>${v}</b><small>${escapeHtml(sm || "")}</small></div>`;
+      const src = m.price ? (m.set ? "" : T("fuFills")) : "", rows = all.filter((x) => x.key <= next).slice(0, 14);
+      h = `<div class="fu-head"><div class="fu-nav">${csBtn("fuMonth", "‹", false, `data-v="${FT.step(key, -1)}" aria-label="-"`)}<b>${escapeHtml(monthName(key))}</b>${csBtn("fuMonth", "›", false, `data-v="${FT.step(key, 1)}" aria-label="+" ${key >= next ? "disabled" : ""}`)}</div>
+          <div class="cs-chips"><span class="fu-l">${escapeHtml(T("fuType"))}</span>${FUELS.map((t) => csBtn("fuelType", T("fuTypes")[t], t === type, `data-v="${t}"`)).join("")}</div></div>
+        <div class="cs-item fu-price${m.set ? "" : " warn"}"><div><b><bdi>${escapeHtml(m.price ? priceFmt(m.price) : T("fuNoPrice"))}</bdi></b><span>${escapeHtml(T("fuPrice", monthName(key)) + (src ? " · " + src : ""))}</span></div>${csBtn("fuelPrice", T(m.set ? "fuChange" : "fuSet"), !m.set)}</div>
+        <div class="tr-tiles">${tile(T("fuCost"), m.cost == null ? "–" : money(m.cost), m.cost == null ? (m.price ? T("fuNoLitres") : T("fuNoPrice")) : `${ab(m)}${m.litres.toFixed(1)} L × ${priceFmt(m.price)}`)}
+          ${tile(T("fuDriven"), km1(m.km), T("trTrips", m.trips) + (m.paid ? " · " + T("fuPaidAll", money(m.paid)) : ""))}
+          ${tile(T("fuPerKm"), m.perKm == null ? "–" : money(m.perKm), u ? `${T("fuUse")} ${u.use.toFixed(1)} L/100 km` : T("fuNeed"))}</div>
+        <p class="ob-hint">${escapeHtml(T("fuRule"))}</p>
         <div class="xf-btns">${csBtn("fuelAdd", T("fuAdd"), true)}</div>
-        <div class="cs-list">${l.length ? l.slice(0, 12).map((f, i) => `<div class="cs-item"><div><b>${escapeHtml(tripDate(f.at) + " · " + money(f.cost))}</b><span>${escapeHtml([f.litres ? T("fuL", f.litres) : "", f.litres ? (f.cost / f.litres).toFixed(2) + " " + ccy() + "/L" : "", f.km ? T("fuOdo", kmFmt(f.km)) : ""].filter(Boolean).join(" · "))}</span></div>${csBtn("fuelDel", T("fuDel"), false, `data-i="${i}"`)}</div>`).join("") : `<div class="ob-none">${escapeHtml(T("fuNone"))}</div>`}</div>
+        ${rows.length > 1 || (rows[0] && rows[0].key !== key) ? `<div class="cs-h">${escapeHtml(T("fuMonths"))}</div><div class="cs-list">${rows.map((x) => `<div class="cs-item"><div><b>${escapeHtml(monthName(x.key))}</b><span>${escapeHtml([km1(x.km), x.litres ? ab(x) + x.litres.toFixed(1) + " L" : "", x.price ? priceFmt(x.price) + "/L" : T("fuNoPrice"), x.type ? T("fuTypes")[x.type] : ""].filter(Boolean).join(" · "))}</span></div><b class="fu-sum"><bdi>${x.cost == null ? "–" : money(x.cost)}</bdi></b>${csBtn("fuMonth", T("abOpen"), x.key === key, `data-v="${x.key}"`)}</div>`).join("")}</div>` : ""}
+        <div class="cs-h">${escapeHtml(T("fuLog"))}</div>
+        <div class="cs-list">${l.length ? l.slice(0, 12).map((f, i) => { const li = FT.litres(d, f); return `<div class="cs-item"><div><b>${escapeHtml(tripDate(f.at) + " · " + money(f.cost))}</b><span>${escapeHtml([li ? T("fuL", Math.round(li * 100) / 100) : "", li ? priceFmt(f.cost / li) + "/L" : "", f.km ? T("fuOdo", kmFmt(f.km)) : ""].filter(Boolean).join(" · "))}</span></div>${csBtn("fuelDel", T("fuDel"), false, `data-i="${i}"`)}</div>`; }).join("") : `<div class="ob-none">${escapeHtml(T("fuNone"))}</div>`}</div>
         <div class="cs-row"><span>${escapeHtml(T("fuCurrency"))}</span><div class="cs-chips">${CURRENCIES.map((c) => csBtn("currency", c, c === ccy(), `data-v="${c}"`)).join("")}</div></div>
         <p class="ob-hint">${escapeHtml(T("fuHint"))}</p>`;
+    } else if (csTab === "share") {
+      const st = shareState(), er = st.error && !st.busy ? T("shErr")[st.error] || T("shErr").failed : "", keep = store.get("car.routes", true) !== false;
+      const routes = `<div class="cs-item"><div><b>${escapeHtml(T("shRoutes"))}</b><span class="wrap">${escapeHtml(T("shRoutesHint"))}</span></div>${csBtn("routes", T(keep ? "dlOn" : "dlOff"), keep)}</div>`;
+      if (!st.on) h = `<div class="cs-h">${escapeHtml(T("csShare"))}</div><p class="ob-hint">${escapeHtml(T("shIntro"))}</p><ul class="sh-how">${T("shHow").map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+        ${st.gone && !st.busy ? `<p class="ob-hint">${escapeHtml(T("shGone"))}</p>` : ""}<div class="xf-btns">${csBtn("shareOn", T(st.busy ? "shBusy" : "shOn"), true, st.busy ? "disabled" : "")}</div>${routes}`;
+      else {
+        const q = (() => { try { const c = qrcode(0, "M"); c.addData(st.url); c.make(); return `<img src="${c.createDataURL(6, 12)}" alt="">`; } catch (e) { return ""; } })();
+        h = `<div class="sh-on"><div class="sh-qr">${q}</div><div><b>${escapeHtml(T("shScan"))}</b><p class="ob-hint" dir="ltr">mklnchr.pages.dev/trips</p>
+          <p class="${er ? "sh-er" : "sh-ok"}">${escapeHtml(st.busy ? T("shBusy") : er || (st.at ? T("shLast", tripDate(st.at) + " " + timeFmt(st.at)) : T("shNever")))}</p>
+          <div class="xf-btns">${csBtn("shareNow", T("shNow"), true, st.busy ? "disabled" : "")}${csBtn("shareOn", T("shNew"), false, st.busy ? "disabled" : "")}</div>
+          <p class="ob-hint">${escapeHtml(T("shForgot"))}</p></div></div>${routes}
+          <div class="xf-btns">${csBtn("shareOff", T(Date.now() - shArmed < 4000 ? "shSure" : "shStop"), Date.now() - shArmed < 4000, st.busy ? "disabled" : "")}</div>`;
+      }
     } else if (csTab === "about") {
       let v = "";
       try { v = JSON.parse(TV.appVersion()).version || ""; } catch (e) {}
@@ -2241,9 +2318,38 @@
     } else {
       const on = store.get("car.driveLock", true) !== false;
       h = `<div class="cs-row"><span>${escapeHtml(T("dlLock"))}</span>${csBtn("lock", T(on ? "dlOn" : "dlOff"), on)}</div><p class="ob-hint">${escapeHtml(T("dlHint"))}</p>`;
+      if (typeof TV !== "undefined" && TV.cardWay) {
+        const w = TV.cardWay(), old = helperCode() < 15;
+        h += `<div class="cs-item${w > 0 ? "" : " warn"}"><div><b>${escapeHtml(T("cdTitle"))}</b><span class="wrap">${escapeHtml(T(w > 0 ? "cdOn" : old ? "cdOld" : w < 0 ? "cdWait" : "cdOff"))}</span></div>${w > 0 ? "" : old ? csBtn("cardOld", T("obUpdates"), true) : csBtn("cardAllow", T("cdAllow"), true)}${csBtn("cardTry", T("cdTry"))}</div>`;
+      }
     }
     $("csBody").innerHTML = h;
   }
+  let shArmed = 0;
+  const shareState = () => { try { return JSON.parse(TV.shareState()); } catch (e) { return {}; } };
+  const helperCode = () => { try { return JSON.parse(TV.mediaAccess()).helper || 0; } catch (e) { return 0; } };
+  window.onShare = () => { if (has("cset-open") && csTab === "share") renderSettings(); };
+  setInterval(() => { if (!paused && !SAFE) try { TV.shareSync(false); } catch (e) {} }, 60000);
+  // How the helper can draw its cards now (its answer takes a moment).
+  function askCard() {
+    try { TV.checkCard(); } catch (e) { return; }
+    for (const ms of [400, 1500, 4000]) setTimeout(() => has("cset-open") && csTab === "driving" && renderSettings(), ms);
+  }
+  // A card had to be shown as Android's own notification: say once how to change that.
+  function cardMissed() {
+    if (!store.get("car.cardMissed", false) || store.get("car.cardTold", 0) > Date.now() - 7 * 864e5) return;
+    store.set("car.cardMissed", false); store.set("car.cardTold", Date.now());
+    toast(T("cdMissed"), 10000);
+  }
+  // A new month without a price, once, for those who set prices.
+  function checkPrice() {
+    const all = store.get("car.fuelPrices", {}), key = FT.monthKey(Date.now()), keys = Object.keys(all);
+    if (!keys.length || (all[key] && all[key].p[all[key].t] > 0) || store.get("car.priceTold", "") === key || new Date().getFullYear() < 2025) return;
+    store.set("car.priceTold", key);
+    toast(T("fuNow", monthName(key)), 10000);
+  }
+  setTimeout(() => { try { TV.checkCard(); } catch (e) {} cardMissed(); checkPrice(); }, 14000);
+  setInterval(() => { if (!paused) { cardMissed(); checkPrice(); } }, 30 * 60000);
   // The last error that closed the launcher or the helper, to photograph and send.
   function problems() {
     let own = "", help = "";
@@ -2253,6 +2359,8 @@
     try { own = ("" + (own ? own + "\n\n" : "") + (TV.deviceReport ? TV.deviceReport() : "")).trim(); } catch (e) {}
     return own || help ? box(T("abErr"), own) + box(T("abErrHelper"), help) + `<p class="ob-hint">${escapeHtml(T("abErrHint"))}</p>` : "";
   }
+  // A typed number: Arabic digits and either decimal mark.
+  const digits = (t) => String(t || "").replace(/[\u0660-\u0669]/g, (c) => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, (c) => c.charCodeAt(0) - 0x6F0).replace(/[,\u066B]/, ".").replace(/[^\d.]/g, "");
   function askText(title, value, done) {
     zone = "prompt";
     window.onPrompt = (text) => { zone = "grid"; done(text && text.trim() ? text.trim() : null); };
@@ -2266,7 +2374,7 @@
   $("cset").addEventListener("click", (e) => {
     if (e.target === $("cset")) return closeSettings();
     const tab = e.target.closest("[data-tab]");
-    if (tab) { if (!DRIVE_OK.includes(tab.dataset.tab) && lockedNow()) return; csTab = tab.dataset.tab; return renderSettings(); }
+    if (tab) { if (!DRIVE_OK.includes(tab.dataset.tab) && lockedNow()) return; csTab = tab.dataset.tab; fuMonth = ""; renderSettings(); if (csTab === "driving") askCard(); return; }
     const b = e.target.closest("[data-cs]");
     if (!b) return;
     const a = b.dataset.cs;
@@ -2278,13 +2386,31 @@
     else if (a === "svAt") askText(T("svAtPrompt"), String(store.get("car.serviceKm", 0) || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) { store.set("car.serviceKm", n); store.set("car.serviceTier", 0); } renderSettings(); });
     else if (a === "svClear") { store.set("car.serviceKm", 0); renderSettings(); }
     else if (a === "svOdo") askText(T("svOdoPrompt"), String((odoNow() || {}).km || ""), (t) => { const n = parseInt(String(t).replace(/\D/g, ""), 10); if (n > 0) setOdo(n, false); renderSettings(); });
+    else if (a === "fuMonth") { fuMonth = b.dataset.v; const top = $("csBody").scrollTop; renderSettings(); if (b.closest(".cs-list")) $("csBody").scrollTop = 0; else $("csBody").scrollTop = top; }
+    else if (a === "fuelType") {
+      const nowK = FT.monthKey(Date.now()), key = fuMonth || nowK, t = b.dataset.v;
+      if (key >= nowK) { store.set("car.fuelType", t); if (obdSupport() >= 4) { const k = (obd.cfg || {}).fuelKind; if (t === "diesel" && k !== "diesel") obdCmd("set", "fuelKind=diesel"); else if (t !== "diesel" && k === "diesel") obdCmd("set", "fuelKind=petrol"); } }
+      if (key !== nowK || store.get("car.fuelPrices", {})[key]) setMonthPrice(key, t, 0);
+      renderSettings();
+    }
+    else if (a === "fuelPrice") {
+      const key = fuMonth || FT.monthKey(Date.now()), m = store.get("car.fuelPrices", {})[key], t = m ? m.t : fuelType();
+      askText(T("fuAsk", T("fuTypes")[t], ccy(), monthName(key)), m && m.p[t] ? String(m.p[t]) : "", (x) => { const p = parseFloat(digits(x)); if (p > 0 && p < 1000) setMonthPrice(key, t, p); renderSettings(); });
+    }
+    else if (a === "shareOn") askText(T("shPass"), "", (x) => { if (!x) return; if (x.trim().length < 6) return toast(T("shShort")); try { TV.shareStart(x); } catch (e2) {} renderSettings(); });
+    else if (a === "shareNow") { try { TV.shareSync(true); } catch (e2) {} renderSettings(); }
+    else if (a === "shareOff") { if (Date.now() - shArmed < 4000) { shArmed = 0; try { TV.shareStop(); } catch (e2) {} } else { shArmed = Date.now(); setTimeout(() => window.onShare(), 4100); } renderSettings(); }
+    else if (a === "routes") { store.set("car.routes", store.get("car.routes", true) === false); renderSettings(); }
+    else if (a === "cardAllow") { try { TV.allowCard(); } catch (e2) {} }
+    else if (a === "cardOld") { closeSettings(); window.MKUpdate && window.MKUpdate.check(true); }
+    else if (a === "cardTry") { try { TV.notifyTravelDua("دعاء السفر", T("cdTryText")); } catch (e2) {} setTimeout(askCard, 1200); }
     else if (a === "currency") { store.set("car.currency", b.dataset.v); renderSettings(); }
     else if (a === "fuelDel") { const l = fuels(); l.splice(+b.dataset.i, 1); store.set("car.fuel", l); renderSettings(); }
     else if (a === "fuelAdd") askText(T("fuPaid", ccy()), "", (t) => {
-      const cost = parseFloat(String(t || "").replace(",", ".").replace(/[^\d.]/g, ""));
+      const cost = parseFloat(digits(t));
       if (!(cost > 0)) return;
       setTimeout(() => askText(T("fuLitres"), "", (t2) => {
-        const litres = parseFloat(String(t2 || "").replace(",", ".").replace(/[^\d.]/g, "")) || 0;
+        const litres = parseFloat(digits(t2)) || 0;
         const o = odoNow();
         store.set("car.fuel", [{ at: Date.now(), cost: Math.round(cost * 100) / 100, litres: Math.round(litres * 100) / 100, km: o ? o.km : 0, ...(obd.totals ? { fc: obd.totals.fuel, kc: obd.totals.km } : {}) }].concat(fuels()).slice(0, 300));
         renderSettings();
@@ -2381,13 +2507,14 @@
   // The helper keeps the Bluetooth link, polls the car, checks fault codes and gives the spoken
   // alerts (even when another app is in front); this page shows what it reports.
   let obd = {}, obdTimer = null, obClearArmed = 0, obShowDevices = false, obTab = "home", obSel = "";
-  let obMore = {}, obDialPick = -1, obReading = "", obTripSel = "", obTripArmed = 0;
+  let obMore = {}, obDialPick = -1, obReading = "", obTripSel = "", obTripArmed = 0, obShown = 60, obRoute = 0, obRouteImg = "";
   let obSv = "main", obReport = "", obRace = false, obClearTrips = 0;
   const obdCmd = (c, a) => { try { TV.obdCommand(c, a || "", lang); } catch (e) {} };
   const obdSupport = () => { try { return TV.obdSupport(); } catch (e) { return 0; } };
   const readObd = () => {
     try { obd = JSON.parse(TV.obdState()) || {}; } catch (e) { obd = {}; }
     for (const k of ["trips", "batt", "seen"]) if (obd[k]) obMore[k] = obd[k]; // the histories come along only now and then
+    keepTrips();
     // The car's own odometer (OBD PID A6, newer cars) keeps the service count exact.
     const km = obd.status === "connected" && obd.values && obd.values.odometer;
     if (km > 0) { const b = store.get("car.odoBase", null); if (!b || !b.obd || Math.abs(b.km + (gpsKmNow() - b.gps) - km) >= 1) setOdo(km, true); }
@@ -2518,7 +2645,7 @@
     en: { home: "Overview", drive: "Drive", issues: "Issues", live: "Readings", trip: "Trips", adapter: "Setup",
       notReported: "Not reported by your car", fuelUse: "Fuel use", fuelNone: "Your car doesn't report the fuel level, so it can't be shown. Fuel use is worked out from the engine's air flow instead.",
       tripTitle: "This trip", tripSub: (t) => `Since the engine started at ${t}`, time: "Time", tKm: "Distance", tEngine: "Engine running", tMoving: "Moving", tAvg: "Average speed", tMax: "Top speed",
-      tFuel: "Fuel used", tUse: "Average fuel use", tCost: "Fuel cost", tCostHint: "Add a fill-up in Fuel cost to see what trips cost", tNone: "The trip starts when the car connects.",
+      tFuel: "Fuel used", tUse: "Average fuel use", tCost: "Fuel cost", tCostHint: "Set that month's price in Fuel cost to see what this trip cost", route: "Route", routeNone: "No route was recorded for this trip. Routes are recorded from version 2.11 on.", routeWait: "Drawing the route…", older: (n) => `Show older trips (${n})`, tNone: "The trip starts when the car connects.",
       openFuel: "Fuel cost", openTrips: "Trip computer", estimated: "estimated from air flow", stopped: "Standing", gearN: "N", protocol: "Protocol", pidsN: "Readings the car offers",
       kmh: "km/h", idle: "Idle",
       service: "Service", svSet1: "Not set yet", svLast: "Last done at", svDueAt: "Next at", svYear: (y) => `Spent in ${y}`, svEvery: "Repeat every", svDone: "Done now", svLastSet: "Set when last done", svDueSet: "Set next service", svStop: "Stop tracking",
@@ -2553,7 +2680,7 @@
     ar: { home: "نظرة عامة", drive: "القيادة", issues: "المشاكل", live: "القراءات", trip: "الرحلات", adapter: "الإعداد",
       notReported: "سيارتك لا ترسل هذه القراءة", fuelUse: "الاستهلاك", fuelNone: "سيارتك لا ترسل مستوى الوقود، لذلك لا يمكن عرضه. يُحسب الاستهلاك من تدفق هواء المحرك بدلًا منه.",
       tripTitle: "هذه الرحلة", tripSub: (t) => `منذ تشغيل المحرك الساعة ${t}`, time: "المدة", tKm: "المسافة", tEngine: "تشغيل المحرك", tMoving: "أثناء الحركة", tAvg: "متوسط السرعة", tMax: "أعلى سرعة",
-      tFuel: "الوقود المستهلك", tUse: "متوسط الاستهلاك", tCost: "تكلفة الوقود", tCostHint: "أضف تعبئة في «تكلفة الوقود» لترى تكلفة الرحلات", tNone: "تبدأ الرحلة عند اتصال السيارة.",
+      tFuel: "الوقود المستهلك", tUse: "متوسط الاستهلاك", tCost: "تكلفة الوقود", tCostHint: "حدد سعر ذلك الشهر في «تكلفة الوقود» لترى تكلفة هذه الرحلة", route: "المسار", routeNone: "لم يُسجّل مسار لهذه الرحلة. تُسجّل المسارات بدءًا من الإصدار 2.11.", routeWait: "جارٍ رسم المسار…", older: (n) => `عرض رحلات أقدم (${n})`, tNone: "تبدأ الرحلة عند اتصال السيارة.",
       openFuel: "تكلفة الوقود", openTrips: "حاسبة الرحلات", estimated: "تقدير من تدفق الهواء", stopped: "متوقفة", gearN: "N", protocol: "البروتوكول", pidsN: "القراءات التي تدعمها السيارة",
       kmh: "كم/س", idle: "سلانسيه",
       service: "الصيانة", svSet1: "لم تُحدد بعد", svLast: "آخر مرة عند", svDueAt: "القادمة عند", svYear: (y) => `المصروف في ${y}`, svEvery: "تتكرر كل", svDone: "تمت الآن", svLastSet: "حدد آخر مرة", svDueSet: "حدد الصيانة القادمة", svStop: "إيقاف المتابعة",
@@ -2676,11 +2803,7 @@
   const helperOld = () => obdSupport() < 4;
   const oldNote = () => `<div class="od-empty">${SEV_ICON.wait}<p>${escapeHtml(X("needNew"))}</p>${obBtn("updates", T("obUpdates"), true)}</div>`;
   const hm = (ms) => { const d = new Date(ms); return lang === "ar" ? `${D.hm(d)} ${ampm(d)}` : `${D.hm(d)} ${D.ampm(d)}`; };
-  // Price of a litre from the last fill-up with litres in Fuel cost.
-  function litrePrice() {
-    const f = fuels().filter((x) => x.litres > 0 && x.cost > 0);
-    return f.length ? f[f.length - 1].cost / f[f.length - 1].litres : 0;
-  }
+
   /* ---------------- Car status: service log, mechanic report, 0-100 timer, trip summary ---------------- */
   // Everything counts kilometres (odoNow). The intervals are only starting points: the driver sets the manual's.
   const SV_ITEMS = [
@@ -2762,31 +2885,43 @@
 
   // GPS trips and the car's own trips in one list: a GPS trip the car also counted is left out.
   function mergedTrips() {
-    const car = (obMore.trips || []).slice(), cur = obd.trip && obd.trip.km > 0.05 ? obd.trip : null, all = cur ? car.concat(cur) : car;
-    const gpsNow = curTrip();
-    const gps = allTrips().concat(gpsNow ? [gpsNow] : []).map((g) => ({ start: g.start, last: g.end || g.last, km: g.km, max: g.max || 0, sec: ((g.end || g.last) - g.start) / 1000, moveSec: (g.moving || 0) / 1000, fuel: 0, gps: true, now: g === gpsNow }))
-      .filter((g) => !all.some((c) => Math.min(c.last, g.last) - Math.max(c.start, g.start) > 0.5 * (g.last - g.start)));
-    const list = car.concat(gps.filter((g) => !g.now)), live = cur && Date.now() - cur.last < 10 * 60000 ? cur : gps.find((g) => g.now) || null;
-    if (cur && cur !== live) list.push(cur);
-    return { live, past: list.sort((a, b) => b.start - a.start) };
+    const cur = obd.trip && obd.trip.km > 0.05 ? obd.trip : null, d = fuelData();
+    if (cur) d.car = carTrips().filter((t) => t.start !== cur.start).concat(cur);
+    const all = FT.merge(d), mine = cur && all.find((t) => t.start === cur.start && !t.gps);
+    const live = mine && Date.now() - mine.last < 10 * 60000 ? mine : all.find((t) => t.now) || null;
+    return { live, all, data: d, past: all.filter((t) => t !== live) };
   }
-  function tripCost(t) {
-    const price = litrePrice(), fs = fuelStats();
-    return price && t.fuel ? t.fuel * price : fs && t.km ? t.km * fs.perKm : 0;
-  }
+  const tripCost = (t) => FT.cost(fuelData(), t);
 
   // Fuel use corrected from fill-ups: the litres paid for against what the engine readings added up to
   // between the same two fill-ups (the helper's running totals, noted with each one).
   function fuelCal() {
-    const l = fuels().slice().sort((a, b) => a.at - b.at), ok = [];
+    const fd = { fuel: fuels(), prices: store.get("car.fuelPrices", {}) }, l = fd.fuel.slice().sort((a, b) => a.at - b.at), ok = [];
     for (let i = 1; i < l.length; i++) {
       const a = l[i - 1], b = l[i];
-      if (a.fc == null || b.fc == null || !(b.litres > 0) || !(a.km > 0) || !(b.km > a.km)) continue;
-      const est = b.fc - a.fc, seen = (b.kc - a.kc) / (b.km - a.km), k = b.litres / est;
-      if (est >= 5 && seen > 0.9 && seen < 1.1 && k > 0.6 && k < 1.6) ok.push([b.litres, est]); // the adapter saw the whole tank
+      if (a.fc == null || b.fc == null || !(FT.litres(fd, b) > 0) || !(a.km > 0) || !(b.km > a.km)) continue;
+      const est = b.fc - a.fc, seen = (b.kc - a.kc) / (b.km - a.km), put = FT.litres(fd, b), k = put / est;
+      if (est >= 5 && seen > 0.9 && seen < 1.1 && k > 0.6 && k < 1.6) ok.push([put, est]); // the adapter saw the whole tank
     }
     const last = ok.slice(-3);
     return last.length ? { k: last.reduce((s, x) => s + x[0], 0) / last.reduce((s, x) => s + x[1], 0), n: last.length } : null;
+  }
+  /* A trip's way as one picture (routemap.js); the map pictures come through the app (TV.mapTile). */
+  const tileWait = {};
+  window.onTile = (k, data) => {
+    const w = tileWait[k]; if (!w) return;
+    delete tileWait[k];
+    if (!data) return w.forEach((f) => f(null));
+    const i = new Image(); i.onload = () => w.forEach((f) => f(i)); i.onerror = () => w.forEach((f) => f(null)); i.src = data;
+  };
+  const tile = (z, x, y) => new Promise((ok) => { const k = `${z}/${x}/${y}`; (tileWait[k] = tileWait[k] || []).push(ok); setTimeout(() => ok(null), 15000); try { TV.mapTile(k); } catch (e) { ok(null); } });
+  function drawRoute(t) {
+    obRoute = t.start; obRouteImg = "";
+    const ways = [];
+    for (const m of new Set(t.routes.map(FT.monthKey))) { let r = {}; try { r = JSON.parse(TV.routes(m)); } catch (e) {} for (const s of t.routes) if (r[s]) { const w = RouteMap.decode(r[s]); if (w.length > 1) ways.push([s, w]); } }
+    if (!ways.length) { obRouteImg = X("routeNone"); return; }
+    const c = document.createElement("canvas"), box = document.querySelector(".od-trip"), w = Math.round(Math.max(500, box ? box.clientWidth : 1200)), h = Math.round(Math.max(300, box ? box.clientHeight - 60 : 540));
+    RouteMap.draw(c, ways.sort((a, b) => a[0] - b[0]).map((x) => x[1]), { w, h, dark: true, tile }).then(() => { if (obRoute !== t.start) return; obRouteImg = c.toDataURL("image/jpeg", 0.88); if (has("obd-open")) renderObd(); });
   }
   function applyFuelCal() {
     if (helperOld() || !obd.cfg || obd.cfg.fuelFactor == null) return;
@@ -2972,12 +3107,12 @@
         return rows ? `<section><h4>${esc(lang === "ar" ? ar : en)}</h4><div class="od-rgrid">${rows}</div></section>` : "";
       }).join("")}${noFuel ? `<p class="od-note">${esc(X("fuelNone"))}</p>` : ""}</div>`;
     } else if (obTab === "trip") {
-      const mt = mergedTrips(), past = mt.past, cur = mt.live, t = past.find((x) => String(x.start) === obTripSel) || cur || past[0], isNow = !!t && t === cur, cost = t ? tripCost(t) : 0;
-      const all = past.concat(cur ? [cur] : []);
+      const mt = mergedTrips(), past = mt.past, cur = mt.live, t = past.find((x) => String(x.start) === obTripSel) || cur || past[0], isNow = !!t && t === cur, u = FT.usage(mt.data), cost = t ? FT.cost(mt.data, t, u) : 0;
+      const all = mt.all, mNow = FT.months(mt.data, all).find((x) => x.key === FT.monthKey(Date.now()));
       const day0 = new Date(); day0.setHours(0, 0, 0, 0);
       const days = [6, 5, 4, 3, 2, 1, 0].map((n) => { const a = +new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() - n), b = +new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() - n + 1);
         return { a, km: all.filter((x) => x.start >= a && x.start < b).reduce((s2, x) => s2 + x.km, 0) }; });
-      const wk = all.filter((x) => x.start >= days[0].a), m0 = +new Date(day0.getFullYear(), day0.getMonth(), 1), monthKm = all.filter((x) => x.start >= m0).reduce((s2, x) => s2 + x.km, 0), sum = (k) => wk.reduce((s2, x) => s2 + (x[k] || 0), 0), top = Math.max(1, ...days.map((d) => d.km));
+      const wk = all.filter((x) => x.start >= days[0].a), sum = (k) => wk.reduce((s2, x) => s2 + (x[k] || 0), 0), top = Math.max(1, ...days.map((d) => d.km));
       const row = (x, now) => { const sc = tripScore(x); return `<button class="od-tr${t === x ? " on" : ""}" data-ob="trip" data-v="${now ? "" : x.start}"><div><b>${esc(now ? X("current") : dayFmt(x.start, true))}</b><span><bdi>${esc(hm(x.start))}</bdi> · <bdi dir="ltr">${x.km.toFixed(1)} km</bdi> · <bdi>${durFmt(x.sec * 1000)}</bdi></span></div>${sc == null ? (x.gps ? `<i>${X("gps")}</i>` : "") : `<i class="${scoreLv(sc)}">${sc}</i>`}</button>`; };
       const arm = Date.now() - obTripArmed < 4000;
       key = t ? String(isNow ? "now" : t.start) : "";
@@ -2989,11 +3124,16 @@
             ${tile("tEngine", durFmt(t.sec * 1000))}${tile("tMoving", durFmt(t.moveSec * 1000))}${tile("tAvg", tripKmh(t), "km/h")}${tile("tMax", Math.round(t.max), "km/h")}</div>
           ${t.accel == null ? "" : `<div class="od-score"><div class="od-sd">${dial("score", sc, 0, 100, scoreLv(sc))}<div class="od-gv"><b>${sc == null ? "–" : sc}</b></div></div><div class="od-sn"><h4>${esc(X("score"))}</h4><b class="${scoreLv(sc)}">${esc(sc == null ? X("short") : scoreName(sc))}</b></div>
             <div class="od-sf">${stat(X("accel"), t.accel)}${stat(X("brake"), t.brake)}${stat(X("high"), durFmt(t.highSec * 1000))}${stat(X("idling"), durFmt(t.idleSec * 1000))}${stat(X("wasted"), t.idleFuel ? t.idleFuel.toFixed(2) : "–", "L")}${stat(X("hot"), t.hot ? Math.round(t.hot) : "–", "°C")}</div></div>`}
-          <div class="xf-btns">${cost ? "" : `<p class="od-note">${esc(X("tCostHint"))}</p>`}${obBtn("fuellog", X("openFuel"))}${isNow ? (live && !t.gps && !helperOld() ? obBtn("newtrip", arm ? X("again") : X("newTrip"), arm) : "") : t === trip ? "" : obBtn("deltrip", arm ? X("again") : X("del"), arm, `data-v="${t.start}"`)}</div></div>`;
+          <div class="xf-btns">${cost ? "" : `<p class="od-note">${esc(X("tCostHint"))}</p>`}${(t.routes || []).length ? obBtn("route", X("route"), true, `data-v="${t.start}"`) : ""}${obBtn("fuellog", X("openFuel"))}${isNow ? (live && !t.gps && !helperOld() ? obBtn("newtrip", arm ? X("again") : X("newTrip"), arm) : "") : t === trip ? "" : obBtn("deltrip", arm ? X("again") : X("del"), arm, `data-v="${t.start}"`)}</div></div>`;
       }
-      main = `<div class="od-issues"><div class="od-side"><div class="od-week"><div><span>${esc(X("week"))}</span><b>${sum("km").toFixed(0)}<small>km</small></b><em>${esc(X("trips", wk.length))}${sum("fuel") ? ` · <bdi dir="ltr">${sum("fuel").toFixed(1)} L</bdi>` : ""}</em><em>${esc(X("today"))} <bdi>${days[6].km.toFixed(0)} km</bdi></em><em>${esc(X("month"))} <bdi>${kmFmt(monthKm)} km</bdi></em></div>
+      if (t && obRoute === t.start) {
+        key = "route" + key;
+        det = `<div class="od-trip"><div class="od-th"><h3>${esc(isNow ? X("tripTitle") : dayFmt(t.start, true))}</h3><span><bdi>${esc(hm(t.start))} – ${esc(hm(t.last))}</bdi> · <bdi>${t.km.toFixed(1)} km</bdi></span>${obBtn("unroute", X("back"))}</div>
+          <div class="od-route">${obRouteImg.startsWith("data:") ? `<img src="${obRouteImg}" alt="">` : `<p>${esc(obRouteImg || X("routeWait"))}</p>`}</div></div>`;
+      }
+      main = `<div class="od-issues"><div class="od-side"><div class="od-week"><div><span>${esc(X("week"))}</span><b>${sum("km").toFixed(0)}<small>km</small></b><em>${esc(X("trips", wk.length))}${sum("fuel") ? ` · <bdi dir="ltr">${sum("fuel").toFixed(1)} L</bdi>` : ""}</em><em>${esc(X("today"))} <bdi>${days[6].km.toFixed(0)} km</bdi></em><em>${esc(X("month"))} <bdi>${kmFmt(mNow ? mNow.km : 0)} km</bdi>${mNow && mNow.cost != null ? ` · <bdi>${esc(money(mNow.cost))}</bdi>` : ""}</em></div>
           <div class="od-days">${days.map((d) => `<i><s style="height:${Math.max(3, d.km / top * 100)}%"></s><u>${esc(new Date(d.a).toLocaleDateString(lang === "ar" ? "ar" : "en-GB", { weekday: "narrow" }))}</u></i>`).join("")}</div></div>
-          <div class="od-list">${cur ? row(cur, true) : ""}${past.map((x) => row(x)).join("")}${past.length ? obBtn("cleartrips", Date.now() - obClearTrips < 4000 ? X("again") : X("clearAll")) : `<div class="ob-none">${esc(X("noTrips"))}</div>`}</div></div>${det}</div>`;
+          <div class="od-list">${cur ? row(cur, true) : ""}${past.slice(0, obShown).map((x) => row(x)).join("")}${past.length > obShown ? obBtn("older", X("older", past.length - obShown)) : ""}${past.length ? obBtn("cleartrips", Date.now() - obClearTrips < 4000 ? X("again") : X("clearAll")) : `<div class="ob-none">${esc(X("noTrips"))}</div>`}</div></div>${det}</div>`;
     } else if (obTab === "checks" && helperOld()) main = oldNote();
     else if (obTab === "checks") {
       const row = (label, lv, v) => `<div class="od-ck ${lv}"><i></i><span>${esc(label)}</span><em>${v || ""}</em><b>${esc(X({ good: "pass", warn: "watch", bad: "fail" }[lv] || "na"))}</b></div>`;
@@ -3136,7 +3276,7 @@
       else if (a === "svdel") svUndo(+b.dataset.v);
     }
     else if (a === "cleartrips") {
-      if (Date.now() - obClearTrips < 4000) { obClearTrips = 0; obMore.trips = []; obTripSel = ""; obdCmd("deltrip", "all"); store.set("car.trips", []); if (!curTrip()) store.set("car.trip", null); }
+      if (Date.now() - obClearTrips < 4000) { obClearTrips = 0; obTripSel = ""; obdCmd("deltrip", "all"); dropTrip(null); }
       else { obClearTrips = Date.now(); setTimeout(() => has("obd-open") && renderObd(), 4100); }
     }
     else if (a === "dial") { if (lockedNow()) return; obDialPick = +b.dataset.v; }
@@ -3144,9 +3284,12 @@
     else if (a === "setdial") { const g = obDials().slice(); g[obDialPick] = b.dataset.v; store.set("car.obGauges", g); obDialPick = -1; }
     else if (a === "read") obReading = b.dataset.v;
     else if (a === "unread") obReading = "";
-    else if (a === "trip") { obTripSel = b.dataset.v; obTripArmed = 0; }
+    else if (a === "trip") { obTripSel = b.dataset.v; obTripArmed = 0; obRoute = 0; }
+    else if (a === "older") obShown += 100;
+    else if (a === "unroute") obRoute = 0;
+    else if (a === "route") { const t = mergedTrips().all.find((x) => String(x.start) === b.dataset.v); if (t) drawRoute(t); }
     else if (a === "newtrip" || a === "deltrip") {
-      if (Date.now() - obTripArmed < 4000) { obTripArmed = 0; obdCmd(a, b.dataset.v); if (a === "deltrip") { const not = (x) => String(x.start) !== b.dataset.v; obMore.trips = (obMore.trips || []).filter(not); store.set("car.trips", store.get("car.trips", []).filter(not)); const c = store.get("car.trip", null); if (c && !not(c)) store.set("car.trip", null); obTripSel = ""; } }
+      if (Date.now() - obTripArmed < 4000) { obTripArmed = 0; const t = a === "deltrip" && mergedTrips().all.find((x) => String(x.start) === b.dataset.v); obdCmd(a, b.dataset.v); if (t) { dropTrip(t); obTripSel = ""; } }
       else { obTripArmed = Date.now(); setTimeout(() => has("obd-open") && renderObd(), 4100); }
     }
     else if (a === "cfg") { if (lockedNow()) return; const k = b.dataset.k, v = b.dataset.v;

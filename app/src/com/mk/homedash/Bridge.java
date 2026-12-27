@@ -295,12 +295,110 @@ public class Bridge {
     @JavascriptInterface
     public String deviceReport() {
         StringBuilder b = new StringBuilder("Launcher " + versionOf(context.getPackageName()) + "   Helper " + versionOf(SplitReceiver.PACKAGE)
-                + "   Split service " + (splitHelperOn() ? "on" : "OFF") + "   Android " + android.os.Build.VERSION.RELEASE);
+                + "   Split service " + (splitHelperOn() ? "on" : "OFF") + "   Cards " + (PrayerAlert.cardWay == 1 ? "service" : PrayerAlert.cardWay == 2 ? "overlay" : PrayerAlert.cardWay == 0 ? "NOTIFICATION" : "?") + "   Android " + android.os.Build.VERSION.RELEASE);
         return b.append('\n').append(Crash.memory(context)).append(Crash.starts(context)).toString();
     }
 
     private String versionOf(String pkg) {
         try { return context.getPackageManager().getPackageInfo(pkg, 0).versionName; } catch (Exception e) { return "not installed"; }
+    }
+
+    /* ---------- Trips on my phone (TripShare) ---------- */
+
+    @JavascriptInterface
+    public String shareState() { return TripShare.state(context); }
+
+    /** Turns it on with this password, or changes the password. */
+    @JavascriptInterface
+    public void shareStart(String pass) {
+        if (pass != null && TripShare.plain(pass).length() >= 6) TripShare.start(context, pass, shareDone());
+    }
+
+    /** now: even if it was sent a moment ago. */
+    @JavascriptInterface
+    public void shareSync(boolean now) { TripShare.tick(context, now, shareDone()); }
+
+    /** {trip start: encoded way} of a month ("2026-12"), with the trip in progress. */
+    @JavascriptInterface
+    public String routes(String month) {
+        try {
+            JSONObject o = new JSONObject(Routes.json(context, month)), t = new JSONObject(String.valueOf(getPref("car.trip")));
+            long s = t.optLong("start");
+            String way = month.equals(Routes.key(s)) ? Routes.current(context, s) : "";
+            if (!way.isEmpty()) o.put(String.valueOf(s), way);
+            return o.toString();
+        } catch (Exception e) { return Routes.json(context, month); }
+    }
+
+    @JavascriptInterface
+    public void deleteRoute(String start) { Routes.delete(context, start); }
+
+    /** A map picture ("z/x/y") from OpenStreetMap for a trip's route, kept in the cache: window.onTile(key, data url or ""). */
+    @JavascriptInterface
+    public void mapTile(final String zxy) {
+        if (!zxy.matches("\\d{1,2}/\\d{1,7}/\\d{1,7}")) return;
+        TILES.execute(new Runnable() {
+            @Override public void run() {
+                String data = "";
+                HttpURLConnection c = null;
+                try {
+                    java.io.File f = new java.io.File(new java.io.File(context.getCacheDir(), "tiles"), zxy.replace('/', '_') + ".png");
+                    f.getParentFile().mkdirs();
+                    if (!f.exists() || System.currentTimeMillis() - f.lastModified() > 30L * 86400000) {
+                        c = (HttpURLConnection) new URL("https://tile.openstreetmap.org/" + zxy + ".png").openConnection();
+                        c.setConnectTimeout(8000);
+                        c.setReadTimeout(10000);
+                        c.setRequestProperty("User-Agent", "MKCarLauncher/2 (+https://mklnchr.pages.dev)");
+                        if (c.getResponseCode() == 200) {
+                            java.io.File t = java.io.File.createTempFile("tile", null, f.getParentFile());
+                            try (java.io.InputStream in = c.getInputStream(); java.io.FileOutputStream o = new java.io.FileOutputStream(t)) {
+                                byte[] b = new byte[16384];
+                                for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+                            }
+                            t.renameTo(f);
+                        }
+                    }
+                    if (f.exists()) {
+                        byte[] b = new byte[(int) f.length()];
+                        try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f))) { in.readFully(b); }
+                        data = "data:image/png;base64," + android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
+                    }
+                } catch (Exception e) { Log.w("HomeDash", "map picture: " + e); }
+                finally { if (c != null) c.disconnect(); }
+                js("window.onTile && window.onTile('" + zxy + "','" + data + "')");
+            }
+        });
+    }
+    private static final java.util.concurrent.ExecutorService TILES = java.util.concurrent.Executors.newFixedThreadPool(2);
+
+    private void js(final String code) {
+        main.post(new Runnable() {
+            @Override public void run() { if (view instanceof android.webkit.WebView) ((android.webkit.WebView) view).evaluateJavascript(code, null); }
+        });
+    }
+
+    @JavascriptInterface
+    public void shareStop() { TripShare.stop(context, shareDone()); }
+
+    private Runnable shareDone() {
+        return new Runnable() { @Override public void run() { js("window.onShare && window.onShare()"); } };
+    }
+
+    /* ---------- prayer and travel cards over other apps ---------- */
+
+    /** 1: drawn by the helper's service, 2: by "Display over other apps", 0: only as Android's notification, -1: not known yet. */
+    @JavascriptInterface
+    public int cardWay() { return PrayerAlert.cardWay; }
+
+    @JavascriptInterface
+    public void checkCard() { PrayerAlert.checkCard(context); }
+
+    /** Android's "Display over other apps" page for the helper. */
+    @JavascriptInterface
+    public void allowCard() {
+        startFirst(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + SplitReceiver.PACKAGE)),
+                new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + SplitReceiver.PACKAGE)));
     }
 
     /** The last error that closed the launcher or its page, for MK settings, About ("" if none). */

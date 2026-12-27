@@ -9,8 +9,8 @@
      APK because some head units refuse apps that declare an accessibility service. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mk.splithelper"
-    android:versionCode="14"
-    android:versionName="1.5.6">
+    android:versionCode="15"
+    android:versionName="1.5.7">
 
     <!-- Car health: the ELM327 OBD2 adapter over classic Bluetooth (paired) or Bluetooth LE,
          and its spoken alerts as notifications. -->
@@ -24,6 +24,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Prayer, travel and reminder cards in the launcher's style over Maps and other apps, also when
+         Android has stopped the accessibility service. Allowed by the driver in Android's settings. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 

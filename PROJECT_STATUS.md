@@ -1,6 +1,6 @@
 # MK TV & Car Launcher (MK Launcher): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-24._
+_Source of truth for this app's claude.ai chat. As of 2026-12-27._
 
 Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Android TV, a touch home screen with azkar and prayer times for Android car head units, and a phone launcher with swipeable pages, widgets and folders.
 
@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.10.12** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.6** |
+| Version | **2.11.0** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.7** |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -20,6 +20,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Recent changes
 
+- 2026-12-27: **2.11.0 + MK Car Helper 1.5.7: cards over Maps, monthly fuel price, routes, trips on the phone** (Mohamad's requests). (1) Prayer and travel cards were white over Maps because the styled card was drawn only while the helper's accessibility service ran; otherwise Android's own notification showed. The helper now also draws it with "Display over other apps" (new helper permission `SYSTEM_ALERT_WINDOW`, allowed once from MK settings → While driving), and the last-resort notification is dark and gold (`PrayerAlert.dark`). (2) `car.fuelPrices` {"2026-12": {t, p}}: price and fuel type per calendar month; month cost = litres of that month's trips × that month's price only, no carry-over (`app/assets/fueltrips.js`, shared by car and website). (3) `Routes.java` records each trip's way (13 months, by month), drawn as one picture by `app/assets/routemap.js` over OpenStreetMap. (4) **Trips on my phone**: `TripShare.java` encrypts trips, routes and prices on the car (AES-256-GCM, key from password + QR secret) and sends them to `functions/api/trips/[id].js` (Cloudflare Pages Function, KV binding `TRIPS`); opened at `mklnchr.pages.dev/trips#<code>` (`site/trips.html`). Off by default. GPS trips kept: 1,000 (was 200); adapter trips: 600 (`car.obdTrips`). Car manifest unchanged.
 - 2026-12-25: **2.10.12 + MK Car Helper 1.5.6: split closes without the accessibility service; restart reasons** (Mohamad's photos at 13:02: Home still squeezed beside Maps, safe mode; the report was written at 12:59 by 2.10.10 / 1.5.4, launcher and helper each restarted 3 times within seconds of each other with no error of their own, so something outside them ends both: low memory or Android restarting, not confirmed). If Home is still squeezed, a small helper screen that can't be split (`Unsplit`) makes Android end the split. The page's memory is given back when Android runs low while other apps are in front. MK settings → About now shows versions, split service, memory and why each of the last starts happened (switched on, Android restarted, updated, error, freeze, closed by Android). Updates and restarts of the screen no longer count towards safe mode. The head unit isn't Play Protect certified, so the Claude app can't sign in there.
 - 2026-12-25: **2.10.11 + MK Car Helper 1.5.5: Home closes the split** (Mohamad confirmed on the car that splits open in 2.10.10, with a photo of Home squeezed beside Maps after pressing Home). The launcher and the helper both pressed the split-screen action, which is a toggle, so the split could open again. Now only the helper closes it: one press while a split is on screen, waits, checks, retries up to 4 times, and records it if it never closes (MK settings → About). Also: Home pressed soon after opening a pair no longer brings the second app back.
 - 2026-12-24: **2.10.10 + MK Car Helper 1.5.4: crash and split fix** (Mohamad: after 2.10.9 the launcher keeps crashing and neither saved nor new splits open; no log from the head unit, so the exact cause isn't confirmed). Weak spots fixed: when the page's own process ended, Android closed the whole launcher (now `onRenderProcessGone` makes a new page); a launcher closed while a pair was opening left it half open (now finished after the restart, once); a leftover split made the next pair close it instead of opening (the helper now answers `DONE` / `STOPPED` / `CLOSED_OLD` and the launcher starts over); a stopped helper failed silently (now says so and tries the direct way). A split Android ignored is now reported (Android 9 does that when the original launcher is disabled; seen on an Android 9 emulator). Checked on an Android 9 emulator: a pair opens side by side, Home works, and the launcher stays open when its page process is killed; reopening a pair after Home could not be confirmed there (the emulator's display stalled). An error in the car readings can no longer close the helper; OBD reports are smaller (histories at most every 30 s) and the launcher's page stays asleep behind other apps. New `Crash.java`: last error shown in MK settings → About, safe mode (no map or car readings) after 3 starts in 3 minutes. Car manifest unchanged.
@@ -53,6 +54,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Open items
 
+- **Trips on my phone needs storage once** (Mohamad, Cloudflare dashboard): create a KV namespace, bind it to Pages project `mklnchr` as `TRIPS` (Production), then retry the latest deployment. Until then the car says the website's storage isn't switched on.
+- 2.11.0 to confirm on the car: card over Maps after allowing it, a trip's route with the real map (OpenStreetMap wasn't reachable where it was built), trips opening on the phone.
 - 2.10.12 to confirm on the car (photo of MK settings → About after a drive): Home after a split comes back full screen; no more crashes (splits opening: confirmed 2026-12-25). If it still crashes: photo of MK settings → About.
 - Trip computer, fuel log and Ramadan reminders not yet tried on the real head unit / TV.
 - Car status not yet tried on a real car and adapter (classic or BLE).
@@ -72,4 +75,4 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-12-20. Update this file with every change to the app._
+_Last updated 2026-12-27. Update this file with every change to the app._

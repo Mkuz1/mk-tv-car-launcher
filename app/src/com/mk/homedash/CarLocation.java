@@ -208,6 +208,19 @@ final class CarLocation implements LocationListener {
         }
     }
 
+    // The screen loses power with the car, so the trip is sent soon after it stops: once per stop, at most every 3 minutes.
+    private long stopAt = 0, stopSentAt = 0;
+    private boolean stopSent = true;
+
+    private boolean stoppedNow(Location l) {
+        long t = android.os.SystemClock.elapsedRealtime();
+        if (l.hasSpeed() && l.getSpeed() > 1.5f) { stopAt = 0; stopSent = false; return false; }
+        if (stopAt == 0) stopAt = t;
+        if (stopSent || t - stopAt < 20000 || (stopSentAt > 0 && t - stopSentAt < 180000)) return false;
+        stopSent = true; stopSentAt = t;
+        return true;
+    }
+
     /** Adds the distance since the last good fix while the car moves (no jumps, no standing-still drift). */
     private void countKm(Location l) {
         try {
@@ -224,6 +237,9 @@ final class CarLocation implements LocationListener {
             }
             lastFix = l;
             trip(p, add, dtMs, l.hasSpeed() ? l.getSpeed() : 0);
+            if (cur != null && l.hasSpeed() && l.getSpeed() > 1.5f && !"false".equals(p.getString("car.routes", null)))
+                Routes.add(activity, cur.optLong("start"), l.getLatitude(), l.getLongitude());
+            TripShare.tick(activity, stoppedNow(l), null); // "Trips on my phone", when it's on
             if (gpsKm - savedKm >= 0.2) {
                 savedKm = gpsKm;
                 p.edit().putString("car.gpsKm", String.valueOf(Math.round(gpsKm * 100) / 100.0)).apply();
@@ -235,7 +251,7 @@ final class CarLocation implements LocationListener {
 
     /*
      * Trip computer: a trip starts when the car moves and ends after it has stood still (or had
-     * no GPS, e.g. switched off) for 5 minutes. The trip in progress is car.trip, the last 200
+     * no GPS, e.g. switched off) for 5 minutes. The trip in progress is car.trip, the last 1,000
      * finished ones car.trips (newest first): {start, end, km, moving (ms), max (km/h)}.
      */
     private static final long TRIP_GAP_MS = 5 * 60 * 1000;
@@ -269,11 +285,13 @@ final class CarLocation implements LocationListener {
         JSONObject t = cur;
         cur = null;
         SharedPreferences.Editor ed = p.edit().putString("car.trip", "null");
-        if (t.optDouble("km") >= 0.3) {
+        boolean counts = t.optDouble("km") >= 0.3;
+        Routes.finish(activity, t.optLong("start"), counts);
+        if (counts) {
             t.put("end", t.optLong("last"));
             t.remove("last");
             JSONArray old = new JSONArray(p.getString("car.trips", "[]")), list = new JSONArray().put(t);
-            for (int i = 0; i < old.length() && list.length() < 200; i++) list.put(old.get(i));
+            for (int i = 0; i < old.length() && list.length() < 1000; i++) list.put(old.get(i));
             ed.putString("car.trips", list.toString());
         }
         ed.apply();

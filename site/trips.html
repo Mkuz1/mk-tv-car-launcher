@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>My trips · MK Launcher</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/fueltrips.js" defer></script>
+<script src="/routemap.js" defer></script>
+<script src="/trips.js" defer></script>
+<style>
+:root { --bg: #f4f5f7; --card: #fff; --ink: #14171c; --dim: #5d6673; --line: #e3e6ea; --bad: #c62828; --blue: #0a66d6; --onblue: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111419; --card: #1b1f26; --ink: #f2f4f7; --dim: #a2abb8; --line: #2c323c; --bad: #ff8a80; --blue: #7ab8ff; --onblue: #0b1c30; } }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; -webkit-text-size-adjust: 100%; }
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; } h2 { font-size: 17px; margin: 24px 0 8px; } p { margin: 0; } .dim { color: var(--dim); font-size: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 12px; }
+button, input { font: inherit; } button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--blue); font-weight: 600; cursor: pointer; }
+button.main { background: var(--blue); color: var(--onblue); border-color: var(--blue); } button:disabled { opacity: 0.4; } :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+label { display: block; font-weight: 600; margin-top: 10px; } .ck { display: flex; gap: 10px; align-items: center; font-weight: 400; margin: 14px 0; min-height: 32px; } .ck input { width: 22px; height: 22px; }
+input[type=password] { width: 100%; height: 50px; margin-top: 6px; padding: 0 14px; font-size: 18px; border-radius: 12px; border: 1px solid var(--dim); background: var(--bg); color: var(--ink); }
+.bad { color: var(--bad); } .nav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; } .nav b { font-size: 19px; } .nav button { padding: 0; font-size: 22px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 16px; } .tiles span, .tiles small { display: block; color: var(--dim); font-size: 14px; } .tiles b { font-size: 25px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.list { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); text-align: start; font-weight: 400; } .row:first-child { border-top: 0; }
+.row b { display: block; } .row > span:last-child { text-align: end; flex: 0 0 auto; }
+.more { padding: 4px 16px 16px; } .more img { width: 100%; border-radius: 12px; display: block; margin: 12px 0; background: var(--bg); } .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.kv { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+</style>
+</head>
+<body><main id="app"></main><noscript>This page needs JavaScript to unlock your trips.</noscript></body>
+</html>

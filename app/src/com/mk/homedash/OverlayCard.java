@@ -23,8 +23,9 @@ import android.widget.TextView;
 /**
  * In the MK Car Helper: the launcher's prayer alerts, travel dua and car-paper reminders as a card
  * at the top of the screen over Maps or any other app, in the launcher's own look, with an X to
- * close it. Drawn by the accessibility service (an accessibility overlay needs no extra permission).
- * Only the launcher's own requests are shown; if this can't draw, the launcher posts a notification.
+ * close it. Drawn by the accessibility service (its overlay needs no extra permission); when Android
+ * has stopped that service, as a window of the helper's own, if "Display over other apps" is allowed.
+ * Only the launcher's own requests are shown; if neither can draw, the launcher posts a notification.
  */
 final class OverlayCard {
 
@@ -36,23 +37,44 @@ final class OverlayCard {
 
     private OverlayCard() { }
 
-    /** From SplitReceiver: true if the card is (about to be) on screen. */
-    static boolean handle(Context ctx, Intent in) {
-        final AccessibilityService s = SplitService.instance;
-        if (s == null) return false;
+    // Answers to the launcher: how the card is drawn, or 0 if it can't be.
+    static final int BY_SERVICE = 1, BY_OVERLAY = 2;
+
+    /** Which way the card can be drawn now (0: none). */
+    static int way(Context ctx) {
+        if (SplitService.instance != null) return BY_SERVICE;
+        return android.os.Build.VERSION.SDK_INT >= 23 && android.provider.Settings.canDrawOverlays(ctx) ? BY_OVERLAY : 0;
+    }
+
+    /** The service is switched on in Accessibility settings, so Android may be about to connect it. */
+    static boolean serviceExpected(Context ctx) {
+        String on = android.provider.Settings.Secure.getString(ctx.getContentResolver(), "enabled_accessibility_services");
+        return on != null && on.contains(ctx.getPackageName() + "/");
+    }
+
+    /** From SplitReceiver, on the main thread: BY_SERVICE or BY_OVERLAY if the card is on screen, else 0. */
+    static int handle(Context ctx, Intent in) {
         // Only the launcher may ask: its token is a PendingIntent, whose creator Android vouches for.
         PendingIntent from = in.getParcelableExtra("from");
-        if (from == null || !MediaListener.LAUNCHER.equals(from.getCreatorPackage())) return false;
+        if (from == null || !MediaListener.LAUNCHER.equals(from.getCreatorPackage())) return 0;
+        if (in.getBooleanExtra("check", false)) return way(ctx);
         final String title = in.getStringExtra("title"), text = in.getStringExtra("text");
         final boolean prayer = "prayer".equals(in.getStringExtra("kind"));
         final int seconds = Math.max(20, Math.min(600, in.getIntExtra("seconds", 120)));
-        if (TextUtils.isEmpty(title) && TextUtils.isEmpty(text)) return false;
-        main.post(new Runnable() {
-            @Override public void run() {
-                try { show(s, title, text, prayer, seconds); } catch (Exception e) { android.util.Log.w("HomeDash", "card: " + e); }
-            }
-        });
-        return true;
+        if (TextUtils.isEmpty(title) && TextUtils.isEmpty(text)) return 0;
+        AccessibilityService s = SplitService.instance;
+        if (s != null) {
+            try { show(s, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, title, text, prayer, seconds); return BY_SERVICE; }
+            catch (Exception e) { android.util.Log.w("HomeDash", "card: " + e); }
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 23 && android.provider.Settings.canDrawOverlays(ctx)) {
+            try {
+                show(ctx.getApplicationContext(), android.os.Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                        : WindowManager.LayoutParams.TYPE_PHONE, title, text, prayer, seconds);
+                return BY_OVERLAY;
+            } catch (Exception e) { android.util.Log.w("HomeDash", "card: " + e); }
+        }
+        return 0;
     }
 
     private static int dp(Context c, float v) {
@@ -72,9 +94,28 @@ final class OverlayCard {
         }).start();
     }
 
-    private static void show(AccessibilityService s, String title, String text, boolean prayer, int seconds) {
+    private static void show(Context s, int type, String title, String text, boolean prayer, int seconds) {
         hide();
         WindowManager wm = (WindowManager) s.getSystemService(Context.WINDOW_SERVICE);
+        View card = build(s, title, text, prayer);
+        int sw = s.getResources().getDisplayMetrics().widthPixels;
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                Math.min(sw - dp(s, 40), dp(s, 720)), WindowManager.LayoutParams.WRAP_CONTENT, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp.y = dp(s, 18);
+        card.setAlpha(0f);
+        card.setTranslationY(-dp(s, 16));
+        wm.addView(card, lp);
+        card.animate().alpha(1f).translationY(0).setDuration(260).start();
+        shown = card;
+        hideLater = new Runnable() { @Override public void run() { hide(); } };
+        main.postDelayed(hideLater, seconds * 1000L);
+    }
+
+    /** The card itself. */
+    static View build(Context s, String title, String text, boolean prayer) {
         int gold = Color.rgb(244, 213, 151), ink = Color.WHITE, ink2 = Color.argb(200, 255, 255, 255);
 
         LinearLayout card = new LinearLayout(s);
@@ -114,7 +155,7 @@ final class OverlayCard {
             t2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             t2.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
             t2.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-            t2.setMaxLines(4);
+            t2.setMaxLines(8); // the whole travel dua
             t2.setEllipsize(TextUtils.TruncateAt.END);
             t2.setPadding(0, dp(s, 2), 0, 0);
             texts.addView(t2);
@@ -127,21 +168,7 @@ final class OverlayCard {
         });
         card.addView(x, new LinearLayout.LayoutParams(dp(s, 44), dp(s, 44)));
 
-        int sw = s.getResources().getDisplayMetrics().widthPixels;
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                Math.min(sw - dp(s, 40), dp(s, 720)), WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        lp.y = dp(s, 18);
-        card.setAlpha(0f);
-        card.setTranslationY(-dp(s, 16));
-        wm.addView(card, lp);
-        card.animate().alpha(1f).translationY(0).setDuration(260).start();
-        shown = card;
-        hideLater = new Runnable() { @Override public void run() { hide(); } };
-        main.postDelayed(hideLater, seconds * 1000L);
+        return card;
     }
 
     /** A round icon: a crescent for prayer times, a car for the rest. */

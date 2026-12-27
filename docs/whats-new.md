@@ -1,4 +1,11 @@
-### What's new (2.10.12)
+### What's new (2.11.0)
+
+- Car: **prayer times and the travel dua keep the launcher's style over Google Maps**, also when Android has stopped the split helper. Needs **MK Car Helper 1.5.7** (install it first), then allow it once: MK settings → While driving → Allow. Without that, the notification is now dark and gold instead of white.
+- Car: **fuel price by month.** Each month has its own price and fuel type (98, 95, 91 or diesel), and is worked out only from its own price. Fill-up litres are worked out from the price when you don't type them.
+- Car: **every trip's route on a map**, as one picture (Trips → Route).
+- Car: **Trips on my phone.** See trips, routes and monthly costs from your phone, even when the car is off. Off until you turn it on; locked with your own password before anything is sent.
+
+### 2.10.12
 
 - Car: **Home closes the split screen even when Android has stopped the split helper.** Needs **MK Car Helper 1.5.6** (install it first).
 - Car: the launcher gives memory back when the screen runs low while other apps are open, so Android has less reason to close it.

@@ -24,7 +24,7 @@ public class SplitReceiver extends BroadcastReceiver {
         Crash.install(context);
         String a = intent.getAction();
         if (OverlayCard.ACTION.equals(a)) {
-            if (OverlayCard.handle(context, intent)) setResultCode(1);
+            card(context, intent);
         } else if (OBD.equals(a)) {
             Obd.get(context).command(intent.getStringExtra("cmd"), intent.getStringExtra("arg"), intent.getStringExtra("lang"));
         } else if (CHECK.equals(a)) {
@@ -43,5 +43,27 @@ public class SplitReceiver extends BroadcastReceiver {
             if (isOrderedBroadcast()) setResultCode(r);
             if (r == DONE && intent.getBooleanExtra("pair", false)) SplitService.checkPair(intent.getBooleanExtra("ar", false));
         }
+    }
+
+    /** Draws the card; if this process has only just started, gives Android a moment to connect the service. */
+    private void card(final Context context, final Intent intent) {
+        if (OverlayCard.way(context) != 0 || !OverlayCard.serviceExpected(context)) {
+            int r = OverlayCard.handle(context, intent);
+            if (isOrderedBroadcast()) setResultCode(r);
+            return;
+        }
+        final boolean ordered = isOrderedBroadcast();
+        final PendingResult late = goAsync();
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.postDelayed(new Runnable() {
+            private int looks = 0;
+            @Override public void run() {
+                if (OverlayCard.way(context) == 0 && ++looks < 6) { h.postDelayed(this, 500); return; }
+                int r = 0;
+                try { r = OverlayCard.handle(context, intent); } catch (Exception ignored) { }
+                if (ordered) late.setResultCode(r);
+                late.finish();
+            }
+        }, 500);
     }
 }

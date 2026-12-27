@@ -104,6 +104,13 @@
       if (c === "scanBle") { window.__obd.bleScan = "scanning"; setTimeout(() => { window.__obd.ble = [{ name: "IOS-Vlink", address: "11:22:33:44:55:66", rssi: -60, obd: true }]; window.__obd.bleScan = "done"; window.onObd && window.onObd(); }, 1500); } if (c === "clear") { window.__obd.codes = []; window.__obd.mil = false; window.__obd.cleared = "ok"; setTimeout(() => window.onObd && window.onObd(), 300); } },
     safeMode: () => /safe=1/.test(location.search),
     deviceReport: () => "Launcher 2.10.12   Helper 1.5.6   Split service on   Android 9\nmemory 412 of 1874 MB free\n25 Dec 13:20:41  CLOSED BY ANDROID, other apps on screen, memory low (80)  [on 14 min, memory 96 of 1874 MB free, LOW]\n25 Dec 13:06:02  the screen was switched on  [on 0 min, memory 803 of 1874 MB free]",
+    // Trips on my phone: ?share=1 on, ?share=err storage not set up. Cards: ?card=0 not allowed.
+    shareState: () => JSON.stringify(window.__share || (window.__share = /share=/.test(location.search) ? { on: true, busy: false, at: /share=err/.test(location.search) ? 0 : Date.now() - 6 * 60000, error: /share=err/.test(location.search) ? "setup" : "", url: "https://mklnchr.pages.dev/trips#AAECAwQFBgcICQoLDA0ODw" } : { on: false })),
+    shareStart: () => { window.__share = { on: true, busy: true, at: 0, url: "https://mklnchr.pages.dev/trips#AAECAwQFBgcICQoLDA0ODw" }; setTimeout(() => { Object.assign(window.__share, { busy: false, at: Date.now() }); window.onShare(); }, 900); },
+    shareSync: () => {}, shareStop: () => { window.__share = { on: false }; window.onShare(); },
+    cardWay: () => (/card=0/.test(location.search) ? 0 : 1), checkCard: () => {}, allowCard: () => console.log("allow card"),
+    routes: () => JSON.stringify(window.__routes || {}), deleteRoute: (s) => console.log("delete route", s),
+    mapTile: (k) => setTimeout(() => window.onTile(k, window.__tile || ""), 50),
     lastProblem: () => (/problem/.test(location.search) ? "24 Dec 18:20:11  2.10.10  closed (main)\njava.lang.IllegalStateException: example\n  MainActivity.onResume:210\n  android.app.Activity.performResume:7300" : ""),
     openIn: (u, p) => { console.log('openIn', u, p); return true; },
     speedLimitChanged: () => {},
