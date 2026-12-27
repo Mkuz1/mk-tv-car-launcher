@@ -134,7 +134,7 @@ public class PrayerAlert extends BroadcastReceiver {
         // The token proves to the helper that the request is the launcher's own.
         PendingIntent from = PendingIntent.getBroadcast(ctx, 0, new Intent("com.mk.carlauncher.CARD_TOKEN").setPackage(ctx.getPackageName()),
                 PendingIntent.FLAG_IMMUTABLE);
-        return new Intent(OverlayCard.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).putExtra("from", from);
+        return new Intent(OverlayCard.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES).putExtra("from", from);
     }
 
     /** Prayer times and the travel dua are gold; reminders are grey. */

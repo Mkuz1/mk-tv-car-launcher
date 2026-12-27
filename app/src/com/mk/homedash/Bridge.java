@@ -242,7 +242,7 @@ public class Bridge {
         main.postDelayed(new Runnable() { // the first app must be up before it can be docked (slow head units)
             @Override public void run() {
                 if (helperVersion(context) < 12) { toggleSplit(context); return; } // an older helper doesn't answer
-                context.sendOrderedBroadcast(new Intent(SplitReceiver.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+                context.sendOrderedBroadcast(new Intent(SplitReceiver.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                         .addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("enter", !again).putExtra("pair", true).putExtra("ar", arabic()), null, new android.content.BroadcastReceiver() {
                     @Override public void onReceive(Context c, Intent i) {
                         int r = getResultCode();
@@ -286,6 +286,23 @@ public class Bridge {
     @JavascriptInterface
     public boolean safeMode() { return Crash.safe; }
 
+    /** Safe mode has run for a while without trouble. */
+    @JavascriptInterface
+    public void leaveSafe() { Crash.leaveSafe(context); }
+
+    /** The screen's own apps that may close other apps (its maker's cleaner is one of them), by package name. */
+    private String closers() {
+        StringBuilder b = new StringBuilder();
+        try {
+            int n = 0;
+            for (android.content.pm.PackageInfo p : context.getPackageManager().getPackagesHoldingPermissions(new String[] { "android.permission.FORCE_STOP_PACKAGES" }, 0)) {
+                if (p.packageName.equals("android") || p.packageName.startsWith("com.android.") || p.packageName.startsWith("com.google.")) continue;
+                if (n++ < 10) b.append(n == 1 ? "" : ", ").append(p.packageName);
+            }
+        } catch (Exception ignored) { }
+        return b.toString();
+    }
+
     /** Ends split screen without the helper's accessibility service (helper 14+). */
     static void closeSplitDirectly(Context context) {
         try { context.startActivity(Unsplit.intent()); } catch (Exception e) { Log.w("HomeDash", "unsplit: " + e); }
@@ -296,7 +313,10 @@ public class Bridge {
     public String deviceReport() {
         StringBuilder b = new StringBuilder("Launcher " + versionOf(context.getPackageName()) + "   Helper " + versionOf(SplitReceiver.PACKAGE)
                 + "   Split service " + (splitHelperOn() ? "on" : "OFF") + "   Cards " + (PrayerAlert.cardWay == 1 ? "service" : PrayerAlert.cardWay == 2 ? "overlay" : PrayerAlert.cardWay == 0 ? "NOTIFICATION" : "?") + "   Android " + android.os.Build.VERSION.RELEASE);
-        return b.append('\n').append(Crash.memory(context)).append(Crash.starts(context)).toString();
+        b.append('\n').append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append("   ").append(android.os.Build.DISPLAY)
+                .append('\n').append(Crash.memory(context)).append(Crash.starts(context));
+        String c = car ? closers() : "";
+        return c.isEmpty() ? b.toString() : b.append("\nCan close apps: ").append(c).toString();
     }
 
     private String versionOf(String pkg) {
@@ -427,7 +447,7 @@ public class Bridge {
 
     /** Asks the helper to press the system's split-screen action (enters split, or leaves it). */
     static void toggleSplit(Context context) {
-        context.sendBroadcast(new Intent(SplitReceiver.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()));
+        context.sendBroadcast(new Intent(SplitReceiver.ACTION).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES));
     }
 
     /** The installed helper's versionCode (0 if it isn't installed). 2+: split check, Now Playing. */
@@ -487,7 +507,7 @@ public class Bridge {
     @JavascriptInterface
     public void mediaCommand(String cmd, double value) {
         if (helperVersion(context) >= 2) {
-            context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+            context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                     .putExtra("cmd", cmd).putExtra("value", (long) value));
             String on = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
             if (on != null && on.contains(SplitReceiver.PACKAGE + "/")) return;
@@ -529,7 +549,7 @@ public class Bridge {
     @JavascriptInterface
     public void obdCommand(String cmd, String arg, String lang) {
         if (helperVersion(context) < 7) return;
-        context.sendBroadcast(new Intent(SplitReceiver.OBD).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+        context.sendBroadcast(new Intent(SplitReceiver.OBD).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 .putExtra("cmd", cmd).putExtra("arg", arg).putExtra("lang", lang));
     }
 
@@ -560,14 +580,14 @@ public class Bridge {
     /** notifs (ask for the list), nopen / ndismiss (key), nclear: passed to the helper. */
     @JavascriptInterface
     public void notifCommand(String cmd, String key) {
-        context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+        context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 .putExtra("cmd", cmd).putExtra("key", key));
     }
 
     /** Android's own notification shade (the Control Center's "Android panel"), through the helper. */
     @JavascriptInterface
     public void systemShade() {
-        context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+        context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 .putExtra("cmd", "systemshade"));
     }
 

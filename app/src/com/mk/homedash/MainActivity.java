@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
         }
         phone = "phone".equals(flavor);
         // No FLAG_KEEP_SCREEN_ON here: the screensaver must be able to start on top of Home.
-        web = makeWeb();
+        if (!car) web = makeWeb();
         if (phone) {
             // Other apps' widgets sit in a layer above the page (see AppWidgets).
             android.widget.FrameLayout root = new android.widget.FrameLayout(this);
@@ -105,11 +105,13 @@ public class MainActivity extends Activity {
             AppWidgets.instance = new AppWidgets(this, web, layer);
             edgeToEdge();
             fitOrientation();
+        } else if (car) {
+            openPage(0);
         } else {
             setContentView(web);
             hideSystemUi();
         }
-        web.requestFocus();
+        if (web != null) web.requestFocus();
         if (car || phone) {
             location = new CarLocation(this);
             location.start();
@@ -153,8 +155,23 @@ public class MainActivity extends Activity {
         old.destroy();
     }
 
-    private void newPage() {
-        if (web != null || isFinishing() || isDestroyed()) return;
+    private void newPage() { openPage(0); }
+
+    private boolean waiting; // for the web data of the copy that was closed before (WebLock)
+
+    private void openPage(final int looks) {
+        if (web != null || isFinishing() || isDestroyed() || (waiting && looks == 0)) return;
+        waiting = !WebLock.ready(this, looks >= 24);
+        if (waiting) {
+            if (looks == 0) { setContentView(new View(this)); hideSystemUi(); }
+            getWindow().getDecorView().postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (!started) { waiting = false; return; } // other apps are in front now: onStart opens it
+                    openPage(looks + 1);
+                }
+            }, 250);
+            return;
+        }
         web = makeWeb();
         setContentView(web);
         hideSystemUi();
@@ -292,7 +309,7 @@ public class MainActivity extends Activity {
         // Not narrower, but a docked app may still sit beside Home: helper 1.1+ looks for the
         // split-screen divider itself.
         if (Bridge.helperVersion(this) >= 2) {
-            sendBroadcast(new Intent(SplitReceiver.CHECK).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()));
+            sendBroadcast(new Intent(SplitReceiver.CHECK).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES));
         }
     }
 
@@ -317,7 +334,7 @@ public class MainActivity extends Activity {
 
     /** Helper 13+: closes a split if there is one, and comes back Home. It ignores this while already doing so. */
     private void askClose() {
-        sendBroadcast(new Intent(SplitReceiver.CHECK).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+        sendBroadcast(new Intent(SplitReceiver.CHECK).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND));
         if (insisting || Bridge.helperVersion(this) < 14 || !inSplit()) return;
         insisting = true;

@@ -1,4 +1,10 @@
-### What's new (2.11.0)
+### What's new (2.11.1)
+
+- Car: **no more safe mode after every start.** Being closed by the head unit no longer counts as an error, and safe mode ends by itself after 2 quiet minutes.
+- Car: fixed a crash when the launcher was opened again right after being closed.
+- Car: MK settings → About now shows more about what closes the launcher or **MK Car Helper** (1.5.8).
+
+### 2.11.0
 
 - Car: **prayer times and the travel dua keep the launcher's style over Google Maps**, also when Android has stopped the split helper. Needs **MK Car Helper 1.5.7** (install it first), then allow it once: MK settings → While driving → Allow. Without that, the notification is now dark and gold instead of white.
 - Car: **fuel price by month.** Each month has its own price and fuel type (98, 95, 91 or diesel), and is worked out only from its own price. Fill-up litres are worked out from the price when you don't type them.

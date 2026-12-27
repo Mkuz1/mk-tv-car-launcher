@@ -82,7 +82,8 @@
       shNow: "Send now", shNew: "Change password", shStop: "Turn off and delete", shSure: "Tap again to delete the online copy", shGone: "The online copy will be deleted when the car has internet", shForgot: "Forgot the password? Choose a new one here. The code stays the same.",
       shErr: { offline: "No internet now. It will be sent later.", setup: "The website's storage isn't switched on yet.", refused: "The website refused the update. Turn this off and on again.", failed: "Couldn't send. The car will try again." },
       shRoutes: "Keep each trip's route", shRoutesHint: "The way of every trip, drawn on a map. Kept for 13 months, on this screen and in your locked online copy.",
-      safeMode: "Safe mode: the launcher restarted several times, so the map and car readings are off. The reason is in MK settings, About.",
+      safeMode: "Safe mode: the launcher had several errors, so the map and car readings are off for 2 minutes. The reason is in MK settings, About.",
+      abKill: "Something on this screen keeps closing the launcher or MK Car Helper. In the screen's own settings, look for background apps, auto clean or memory clean, and allow both apps.",
       abErr: "Launcher report", abErrHelper: "MK Car Helper report", abErrHint: "Kept on this screen only. Take a photo of it to get help.",
       trNow: "This trip", trNone: "No trips yet. They're counted from the GPS as you drive: a trip ends after the car stands still for 5 minutes.",
       trToday: "Today", trMonth: "This month", trLast: "Recent trips", trClear: "Clear history", trCleared: "Trip history cleared",
@@ -203,7 +204,8 @@
       shNow: "أرسل الآن", shNew: "تغيير كلمة المرور", shStop: "إيقاف وحذف", shSure: "اضغط مرة أخرى لحذف النسخة من الإنترنت", shGone: "ستُحذف النسخة من الإنترنت عند توفر الاتصال", shForgot: "نسيت كلمة المرور؟ اختر كلمة جديدة هنا. يبقى الرمز كما هو.",
       shErr: { offline: "لا يوجد إنترنت الآن. ستُرسل لاحقًا.", setup: "لم يُفعّل التخزين في الموقع بعد.", refused: "رفض الموقع التحديث. أوقف هذه الميزة ثم شغّلها من جديد.", failed: "تعذر الإرسال. ستحاول السيارة مرة أخرى." },
       shRoutes: "حفظ مسار كل رحلة", shRoutesHint: "مسار كل رحلة مرسومًا على الخريطة. يُحفظ 13 شهرًا على هذه الشاشة وفي نسختك المقفلة على الإنترنت.",
-      safeMode: "الوضع الآمن: أُعيد تشغيل اللانشر عدة مرات، لذلك أُوقفت الخريطة وقراءات السيارة. السبب في إعدادات MK، حول.",
+      safeMode: "الوضع الآمن: حدثت عدة أخطاء في اللانشر، لذلك أُوقفت الخريطة وقراءات السيارة لدقيقتين. السبب في إعدادات MK، حول.",
+      abKill: "شيء في هذه الشاشة يغلق اللانشر أو MK Car Helper باستمرار. ابحث في إعدادات الشاشة نفسها عن تطبيقات الخلفية أو التنظيف التلقائي أو تنظيف الذاكرة، واسمح للتطبيقين.",
       abErr: "تقرير اللانشر", abErrHelper: "تقرير MK Car Helper", abErrHint: "محفوظة على هذه الشاشة فقط. صوّرها للحصول على المساعدة.",
       trNow: "هذه الرحلة", trNone: "لا توجد رحلات بعد. تُحسب من GPS أثناء القيادة، وتنتهي الرحلة بعد توقف السيارة 5 دقائق.",
       trToday: "اليوم", trMonth: "هذا الشهر", trLast: "الرحلات الأخيرة", trClear: "مسح السجل", trCleared: "تم مسح سجل الرحلات",
@@ -2325,6 +2327,12 @@
     }
     $("csBody").innerHTML = h;
   }
+  // Two quiet minutes in safe mode: everything back on, once nothing is open.
+  if (SAFE) setTimeout(function back() {
+    if (paused || has("cset-open") || has("obd-open") || has("cc-open")) return setTimeout(back, 20000);
+    try { TV.leaveSafe(); } catch (e) { return; }
+    if (!TV.safeMode()) location.reload();
+  }, 120000);
   let shArmed = 0;
   const shareState = () => { try { return JSON.parse(TV.shareState()); } catch (e) { return {}; } };
   const helperCode = () => { try { return JSON.parse(TV.mediaAccess()).helper || 0; } catch (e) { return 0; } };
@@ -2357,7 +2365,8 @@
     try { help = JSON.parse(TV.obdState()).crash || ""; } catch (e) {}
     const box = (n, t) => (t ? `<div class="cs-h">${escapeHtml(n)}</div><pre class="ab-err" dir="ltr">${escapeHtml(t)}</pre>` : "");
     try { own = ("" + (own ? own + "\n\n" : "") + (TV.deviceReport ? TV.deviceReport() : "")).trim(); } catch (e) {}
-    return own || help ? box(T("abErr"), own) + box(T("abErrHelper"), help) + `<p class="ob-hint">${escapeHtml(T("abErrHint"))}</p>` : "";
+    const killed = ((own + "\n" + help).match(/CLOSED BY ANDROID, (Home on screen|just started)|FORCE-STOPPED/g) || []).length > 1;
+    return own || help ? (killed ? `<p class="sh-er">${escapeHtml(T("abKill"))}</p>` : "") + box(T("abErr"), own) + box(T("abErrHelper"), help) + `<p class="ob-hint">${escapeHtml(T("abErrHint"))}</p>` : "";
   }
   // A typed number: Arabic digits and either decimal mark.
   const digits = (t) => String(t || "").replace(/[\u0660-\u0669]/g, (c) => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, (c) => c.charCodeAt(0) - 0x6F0).replace(/[,\u066B]/, ".").replace(/[^\d.]/g, "");

@@ -24,12 +24,14 @@ public class SplitService extends AccessibilityService {
     protected void onServiceConnected() {
         Crash.install(this);
         instance = this;
+        Crash.service(this, true);
         Obd.get(this).autostart(); // car health: reconnect to the OBD adapter chosen before
     }
 
     @Override
     public boolean onUnbind(android.content.Intent intent) {
         instance = null;
+        Crash.service(this, false);
         return super.onUnbind(intent);
     }
 
