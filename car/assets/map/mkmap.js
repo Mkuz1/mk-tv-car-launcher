@@ -147,7 +147,7 @@
       clearInterval(tween);
       const from = Object.assign({}, shown, { zoom }), t0 = performance.now(), turn = ((to.dir - from.dir) % 360 + 540) % 360 - 180;
       const step = () => {
-        const k = Math.min(1, (performance.now() - t0) / ms), a = performance.now();
+        const k = ms > 0 ? Math.min(1, (performance.now() - t0) / ms) : 1, a = performance.now();
         shown = { lat: from.lat + (to.lat - from.lat) * k, lon: from.lon + (to.lon - from.lon) * k, dir: (from.dir + turn * Math.min(1, k * 1.6) + 360) % 360 };
         if (follow) zoom = from.zoom + (to.zoom - from.zoom) * k;
         set("car", [pt(shown.lon, shown.lat, { dir: shown.dir })]);

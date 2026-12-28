@@ -1900,10 +1900,10 @@
   function ownEnd() {
     own.route = own.dest = null; own.req++;
     store.set("car.mkNav", null);
-    if (own.map) { own.map.route([]); own.map.pins([]); own.map.move(carPos(), { force: true }); }
     document.body.classList.remove("navigating");
     $("nvTop").hidden = $("nvBot").hidden = true;
     $("nvIcon").innerHTML = $("nvThen").innerHTML = "";
+    if (own.map) { own.map.route([]); own.map.pins([]); own.map.move(carPos(), { force: true }); }
   }
   const placeName = (q) => q.name || (lang === "ar" ? q.ar || q.n : q.n || q.ar) || "";
   const placeKind = (q) => T("mkKinds")[q.k] || (q.k && lang !== "ar" ? String(q.k).replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase()) : "");
