@@ -59,7 +59,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 ## Open items
 
 - 2.13.0 to confirm on the car: next/previous with the music app used there. (Traffic with a real TomTom key: confirmed 2026-12-28.)
-- 2.13.1 to confirm on the car: the map is there at once after another app, and splits still stay open (the launcher now keeps its page longer when memory is low).
+- 2.13.1 on the car: live map confirmed by Mohamad 2026-12-28 (helper 1.5.10 installed too). Still to confirm: traffic on the route with the real TomTom key, and splits still stay open (the launcher now keeps its page longer when memory is low).
 - 2.12.0: own map confirmed working on the car (Mohamad, 2026-12-28). Downloaded areas not tried there yet.
 - Refresh the offline areas now and then (Actions → Offline maps → Run workflow); cars are then offered "Update".
 - Find what closes the launcher and helper at switch-on: needs a photo of About on 2.11.1 ("Can close apps", "FORCE-STOPPED"). The split service was OFF in the photos; it must be switched on again in Accessibility.
