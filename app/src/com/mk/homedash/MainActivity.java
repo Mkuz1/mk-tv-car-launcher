@@ -149,7 +149,8 @@ public class MainActivity extends Activity {
         super.onTrimMemory(level);
         if (!car || level < 5 || level == TRIM_MEMORY_UI_HIDDEN || level == TRIM_MEMORY_BACKGROUND) return;
         Crash.state(this, (started ? "Home on screen" : "other apps on screen") + ", memory low (" + level + ")");
-        if (started || web == null || level < TRIM_MEMORY_MODERATE) return;
+        if (started || web == null || level < TRIM_MEMORY_COMPLETE) return; // the last call only: a page made again loads its map again
+        if (getSharedPreferences("home", MODE_PRIVATE).getString("car.mkNav", "null").length() > 4) return; // on the way somewhere: the route stays
         WebView old = web;
         web = null;
         setContentView(new View(this));

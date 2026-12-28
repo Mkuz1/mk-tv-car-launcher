@@ -118,7 +118,7 @@
       mkFind: "Search", mkFindAsk: "Search for a place or street", mkNone: "Nothing found. Check the name, or connect to the internet.", mkWait: "Searching…", mkRouting: "Finding the route…", mkNoRoute: "No route online. Download the area in MK settings → Map to get one without internet", mkGo: "Go", mkSave: "Save", mkSaved: "Saved to your places", mkPoint: "Place on the map", mkNet: "No internet here. Tap to download the map", mkFail: "This screen can't run the MK map, so the Google map is back", mkThen: "Then", mkOff: "offline", mkSaveAs: "Name for this place",
       mkKinds: { mosque: "Mosque", worship: "Place of worship", fuel: "Petrol station", road: "Street", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", hospital: "Hospital", clinic: "Clinic", pharmacy: "Pharmacy", mall: "Mall", hotel: "Hotel", school: "School", bank: "Bank", supermarket: "Supermarket", parking: "Parking", city: "City", town: "Town", suburb: "Area", neighbourhood: "Area", village: "Village", building: "Building", airport: "Airport", beach: "Beach", park: "Park", charging: "Charging station", charging_station: "Charging station", police: "Police", station: "Station", bus_station: "Bus station", university: "University", attraction: "Attraction", car_repair: "Car repair", company: "Company", clothes: "Clothes", convenience: "Grocery" },
       plApp: "Navigate with", plGoogle: "Google Maps", plWaze: "Waze", noWaze: "Waze isn't installed", plEdit: "Edit places",
-      dlLock: "Lock settings while driving", dlHint: "Above 10 km/h: no app menus, moving or removing apps, settings or edits. Everything works again when the car stops.",
+      dlLock: "Lock settings while driving", dlHint: "Above 10 km/h: no app menus, moving or removing apps, settings or edits. The map, its search and your places always work. Everything works again when the car stops.",
       dlOn: "On", dlOff: "Off", notWhileDriving: "Not while driving",
       obdTitle: "Car status", obSpeed: "Speed", obRpm: "Engine RPM", obCoolant: "Engine temp", obOil: "Oil temp", obBattery: "Battery",
       obFuel: "Fuel", obLoad: "Engine load", obIntake: "Intake air", obAmbient: "Outside air", obThrottle: "Throttle", obRuntime: "Engine on",
@@ -247,7 +247,7 @@
       mkFind: "بحث", mkFindAsk: "ابحث عن مكان أو شارع", mkNone: "لا توجد نتائج. تحقق من الاسم أو اتصل بالإنترنت.", mkWait: "جارٍ البحث…", mkRouting: "جارٍ حساب المسار…", mkNoRoute: "تعذّر حساب المسار عبر الإنترنت. حمّل المنطقة من إعدادات MK ← الخريطة ليعمل بدونه", mkGo: "انطلق", mkSave: "حفظ", mkSaved: "حُفظ في أماكنك", mkPoint: "مكان على الخريطة", mkNet: "لا يوجد إنترنت هنا. اضغط لتحميل الخريطة", mkFail: "هذه الشاشة لا تستطيع تشغيل خريطة MK، لذلك عادت خريطة Google", mkThen: "ثم", mkOff: "بدون إنترنت", mkSaveAs: "اسم هذا المكان",
       mkKinds: { mosque: "مسجد", worship: "دار عبادة", fuel: "محطة وقود", road: "شارع", restaurant: "مطعم", cafe: "مقهى", fast_food: "وجبات سريعة", hospital: "مستشفى", clinic: "عيادة", pharmacy: "صيدلية", mall: "مركز تسوق", hotel: "فندق", school: "مدرسة", bank: "بنك", supermarket: "سوبرماركت", parking: "موقف سيارات", city: "مدينة", town: "مدينة", suburb: "منطقة", neighbourhood: "منطقة", village: "قرية", building: "مبنى", airport: "مطار", beach: "شاطئ", park: "حديقة", charging: "محطة شحن", charging_station: "محطة شحن", police: "شرطة", station: "محطة", bus_station: "محطة حافلات", university: "جامعة", attraction: "معلم سياحي", car_repair: "تصليح سيارات", company: "شركة", clothes: "ملابس", convenience: "بقالة" },
       plApp: "التوجيه عبر", plGoogle: "خرائط Google", plWaze: "Waze", noWaze: "تطبيق Waze غير مثبّت", plEdit: "تعديل الأماكن",
-      dlLock: "قفل الإعدادات أثناء القيادة", dlHint: "فوق 10 كم/س: لا قوائم للتطبيقات ولا نقل أو حذف ولا إعدادات أو تعديل. يعود كل شيء عند توقف السيارة.",
+      dlLock: "قفل الإعدادات أثناء القيادة", dlHint: "فوق 10 كم/س: لا قوائم للتطبيقات ولا نقل أو حذف ولا إعدادات أو تعديل. الخريطة والبحث وأماكنك تعمل دائمًا. يعود كل شيء عند توقف السيارة.",
       dlOn: "يعمل", dlOff: "متوقف", notWhileDriving: "غير متاح أثناء القيادة",
       obdTitle: "حالة السيارة", obSpeed: "السرعة", obRpm: "دورات المحرك", obCoolant: "حرارة المحرك", obOil: "حرارة الزيت", obBattery: "البطارية",
       obFuel: "الوقود", obLoad: "حمل المحرك", obIntake: "هواء السحب", obAmbient: "حرارة الجو", obThrottle: "دواسة الوقود", obRuntime: "منذ تشغيل المحرك",
@@ -1366,9 +1366,7 @@
     const mk = ownOn();
     if (f === "qibla" || f === "places" || (!mk && f !== "home" && f !== "work")) return;
     const saved = favs()[f];
-    if (mk && saved && (f === "mosque" || f === "fuel")) { // the nearest ones, also while driving
-      if (kmhNow() >= 10 && store.get("car.driveLock", true) !== false) return ownThen(() => ownNear(f));
-    } else if (lockedNow()) return;
+    if (!mk && lockedNow()) return; // the own map and its buttons also work while driving (the owner's choice)
     const actions = [];
     if (mk) {
       if (f === "mosque" || f === "fuel") actions.push([T("mkNearest"), b.querySelector("svg").outerHTML, () => { closePop(); ownThen(() => ownNear(f)); }]);
@@ -1801,7 +1799,7 @@
     const d = nav.leg.end_location;
     maps(`google.navigation:q=${d.lat()},${d.lng()}`);
   });
-  addEventListener("online", () => { if (own.map) own.map.again(); if (screen === 1) showMap(true); });
+  addEventListener("online", () => { if (own.map) { own.map.again(); showMap(); } else if (screen === 1) showMap(true); });
   $("dvCenter").addEventListener("click", () => { if (ownReady()) { ownClose(); return own.map.follow(); } mapS.heading = 0; showMap(true); });
   const openGoogle = () => { let ok = false; try { ok = TV.openMaps(`geo:${near()}`); } catch (e) {} if (!ok) toast(T("noMaps")); };
   $("dvTap").addEventListener("click", openGoogle);
@@ -1846,11 +1844,11 @@
             // Closed in the middle of a trip (some screens close apps): on with it.
             trafficShow();
             const last = store.get("car.mkNav", null);
-            if (last && Date.now() - last.at < 3 * 3600000 && distM(carPos(), last.dest) > 150) ownGo(last.dest);
+            if (last && Date.now() - last.at < 3 * 3600000 && distM(carPos(), last.dest) > 150) ownGo(last.dest, true);
             showMap(true);
           },
           onFollow(b) { document.body.classList.toggle("mkfree", !b); },
-          onTap(q) { if (!q) return ownFor ? undefined : ownClose(); if (lockedNow()) return; ownPlace(q); },
+          onTap(q) { if (!q) return ownFor ? undefined : ownClose(); ownPlace(q); },
           onTraffic: trafficError,
           onMissing() { $("mkNote").textContent = T("mkNet"); $("mkNote").hidden = false; },
           room: () => ({ top: own.route ? 120 : 40, bottom: 110, right: 100, left: $("mkPanel").hidden ? 40 : Math.min(500, $("dvMap").offsetWidth * 0.55) }) });
@@ -1898,8 +1896,8 @@
       .then((o) => { if (o.code !== "Ok") return roads(); if (!over) { over = true; window.onRoute(req, { osrm: o }); } })
       .catch(roads);
   }
-  function ownGo(q) {
-    setScreen(1);
+  function ownGo(q, stay) {
+    if (!stay) setScreen(1);
     ownClose();
     if (own.route) ownEnd();
     own.dest = { lat: q.lat, lon: q.lon, n: placeName(q) };
@@ -1973,7 +1971,6 @@
   // Choose the place for a button (home, work, mosque, fuel) or for the Places list: by name, or
   // with the finger on the map. The place's card then has "Save as …".
   function ownPick(f, byName) {
-    if (lockedNow()) return;
     ownThen(() => {
       if (byName) return askText(T("mkFindAsk"), "", (s) => { if (s) ownFind(s, f); });
       ownClose();
@@ -1990,7 +1987,6 @@
   const ownNear = (k) => { ownFor = null; ownAsk(T(k), "", k, k); };
   function ownFind(q, fav) {
     if (q) { ownAsk(q, q, "", "pin"); ownFor = fav || null; return; }
-    if (lockedNow()) return;
     askText(T("mkFindAsk"), "", (s) => { if (s) ownFind(s); });
   }
   function ownPlace(q) {
@@ -2029,9 +2025,8 @@
     }
     if (!ownAt) return;
     if (a === "go") return ownGo(ownAt);
-    if (a === "saveAs") { if (!lockedNow()) ownSave(b.dataset.f, ownAt); return; }
+    if (a === "saveAs") { return ownSave(b.dataset.f, ownAt); }
     if (a === "save") {
-      if (lockedNow()) return;
       const list = ownAt.k === "mosque" ? ["places", "mosque", "home", "work"] : ownAt.k === "fuel" ? ["places", "fuel", "home", "work"] : ["home", "work", "places"];
       const el = $("mkPanel").querySelector(".mk-acts");
       el.className = "mk-acts many";
@@ -2115,6 +2110,8 @@
     if (mapBusy && !b && own.map) own.map.again(); // an area has arrived
     mapBusy = b;
   };
+  // Ready before its page is opened for the first time.
+  setTimeout(function first() { if (!ownOn() || own.state) return; if (paused || document.hidden) return void setTimeout(first, 5000); showMap(); }, 7000);
   if (!SAFE) setTimeout(() => { try { TV.mapResume(); } catch (e) {} }, 15000);
   // The key, pasted on the phone (File Transfer → Car settings), arrives here.
   window.onMapsKey = (k) => { store.set("car.mapsKey", k || ""); location.reload(); };
@@ -2222,7 +2219,9 @@
   $("mdTitle").addEventListener("click", () => cmd("open"));
   let tickN = 0;
   setInterval(() => {
-    if (paused || screen !== 1) return;
+    if (paused) return;
+    // The own map stays live behind the first page too: where the car is, its route and its traffic.
+    if (screen !== 1) { if (own.state && ++tickN % 2 === 0) showMap(); return; }
     renderProgress();
     renderSpeed();
     renderTrip();
@@ -2587,7 +2586,7 @@
   const openStore = (p) => { try { TV.openStore(p); } catch (e) { try { TV.openUrl("https://play.google.com/store/apps/details?id=" + p); } catch (e2) {} } };
   let csTab = "speed";
   // Read-only tabs that can open while driving.
-  const DRIVE_OK = ["about"];
+  const DRIVE_OK = ["about", "places", "map"];
   function openSettings(tab) {
     if (tab === "trips") return openObd("trip"); // one list for GPS and car trips
     if (!DRIVE_OK.includes(tab) && lockedNow()) return;
@@ -3826,6 +3825,7 @@
     checkCarLocation();
     tick();
     showDhikr(false);
+    if (screen !== 1 && own.state) showMap();
     if (screen === 1) { showMap(); try { TV.mediaCommand("state", 0); } catch (e) {} }
   };
 

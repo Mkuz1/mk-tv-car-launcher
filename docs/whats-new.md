@@ -1,4 +1,9 @@
-### What's new (2.13.0)
+### What's new (2.13.1)
+
+- Car: **the map stays live** when you're on the first page or in another app: it follows the car and your route, so it doesn't load again when you come back.
+- Car: **Home, Work, search and saved places also work while driving.** Other settings stay locked above 10 km/h.
+
+### 2.13.0
 
 - Car: **full screen map.** The button on the map opens it over the whole screen, like an app; it's also in Apps as **MK map**. Back or Home closes it.
 - Car: **Home, Work, Mosque, Petrol and Places come from the launcher's own map** (OpenStreetMap). Search or tap a place, save it to the button, and one tap navigates there. No Google.

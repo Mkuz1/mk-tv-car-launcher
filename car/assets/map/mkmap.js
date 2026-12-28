@@ -223,7 +223,13 @@
       // The address of the traffic pictures ("" for none); called again, it gets fresh ones.
       traffic(url) { if (url && url === roadsUrl) stamp = Date.now(); roadsUrl = url || ""; traffic(); },
       // Squares that couldn't be had (no internet) are asked for again.
-      again() { if (dead || !ready) return; missing = 0; const s = map.getSource("omt"); if (s) s.setTiles(["mk://t/{z}/{x}/{y}"]); },
+      // Only those: the rest of the map stays as it is.
+      again() {
+        if (dead || !ready) return;
+        missing = 0;
+        const c = map.style && map.style.sourceCaches.omt;
+        if (c) for (const id of Object.keys(c._tiles)) if (c._tiles[id].state === "errored") c._reloadTile(id, "reloading");
+      },
       get missing() { return missing > 0; },
       size() {
         const e = map.getContainer(), s = e.clientWidth + "x" + e.clientHeight;

@@ -107,6 +107,25 @@ final class OwnMap {
         throw new IOException("no map here without internet");
     }
 
+    private static double warmLat, warmLon;
+    private static volatile boolean warming;
+
+    /** While other apps are on screen: has the squares around the car ready in the store (every 700 m). */
+    static void warm(final Context c, final double lat, final double lon) {
+        if (warming || Math.hypot((lat - warmLat) * 110540, (lon - warmLon) * 111320 * Math.cos(Math.toRadians(lat))) < 700) return;
+        if ("\"google\"".equals(c.getSharedPreferences("home", Context.MODE_PRIVATE).getString("car.mapSrc", ""))) return;
+        warming = true; warmLat = lat; warmLon = lon;
+        new Thread(new Runnable() { @Override public void run() {
+            try {
+                int n = 1 << 14, x = (int) Math.floor((lon + 180) / 360 * n);
+                double r = Math.toRadians(lat);
+                int y = (int) Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+                for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) tile(c, 14, x + i, y + j);
+            } catch (Exception e) { warmLat = 0; } // no internet: again with the next fix
+            finally { warming = false; }
+        } }).start();
+    }
+
     private static String template; // where today's online map is
     private static long templateAt;
 
