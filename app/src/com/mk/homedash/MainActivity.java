@@ -216,6 +216,7 @@ public class MainActivity extends Activity {
         super.onStart();
         started = true;
         if (car) Crash.state(this, "Home on screen");
+        if (car && location != null) location.away(false);
         if (car && web == null) newPage();
         if (phone && AppWidgets.instance != null) AppWidgets.instance.start();
         if (car && web != null) {
@@ -230,6 +231,7 @@ public class MainActivity extends Activity {
     protected void onStop() {
         started = false;
         if (car) Crash.state(this, "other apps on screen");
+        if (car && location != null && !isFinishing()) location.away(true);
         if (phone && AppWidgets.instance != null) AppWidgets.instance.stop();
         // Car: the page (and its live map) sleeps while other apps are on screen, leaving the head
         // unit's memory and processor to them, so Android doesn't close one of a split pair.

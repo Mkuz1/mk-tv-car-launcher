@@ -56,6 +56,7 @@ public class MediaListener extends NotificationListenerService {
         Crash.install(this);
         Obd.get(this).autostart(); // car health: reconnect to the OBD adapter chosen before
         instance = this;
+        Fixes.again(this);
         try {
             msm = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
             ComponentName me = new ComponentName(this, MediaListener.class);
@@ -140,6 +141,7 @@ public class MediaListener extends NotificationListenerService {
     @Override
     public void onListenerDisconnected() {
         instance = null;
+        Fixes.set(this, false);
         try { if (msm != null) msm.removeOnActiveSessionsChangedListener(sessions); } catch (Exception ignored) { }
         setCurrent(null);
     }

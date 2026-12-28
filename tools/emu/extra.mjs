@@ -49,7 +49,7 @@ await click('#screenDots [data-s="1"]'); await sleep(300); m = await map(); chec
 await ev("window.__mark = 1"); sh("adb shell am start -n com.mk.testplayer/.Player --es mode skip"); await sleep(3000);
 await fix(25.2600, 55.3300); await sleep(6000); console.log("trim", sh(`adb shell am send-trim-memory ${P} MODERATE`)); await sleep(1500);
 console.log("squares kept ready", sh(`adb shell ls /data/data/${P}/cache/map | grep -c ^14_`));
-m = await map(); console.log("asleep behind the other app:", JSON.stringify(m));
+m = await map(); check("moved on behind the other app", Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles, JSON.stringify(m)); console.log(sh("adb logcat -d -s HomeDash chromium | tail -8"));
 front(); let t0 = Date.now(), took = -1; while (Date.now() - t0 < 12000) { m = await map(); if (Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles && m.drawn > 50) { took = Date.now() - t0; break; } await sleep(150); }
 check("still the same map after another app", await ev("window.__mark") === 1 && m.styles === styles, JSON.stringify(m)); check("drawn when back", took >= 0 && took < 2000, took + " ms"); await click('#screenDots [data-s="1"]'); await sleep(700); shot("m-back");
 // The buttons at 60 km/h

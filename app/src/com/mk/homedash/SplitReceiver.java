@@ -32,6 +32,7 @@ public class SplitReceiver extends BroadcastReceiver {
         } else if (MEDIA.equals(a)) {
             String cmd = intent.getStringExtra("cmd");
             if ("systemshade".equals(cmd)) { SplitService.systemShade(); return; }
+            if ("fixes".equals(cmd)) { Fixes.want(context, intent.getBooleanExtra("on", false)); return; }
             MediaListener m = MediaListener.instance;
             if (m == null) { // Android hasn't connected it (after an update): ask for it, and press the media key meanwhile
                 if (android.os.Build.VERSION.SDK_INT >= 24) try { android.service.notification.NotificationListenerService.requestRebind(new android.content.ComponentName(context, MediaListener.class)); } catch (Exception ignored) { }
