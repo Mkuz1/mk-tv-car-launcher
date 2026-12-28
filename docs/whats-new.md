@@ -1,6 +1,7 @@
 ### What's new (2.13.1)
 
 - Car: **the map stays live** when you're on the first page or in another app: it follows the car and your route, so it doesn't load again when you come back.
+- Car: **navigation counts live traffic** (with your TomTom key): the quickest way now, slow parts in yellow, orange and red on the route, the delay, and an arrival time that includes it, checked again every 3 minutes.
 - Car: **Home, Work, search and saved places also work while driving.** Other settings stay locked above 10 km/h.
 
 ### 2.13.0

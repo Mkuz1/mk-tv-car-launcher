@@ -1175,3 +1175,6 @@ body.mapfull .dv-bar { left: 50%; right: auto; width: calc(100% - 28px); max-wid
 .mk-acts.many { flex-wrap: wrap; }
 .mk-acts.many button { flex: 1 1 40%; }
 body.mkmap #nvApp { display: none; }
+.nv-eta small i { font-style: normal; font-weight: 700; color: #7ddf9a; }
+.nv-eta small i.slow { color: #ffc44d; }
+.nv-eta small i.bad { color: #ff8a80; }

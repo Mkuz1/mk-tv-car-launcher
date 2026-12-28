@@ -113,7 +113,7 @@
       csMap: "Map", mpSrc: "Map on the second page", mpMk: "MK map", mpGoogle: "Google map", mpAreas: "Maps without internet", mpHint: "Downloaded areas give the map, search and routes without internet. Use Wi-Fi: the files are large.", mpGet: "Download", mpStop: "Stop", mpDel: "Delete", mpNew: "Update",
       mpHave: "On this screen", mpNoList: "Connect to the internet once to see the areas.", mpErr: "The download stopped. Check the internet and try again; it goes on from where it was.", mpSpace: "Not enough free space on this screen.", mpCredit: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap · routes: OSRM, BRouter · search: Photon. Live traffic: TomTom, with your key.",
       mkNearest: "Nearest ones", mkPickFind: "Search the map", mkPickMap: "Choose on the map", mkPickFor: (x) => `Choose the place for ${x}`, mkPickHow: "Tap a place on the map, or hold your finger on any point.", mkSaveFor: (x, list) => (list ? "Save to Places" : `Save as ${x}`), mkCleared: (x) => `${x} cleared`, mkAddPlace: "Add a place", mkButtons: "Buttons under the map", mkNotSet: "Not set",
-      trTitle: "Live traffic", trHow: "Needs your own free TomTom key: make an account at developer.tomtom.com and copy the key. Easiest from your phone: Control Center → File Transfer → Car settings.", trHave: "On, from TomTom, when there's internet. The traffic light button on the map shows or hides it.", trEnter: "Enter the key", trCheck: "Checking the key…", trOn: "Traffic is on", trOff: "Traffic is off", trBadKey: "TomTom didn't accept the traffic key", trLimit: "The free TomTom traffic for now is used up", trNoNet: "Couldn't reach TomTom. Connect to the internet and try again",
+      trTitle: "Live traffic", trHow: "Needs your own free TomTom key: make an account at developer.tomtom.com and copy the key. Easiest from your phone: Control Center → File Transfer → Car settings.", trHave: "On, from TomTom, when there's internet. While navigating, the route and arrival time count the traffic too. The traffic light button on the map turns it on or off.", trEnter: "Enter the key", trCheck: "Checking the key…", trOn: "Traffic is on", trOff: "Traffic is off", trLate: (m) => `+${m} min traffic`, trClear: "no delays", trNoRoute: "Your TomTom key has no routes: arrival time is without traffic. Allow Routing API for it at developer.tomtom.com", trBadKey: "TomTom didn't accept the traffic key", trLimit: "The free TomTom traffic for now is used up", trNoNet: "Couldn't reach TomTom. Connect to the internet and try again",
       noNext: (x) => `${x} has no next right now`, noPrev: (x) => `${x} has no previous right now`,
       mkFind: "Search", mkFindAsk: "Search for a place or street", mkNone: "Nothing found. Check the name, or connect to the internet.", mkWait: "Searching…", mkRouting: "Finding the route…", mkNoRoute: "No route online. Download the area in MK settings → Map to get one without internet", mkGo: "Go", mkSave: "Save", mkSaved: "Saved to your places", mkPoint: "Place on the map", mkNet: "No internet here. Tap to download the map", mkFail: "This screen can't run the MK map, so the Google map is back", mkThen: "Then", mkOff: "offline", mkSaveAs: "Name for this place",
       mkKinds: { mosque: "Mosque", worship: "Place of worship", fuel: "Petrol station", road: "Street", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", hospital: "Hospital", clinic: "Clinic", pharmacy: "Pharmacy", mall: "Mall", hotel: "Hotel", school: "School", bank: "Bank", supermarket: "Supermarket", parking: "Parking", city: "City", town: "Town", suburb: "Area", neighbourhood: "Area", village: "Village", building: "Building", airport: "Airport", beach: "Beach", park: "Park", charging: "Charging station", charging_station: "Charging station", police: "Police", station: "Station", bus_station: "Bus station", university: "University", attraction: "Attraction", car_repair: "Car repair", company: "Company", clothes: "Clothes", convenience: "Grocery" },
@@ -242,7 +242,7 @@
       csMap: "الخريطة", mpSrc: "الخريطة في الصفحة الثانية", mpMk: "خريطة MK", mpGoogle: "خريطة Google", mpAreas: "خرائط بدون إنترنت", mpHint: "المناطق المحمّلة تعطيك الخريطة والبحث والمسارات بدون إنترنت. استخدم Wi-Fi لأن الملفات كبيرة.", mpGet: "تحميل", mpStop: "إيقاف", mpDel: "حذف", mpNew: "تحديث",
       mpHave: "موجودة على الشاشة", mpNoList: "اتصل بالإنترنت مرة واحدة لعرض المناطق.", mpErr: "توقف التحميل. تحقق من الإنترنت وحاول مجددًا، وسيكمل من حيث توقف.", mpSpace: "لا توجد مساحة كافية على الشاشة.", mpCredit: "© مساهمو OpenStreetMap · OpenMapTiles · OpenFreeMap · المسارات: OSRM وBRouter · البحث: Photon. حركة المرور: TomTom بمفتاحك.",
       mkNearest: "الأقرب إليك", mkPickFind: "ابحث في الخريطة", mkPickMap: "اختر من الخريطة", mkPickFor: (x) => `اختر مكان ${x}`, mkPickHow: "اضغط على مكان في الخريطة، أو أبقِ إصبعك على أي نقطة.", mkSaveFor: (x, list) => (list ? "حفظ في الأماكن" : `حفظ باسم ${x}`), mkCleared: (x) => `تم مسح ${x}`, mkAddPlace: "إضافة مكان", mkButtons: "الأزرار أسفل الخريطة", mkNotSet: "غير محدد",
-      trTitle: "حركة المرور المباشرة", trHow: "تحتاج مفتاح TomTom مجانيًا خاصًا بك: أنشئ حسابًا في developer.tomtom.com وانسخ المفتاح. الأسهل من هاتفك: مركز التحكم ← نقل الملفات ← Car settings.", trHave: "تعمل من TomTom عند توفر الإنترنت. زر إشارة المرور على الخريطة يظهرها أو يخفيها.", trEnter: "أدخل المفتاح", trCheck: "جارٍ التحقق من المفتاح…", trOn: "حركة المرور ظاهرة", trOff: "حركة المرور مخفية", trBadKey: "لم يقبل TomTom مفتاح حركة المرور", trLimit: "انتهى الحد المجاني من TomTom حاليًا", trNoNet: "تعذّر الوصول إلى TomTom. اتصل بالإنترنت وحاول مرة أخرى",
+      trTitle: "حركة المرور المباشرة", trHow: "تحتاج مفتاح TomTom مجانيًا خاصًا بك: أنشئ حسابًا في developer.tomtom.com وانسخ المفتاح. الأسهل من هاتفك: مركز التحكم ← نقل الملفات ← Car settings.", trHave: "تعمل من TomTom عند توفر الإنترنت. وأثناء التوجيه يُحسب الازدحام في المسار ووقت الوصول. زر إشارة المرور على الخريطة يشغلها أو يوقفها.", trEnter: "أدخل المفتاح", trCheck: "جارٍ التحقق من المفتاح…", trOn: "حركة المرور ظاهرة", trOff: "حركة المرور مخفية", trLate: (m) => `+${m} د ازدحام`, trClear: "لا تأخير", trNoRoute: "مفتاح TomTom لا يشمل المسارات: وقت الوصول بدون حركة المرور. فعّل Routing API له في developer.tomtom.com", trBadKey: "لم يقبل TomTom مفتاح حركة المرور", trLimit: "انتهى الحد المجاني من TomTom حاليًا", trNoNet: "تعذّر الوصول إلى TomTom. اتصل بالإنترنت وحاول مرة أخرى",
       noNext: (x) => `لا يوجد تالٍ في ${x} الآن`, noPrev: (x) => `لا يوجد سابق في ${x} الآن`,
       mkFind: "بحث", mkFindAsk: "ابحث عن مكان أو شارع", mkNone: "لا توجد نتائج. تحقق من الاسم أو اتصل بالإنترنت.", mkWait: "جارٍ البحث…", mkRouting: "جارٍ حساب المسار…", mkNoRoute: "تعذّر حساب المسار عبر الإنترنت. حمّل المنطقة من إعدادات MK ← الخريطة ليعمل بدونه", mkGo: "انطلق", mkSave: "حفظ", mkSaved: "حُفظ في أماكنك", mkPoint: "مكان على الخريطة", mkNet: "لا يوجد إنترنت هنا. اضغط لتحميل الخريطة", mkFail: "هذه الشاشة لا تستطيع تشغيل خريطة MK، لذلك عادت خريطة Google", mkThen: "ثم", mkOff: "بدون إنترنت", mkSaveAs: "اسم هذا المكان",
       mkKinds: { mosque: "مسجد", worship: "دار عبادة", fuel: "محطة وقود", road: "شارع", restaurant: "مطعم", cafe: "مقهى", fast_food: "وجبات سريعة", hospital: "مستشفى", clinic: "عيادة", pharmacy: "صيدلية", mall: "مركز تسوق", hotel: "فندق", school: "مدرسة", bank: "بنك", supermarket: "سوبرماركت", parking: "موقف سيارات", city: "مدينة", town: "مدينة", suburb: "منطقة", neighbourhood: "منطقة", village: "قرية", building: "مبنى", airport: "مطار", beach: "شاطئ", park: "حديقة", charging: "محطة شحن", charging_station: "محطة شحن", police: "شرطة", station: "محطة", bus_station: "محطة حافلات", university: "جامعة", attraction: "معلم سياحي", car_repair: "تصليح سيارات", company: "شركة", clothes: "ملابس", convenience: "بقالة" },
@@ -1869,7 +1869,8 @@
     // Off the way for three looks (6 s): a new one from here.
     own.off = f.off > 50 ? own.off + 1 : 0;
     if (own.off >= 3 && moving && Date.now() - own.asked > 12000) ownRoute(p);
-    const on = f.off < 30;
+    ownFresh(p);
+    const on = f.off < 30, late = r.live ? Math.round(MkNav.delay(r, f.along) / 60) : 0;
     own.map.move(on ? { lat: f.at[1], lon: f.at[0], speed: p.speed, bearing: p.bearing } : p, { nav: true, near: f.toTurn, dir: on ? f.dir : undefined });
     if (on) own.map.ahead(f.at, f.i);
     const s = f.step, q = r.pts[Math.min(r.pts.length - 1, s.i + 1)];
@@ -1879,7 +1880,7 @@
     $("nvText").textContent = s.t === "arrive" && own.dest.n ? `${MkNav.text(s, lang)} · ${own.dest.n}` : MkNav.text(s, lang, s.road || s.name);
     $("nvThen").innerHTML = f.then && f.then.at - s.at < 300 ? `${escapeHtml(T("mkThen"))} ${MkNav.icon(f.then.t)}` : "";
     const at = new Date(Date.now() + f.secs * 1000);
-    $("nvEta").innerHTML = `${escapeHtml(D.hm(at) + " " + ampm(at))}<small>${Math.max(1, Math.round(f.secs / 60))} ${lang === "ar" ? "د" : "min"} · ${fmtDist(f.left)}${r.offline ? " · " + escapeHtml(T("mkOff")) : ""}</small>`;
+    $("nvEta").innerHTML = `${escapeHtml(D.hm(at) + " " + ampm(at))}<small>${Math.max(1, Math.round(f.secs / 60))} ${lang === "ar" ? "د" : "min"} · ${fmtDist(f.left)}${r.offline ? " · " + escapeHtml(T("mkOff")) : ""}${r.live ? ` · <i class="${late ? late > 9 ? "bad" : "slow" : "ok"}">${escapeHtml(late ? T("trLate", late) : T("trClear"))}</i>` : ""}</small>`;
   }
   function ownRoute(p) {
     own.asked = Date.now();
@@ -1889,12 +1890,31 @@
     let over = false;
     const roads = () => { if (over) return; over = true; if (req === own.req) TV.route(req, p.lat, p.lon, dir, to.lat, to.lon); };
     if (navigator.onLine === false) return roads();
-    setTimeout(roads, mapState().packs.some((x) => x.have) ? 6000 : 15000);
+    const live = trafficOn();
+    setTimeout(roads, (mapState().packs.some((x) => x.have) ? 6000 : 15000) + (live ? 6000 : 0));
     const at = (q) => `${q.lon.toFixed(6)},${q.lat.toFixed(6)}`;
-    fetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${at(p)};${at(to)}?overview=full&geometries=geojson&steps=true${dir >= 0 ? `&bearings=${dir},70;` : ""}`)
+    if (live) return void ownLive(p, to, dir).then((o) => { if (over) return; if (!o) return plain(); over = true; window.onRoute(req, o); });
+    plain();
+    function plain() { fetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${at(p)};${at(to)}?overview=full&geometries=geojson&steps=true${dir >= 0 ? `&bearings=${dir},70;` : ""}`)
       .then((r) => r.json())
       .then((o) => { if (o.code !== "Ok") return roads(); if (!over) { over = true; window.onRoute(req, { osrm: o }); } })
-      .catch(roads);
+      .catch(roads); }
+  }
+  // The way with live traffic, from TomTom with the owner's key: the quickest now, its slow parts
+  // and the time they cost. null when it can't be had: then the usual ways.
+  function ownLive(p, to, dir) {
+    const get = fetch(`https://api.tomtom.com/routing/1/calculateRoute/${p.lat.toFixed(6)},${p.lon.toFixed(6)}:${to.lat.toFixed(6)},${to.lon.toFixed(6)}/json?key=${encodeURIComponent(trafficKey().key)}&traffic=true&travelMode=car&routeType=fastest&instructionsType=coded&language=${lang === "ar" ? "ar" : "en-GB"}&sectionType=traffic${dir >= 0 ? `&vehicleHeading=${dir}` : ""}`)
+      .then((r) => { if (r.ok) return r.json(); console.log("live route: " + r.status); if ((r.status === 401 || r.status === 403) && !own.told) { own.told = true; toast(T("trNoRoute"), 8000); } return null; })
+      .then((o) => { const raw = { tt: o }; return o && MkNav.parse(raw) ? raw : null; })
+      .catch((e) => { console.log("live route: " + e); return null; });
+    return Promise.race([get, new Promise((r) => setTimeout(r, 6000, null))]);
+  }
+  // Every 3 minutes on the way: the traffic now, and a quicker way if there is one.
+  function ownFresh(p) {
+    if ((!own.route.live && own.told) || !trafficOn() || navigator.onLine === false || Date.now() - own.asked < 180000) return;
+    own.asked = Date.now();
+    const req = ++own.req;
+    ownLive(p, own.dest, p.speed > 2 && p.bearing >= 0 ? Math.round(p.bearing) % 360 : -1).then((o) => { if (o) window.onRoute(req, o); });
   }
   function ownGo(q, stay) {
     if (!stay) setScreen(1);
@@ -1911,7 +1931,7 @@
     if (!r) { if (!own.route) { own.dest = null; store.set("car.mkNav", null); toast(T(raw.error === "net" ? "mkNoRoute" : "routeFail"), 6000); } return; }
     const first = !own.route;
     own.route = r; own.off = 0;
-    own.map.route(r.pts);
+    own.map.route(r.pts, r.jams, r.live);
     own.map.pins([{ lat: own.dest.lat, lon: own.dest.lon }]);
     if (!first) return showMap(true);
     store.set("car.mkNav", { dest: own.dest, at: Date.now() });
@@ -2080,7 +2100,7 @@
     trafficTry(t.key, t.v).then((code) => { if (code === 401 || code === 403 || code === 429) toast(T(code === 429 ? "trLimit" : "trBadKey"), 7000); });
   }
   function trafficTap() {
-    if (trafficKey()) { store.set("car.trafficOn", !trafficOn()); trafficShow(); return toast(T(trafficOn() ? "trOn" : "trOff")); }
+    if (trafficKey()) { store.set("car.trafficOn", !trafficOn()); trafficShow(); if (own.route && !own.route.offline) ownRoute(carPos()); return toast(T(trafficOn() ? "trOn" : "trOff")); }
     if (lockedNow()) return;
     ownPanel(T("trTitle"), `<div class="mk-sub">${escapeHtml(T("trHow"))}</div><div class="mk-acts"><button class="main" data-mk="trafficKey">${escapeHtml(T("trEnter"))}</button></div>`, true);
   }
@@ -2221,7 +2241,7 @@
   setInterval(() => {
     if (paused) return;
     // The own map stays live behind the first page too: where the car is, its route and its traffic.
-    if (screen !== 1) { if (own.state && ++tickN % 2 === 0) showMap(); return; }
+    if (screen !== 1) { if (++tickN % 2 === 0 && ownReady()) showMap(); return; }
     renderProgress();
     renderSpeed();
     renderTrip();
@@ -3825,7 +3845,7 @@
     checkCarLocation();
     tick();
     showDhikr(false);
-    if (screen !== 1 && own.state) showMap();
+    if (screen !== 1 && ownReady()) showMap();
     if (screen === 1) { showMap(); try { TV.mediaCommand("state", 0); } catch (e) {} }
   };
 

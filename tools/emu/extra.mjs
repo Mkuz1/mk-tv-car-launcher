@@ -72,7 +72,7 @@ await click('[data-mk="full"]'); await sleep(4000); shot("m-full");
 check("full screen map", await ev(`(() => { const r = document.querySelector("#mkmap canvas").getBoundingClientRect(); return document.body.classList.contains("mapfull") && Math.abs(r.width - innerWidth) < 3 && Math.abs(r.height - innerHeight) < 3; })()`));
 sh("adb shell input keyevent 4"); await sleep(1500); check("Back leaves it", !(await ev(`document.body.classList.contains("mapfull")`)));
 // The traffic service, with a key that doesn't exist: refused, not "not found"
-for (const u of ["https://api.tomtom.com/traffic/map/4/tile/flow/relative/12/2676/1751.png?tileSize=512&key=notakey", "https://api.tomtom.com/maps/orbis/traffic/flow/raster/tile/12/2676/1751?apiVersion=2&style=light&tileSize=512&key=notakey"])
+for (const u of ["https://api.tomtom.com/traffic/map/4/tile/flow/relative/12/2676/1751.png?tileSize=512&key=notakey", "https://api.tomtom.com/maps/orbis/traffic/flow/raster/tile/12/2676/1751?apiVersion=2&style=light&tileSize=512&key=notakey", "https://api.tomtom.com/routing/1/calculateRoute/25.2,55.27:25.08,55.14/json?key=notakey&traffic=true&travelMode=car&routeType=fastest&instructionsType=coded&language=en-GB&sectionType=traffic&vehicleHeading=90"])
   { const r = await ev(`fetch(${JSON.stringify(u)}).then((r) => r.status + "", (e) => "" + e)`); check("traffic address answers, wrong key refused", r === "403" || r === "401", r); }
 await ev(`onTransfer({ what: "trafficKey", key: "notakeynotakeynotakey" })`); await sleep(5000);
 check("wrong key said and not kept", /accept/.test(await ev("document.body.innerText")) && !/notakey/.test(String(await ev(`TV.getPref("car.traffic")`)))); shot("m-traffic");
