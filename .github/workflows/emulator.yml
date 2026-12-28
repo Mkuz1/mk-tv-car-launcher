@@ -1,14 +1,11 @@
 name: Map on an emulator
 
-# Builds the car app and checks its own map on Android 9 (see tools/emu/run.mjs). By hand, or when that changes.
+# Builds the car app and checks its own map on Android 9 (see tools/emu/run.mjs). By hand.
 on:
-  push:
-    branches: [claude/own-map]
-    paths: ["tools/emu/**", ".github/workflows/emulator.yml", "app/src/**", "app/assets/car*", "car/**"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   emulator:
@@ -39,8 +36,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "emulator-shots-${{ matrix.api }}", path: shots, retention-days: 3 }
-      - name: Pictures to their own branch
-        if: always()
-        run: |
-          cd shots && git init -q -b emu-shots-${{ matrix.api }} && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Emulator pictures [skip ci]"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" emu-shots-${{ matrix.api }}
