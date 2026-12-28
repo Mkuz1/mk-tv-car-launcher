@@ -140,6 +140,20 @@ public class MainActivity extends Activity {
         }, 1500);
     }
 
+    private final Runnable sleepAgain = new Runnable() { @Override public void run() {
+        if (!started && web != null) { web.onPause(); web.pauseTimers(); }
+    } };
+
+    /** Car, other apps on screen: the sleeping page's map moves on to where the car is now, in a few seconds; then it sleeps again. */
+    void wakeMap() {
+        if (started || web == null) return;
+        web.onResume();
+        web.resumeTimers();
+        js("window.onTvLive && window.onTvLive()");
+        web.removeCallbacks(sleepAgain);
+        web.postDelayed(sleepAgain, 4000);
+    }
+
     /**
      * Car: memory is running out while other apps are on screen. Give back the page's share (it's
      * loaded again on the way Home), so Android needn't close the launcher or one of a split pair.
@@ -149,7 +163,8 @@ public class MainActivity extends Activity {
         super.onTrimMemory(level);
         if (!car || level < 5 || level == TRIM_MEMORY_UI_HIDDEN || level == TRIM_MEMORY_BACKGROUND) return;
         Crash.state(this, (started ? "Home on screen" : "other apps on screen") + ", memory low (" + level + ")");
-        if (started || web == null || level < TRIM_MEMORY_MODERATE) return;
+        if (started || web == null || level < TRIM_MEMORY_COMPLETE) return; // the last call only: a page made again loads its map again
+        if (getSharedPreferences("home", MODE_PRIVATE).getString("car.mkNav", "null").length() > 4) return; // on the way somewhere: the route stays
         WebView old = web;
         web = null;
         setContentView(new View(this));
@@ -201,6 +216,7 @@ public class MainActivity extends Activity {
         super.onStart();
         started = true;
         if (car) Crash.state(this, "Home on screen");
+        if (car && location != null) location.away(false);
         if (car && web == null) newPage();
         if (phone && AppWidgets.instance != null) AppWidgets.instance.start();
         if (car && web != null) {
@@ -215,6 +231,7 @@ public class MainActivity extends Activity {
     protected void onStop() {
         started = false;
         if (car) Crash.state(this, "other apps on screen");
+        if (car && location != null && !isFinishing()) location.away(true);
         if (phone && AppWidgets.instance != null) AppWidgets.instance.stop();
         // Car: the page (and its live map) sleeps while other apps are on screen, leaving the head
         // unit's memory and processor to them, so Android doesn't close one of a split pair.

@@ -108,7 +108,42 @@ final class CarLocation implements LocationListener {
         }
     }
 
+    // Other apps on screen: Android holds positions back from this app, the helper passes them on (see Fixes).
+    private final android.content.BroadcastReceiver helper = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context c, android.content.Intent i) {
+            try {
+                Location l = i.getParcelableExtra("fix");
+                if (away && l != null && l.getTime() > fixTime + 500) onLocationChanged(l);
+            } catch (Exception e) { Log.w("HomeDash", "fix: " + e); }
+        }
+    };
+    private boolean away, hears;
+    private long fixTime;
+
+    /** Another app came in front of the launcher (true), or it's back (false). */
+    @SuppressWarnings("MissingPermission")
+    void away(boolean yes) {
+        away = yes;
+        try {
+            if (!hears) {
+                android.content.IntentFilter f = new android.content.IntentFilter(Fixes.ACTION);
+                if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(helper, f, 2 /* RECEIVER_EXPORTED */);
+                else activity.registerReceiver(helper, f);
+                hears = true;
+            }
+            activity.sendBroadcast(new android.content.Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
+                    .addFlags(android.content.Intent.FLAG_INCLUDE_STOPPED_PACKAGES | android.content.Intent.FLAG_RECEIVER_FOREGROUND).putExtra("cmd", "fixes").putExtra("on", yes));
+            if (yes || lm == null || !granted()) return;
+            Location l = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER); // at once, not with the next fix
+            if (l != null && l.getTime() > fixTime + 500 && System.currentTimeMillis() - l.getTime() < 15000) onLocationChanged(l);
+        } catch (Exception e) {
+            Log.w("HomeDash", "away: " + e);
+        }
+    }
+
     void stop() {
+        if (hears) try { activity.unregisterReceiver(helper); } catch (Exception ignored) { }
+        hears = false;
         if (lm != null && listening) lm.removeUpdates(this);
         listening = false;
         if (tts != null) { try { tts.shutdown(); } catch (Exception ignored) { } tts = null; }
@@ -119,10 +154,14 @@ final class CarLocation implements LocationListener {
         bearing = l.hasBearing() ? l.getBearing() : -1;
         speed = l.hasSpeed() ? l.getSpeed() : 0;
         fixAt = System.currentTimeMillis();
+        fixTime = l.getTime();
         lat = l.getLatitude();
         lon = l.getLongitude();
         checkSpeed();
         countKm(l);
+        if (!PrayerAlert.homeVisible) OwnMap.warm(activity.getApplicationContext(), lat, lon, new Runnable() { @Override public void run() { // so the map is there on the way back
+            if (activity instanceof MainActivity) ((MainActivity) activity).wakeMap();
+        } });
         // The position itself is saved (and the city looked up) every 2 minutes or 1 km at most.
         if (saved != null && System.currentTimeMillis() - savedAt < SAVE_EVERY_MS && saved.distanceTo(l) < SAVE_DISTANCE_M) return;
         saved = l;

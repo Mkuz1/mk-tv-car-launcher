@@ -21,9 +21,37 @@
   }
   const OFF = { 2: "left", 3: "slight-left", 4: "sharp-left", 5: "right", 6: "slight-right", 7: "sharp-right", 8: "keep-left", 9: "keep-right", 10: "uturn", 11: "uturn", 13: "round", 14: "round", 15: "uturn", 17: "exit-left", 18: "exit-right" };
 
+  // TomTom's turns (the route with live traffic).
+  const TT = { TURN_LEFT: "left", TURN_RIGHT: "right", SHARP_LEFT: "sharp-left", SHARP_RIGHT: "sharp-right", BEAR_LEFT: "slight-left", BEAR_RIGHT: "slight-right", KEEP_LEFT: "keep-left", KEEP_RIGHT: "keep-right",
+    MOTORWAY_EXIT_LEFT: "exit-left", MOTORWAY_EXIT_RIGHT: "exit-right", TAKE_EXIT: "exit-right", MAKE_UTURN: "uturn", TRY_MAKE_UTURN: "uturn", STRAIGHT: "straight",
+    ROUNDABOUT_CROSS: "round", ROUNDABOUT_LEFT: "round", ROUNDABOUT_RIGHT: "round", ROUNDABOUT_BACK: "round", ARRIVE: "arrive", ARRIVE_LEFT: "arrive", ARRIVE_RIGHT: "arrive" };
+
   function parse(raw) {
     if (!raw || raw.error) return null;
-    const pts = [], secs = [], steps = [];
+    const pts = [], secs = [], steps = [], jams = [];
+    if (raw.tt) {
+      const q = raw.tt.routes[0], say = q.guidance && q.guidance.instructions;
+      if (!say || say.length < 2) return null; // a route without turns is no use here
+      for (const l of q.legs) for (const p of l.points) pts.push([p.longitude, p.latitude]);
+      if (pts.length < 2) return null;
+      const c = cumOf(pts), end = pts.length - 1, total = q.summary.travelTimeInSeconds;
+      // Times are given at the turns: evened out by distance in between.
+      const marks = [[0, 0]];
+      for (const s of say) {
+        const i = Math.max(0, Math.min(end, s.pointIndex || 0)), m = marks[marks.length - 1], t = TT[s.maneuver];
+        if (i > m[0] && s.travelTimeInSeconds >= m[1]) marks.push([i, s.travelTimeInSeconds]);
+        if (t) steps.push({ i, t, exit: +s.roundaboutExitNumber || 0, name: s.street || (s.roadNumbers || [])[0] || "" });
+      }
+      if (marks[marks.length - 1][0] < end) marks.push([end, total]); else marks[marks.length - 1][1] = total;
+      for (let k = 1; k < marks.length; k++) {
+        const [a, ta] = marks[k - 1], [b, tb] = marks[k], d = c[b] - c[a] || 1;
+        for (let i = k === 1 ? a : a + 1; i <= b; i++) secs[i] = ta + (tb - ta) * (c[i] - c[a]) / d;
+      }
+      if (!steps.length || steps[steps.length - 1].t !== "arrive") steps.push({ i: end, t: "arrive", exit: 0, name: "" });
+      steps[steps.length - 1].i = end;
+      // Slow parts: from point, to point, how bad (1 to 3, 4 closed), seconds lost.
+      for (const s of q.sections || []) if (s.sectionType === "TRAFFIC" && s.endPointIndex > s.startPointIndex) jams.push([Math.max(0, s.startPointIndex), Math.min(end, s.endPointIndex), s.magnitudeOfDelay || 1, s.delayInSeconds || 0]);
+    }
     if (raw.osrm) {
       const leg = raw.osrm.routes[0].legs[0];
       let t = 0;
@@ -42,7 +70,7 @@
     if (pts.length < 2) return null;
     const cum = cumOf(pts);
     for (const s of steps) s.at = cum[s.i];
-    return { pts, cum, secs, steps, dist: cum[cum.length - 1], dur: secs[secs.length - 1], offline: !!raw.off, last: 0 };
+    return { pts, cum, secs, steps, dist: cum[cum.length - 1], dur: secs[secs.length - 1], jams, live: !!raw.tt, offline: !!raw.off, last: 0 };
   }
 
   // Where the car is on the route: metres along it, metres beside it, the point on it, the next turn.
@@ -70,6 +98,9 @@
     const k = r.steps.findIndex((s) => s.at > along + 8), n = k < 0 ? r.steps.length - 1 : k, p = r.pts[b.i], q = r.pts[b.i + 1];
     return { off: b.d, along, dir: b.dir, i: b.i, at: [p[0] + (q[0] - p[0]) * b.u, p[1] + (q[1] - p[1]) * b.u], step: r.steps[n], then: r.steps[n + 1], toTurn: Math.max(0, r.steps[n].at - along), left: r.dist - along, secs: r.dur - at };
   }
+
+  // Seconds lost to traffic from this place on.
+  const delay = (r, along) => r.jams.reduce((n, [a, b, , s]) => n + (along >= r.cum[b] ? 0 : s * Math.min(1, (r.cum[b] - along) / (r.cum[b] - r.cum[a] || 1))), 0);
 
   const TEXT = {
     en: { left: "Turn left", right: "Turn right", "slight-left": "Slight left", "slight-right": "Slight right", "sharp-left": "Sharp left", "sharp-right": "Sharp right", "keep-left": "Keep left", "keep-right": "Keep right",
@@ -102,5 +133,5 @@
     if (t === "arrive") return '<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4a15 15 0 0 0-15 15c0 11 15 25 15 25s15-14 15-25A15 15 0 0 0 24 4zm0 21a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/></svg>';
     return line('<path d="M24 43V8M12 19L24 7l12 12"/>');
   }
-  root.MkNav = { parse, follow, text, icon, dist };
+  root.MkNav = { parse, follow, delay, text, icon, dist };
 })(typeof window !== "undefined" ? window : globalThis);

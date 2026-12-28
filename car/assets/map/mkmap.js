@@ -44,6 +44,7 @@
         layer("border", "line", "boundary", all(["<=", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]), { "line-color": C.border, "line-width": ["match", ["get", "admin_level"], 2, 1.8, 0.8], "line-dasharray": [4, 2] }),
         { id: "route-edge", type: "line", source: "route", layout: round, paint: { "line-color": night ? "#0b3f8f" : "#0d47a1", "line-width": z(8, 5, 14, 10, 17, 17, 19, 30) } },
         { id: "route", type: "line", source: "route", layout: round, paint: { "line-color": night ? "#4c9bff" : "#2f7bf5", "line-width": z(8, 3.4, 14, 7, 17, 13, 19, 24) } },
+        { id: "route-jam", type: "line", source: "route", filter: ["has", "jam"], layout: round, paint: { "line-color": ["match", ["get", "jam"], 1, "#ffb300", 2, "#ff6d1f", 3, "#e53935", "#7f1d1d"], "line-width": z(8, 3.4, 14, 7, 17, 13, 19, 24) } },
         sym("water-name", "water_name", null, label(14, C.waterText, false), 5),
         sym("road-name-s", "transportation_name", cls("minor", "service", "tertiary"), label(z(13, 12, 17, 16), C.dim, false, { "symbol-placement": "line" }), 14.5),
         sym("road-name", "transportation_name", cls("motorway", "trunk", "primary", "secondary"), label(z(11, 12, 17, 18), C.text, false, { "symbol-placement": "line", "symbol-spacing": 350 }), 11),
@@ -94,21 +95,29 @@
   window.MkMap = function (o) {
     setup();
     let night = o.night, follow = true, north = false, nav = false, dead = false, ready = false, touched = 0;
-    let shown = { lat: o.at.lat, lon: o.at.lon, dir: 0 }, tween = null, every = 50, zoom = 16, missing = 0, line = [], pins = [], size = "", roadsUrl = "", stamp = 0;
+    let shown = { lat: o.at.lat, lon: o.at.lon, dir: 0 }, tween = null, every = 50, zoom = 16, missing = 0, line = [], jams = [], live = false, pins = [], size = "", roadsUrl = "", stamp = 0;
     const map = new maplibregl.Map({ container: o.el, style: style(night, o.lang), center: [o.at.lon, o.at.lat], zoom, minZoom: 3, maxZoom: 19, maxPitch: 60, attributionControl: false, fadeDuration: 0, antialias: false,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), maxTileCacheSize: 60, refreshExpiredTiles: false, keyboard: false, boxZoom: false, doubleClickZoom: true, trackResize: false, dragRotate: false, pitchWithRotate: false, localIdeographFontFamily: false });
     const set = (id, features) => { const s = map.getSource(id); if (s) s.setData({ type: "FeatureCollection", features }); };
     const pt = (lon, lat, p) => ({ type: "Feature", properties: p || {}, geometry: { type: "Point", coordinates: [lon, lat] } });
-    const redraw = () => { set("route", line.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } }] : []); set("pins", pins.map((p) => pt(p.lon, p.lat, { icon: p.icon || "pin", label: p.label || "" }))); set("car", [pt(shown.lon, shown.lat, { dir: shown.dir })]); };
+    const string = (l, p) => ({ type: "Feature", properties: p || {}, geometry: { type: "LineString", coordinates: l } });
+    // The way from point i on (at: where the car is now), and its slow parts over it.
+    const way = (i, at) => {
+      if (line.length < 2) return [];
+      const from = (a) => (at && a <= i ? [at].concat(line.slice(Math.min(i + 1, line.length - 1))) : line.slice(a));
+      return [string(from(0))].concat(jams.filter((j) => j[1] > i).map((j) => string(at && j[0] <= i ? [at].concat(line.slice(i + 1, j[1] + 1)) : line.slice(j[0], j[1] + 1), { jam: j[2] })));
+    };
+    const redraw = () => { set("route", way(-1)); set("pins", pins.map((p) => pt(p.lon, p.lat, { icon: p.icon || "pin", label: p.label || "" }))); set("car", [pt(shown.lon, shown.lat, { dir: shown.dir })]); };
     // Live traffic: see-through pictures over the roads and the route, under the names.
     const trafficUrl = () => [roadsUrl + (stamp ? "&mk=" + stamp : "")];
-    const traffic = () => {
+    const traffic = (fresh) => {
       if (dead || !ready) return;
-      const s = map.getSource("traffic");
+      const s = map.getSource("traffic"), over = live && line.length ? "route-edge" : "water-name"; // a route with its own colours goes on top
+      if (s && map.getLayer("traffic")) map.moveLayer("traffic", over);
       if (!roadsUrl) { if (s) { map.removeLayer("traffic"); map.removeSource("traffic"); } return; }
-      if (s) return s.setTiles(trafficUrl());
+      if (s) { if (fresh) s.setTiles(trafficUrl()); return; }
       map.addSource("traffic", { type: "raster", tiles: trafficUrl(), tileSize: 512, minzoom: 5, maxzoom: 18 });
-      map.addLayer({ id: "traffic", type: "raster", source: "traffic", minzoom: 7, paint: { "raster-opacity": night ? 0.8 : 0.9, "raster-fade-duration": 0 } }, "water-name");
+      map.addLayer({ id: "traffic", type: "raster", source: "traffic", minzoom: 7, paint: { "raster-opacity": night ? 0.8 : 0.9, "raster-fade-duration": 0 } }, over);
     };
     const fail = (why) => { if (dead) return; api.end(); o.onFail(why); };
     const slow = setTimeout(() => { if (!ready) fail("slow"); }, 30000);
@@ -189,9 +198,9 @@
       north(b) { if (b == null) return north; north = b; if (follow) camera(); else map.easeTo({ bearing: north ? 0 : shown.dir, duration: 300 }); return north; },
       zoom(d) { touched = Date.now(); if (follow) { follow = false; o.onFollow && o.onFollow(false); } map.easeTo({ zoom: map.getZoom() + d, duration: 250 }); },
       look(night2, lang) { if (night2 === night && lang === o.lang) return; night = night2; o.lang = lang; map.setStyle(style(night, o.lang), { diff: false }); },
-      route(pts) { line = pts || []; redraw(); },
+      route(pts, slow, own) { line = pts || []; jams = slow || []; live = !!own; redraw(); traffic(); },
       // Only what's still ahead: from this place, then from point i on.
-      ahead(at, i) { if (line.length < 2) return; set("route", [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [at].concat(line.slice(Math.min(i + 1, line.length - 1))) } }]); },
+      ahead(at, i) { if (line.length > 1) set("route", way(i, at)); },
       pins(l) { pins = l || []; redraw(); },
       // Everything in view: a route, or places around the car.
       fit(pts) {
@@ -202,6 +211,15 @@
         map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 0 });
         const cam = map.cameraForBounds(b, { padding: o.room ? o.room() : 60, maxZoom: 16 });
         if (cam) map.easeTo({ center: cam.center, zoom: cam.zoom, bearing: 0, pitch: 0, duration: 500 });
+      },
+      // Behind other apps the browser draws nothing by itself: drawn by hand, so the squares here get loaded.
+      unseen(ms) {
+        const till = Date.now() + ms, step = () => {
+          if (dead || !document.hidden || Date.now() > till) return;
+          try { map._render(performance.now()); } catch (e) { return console.log("map: unseen " + e); }
+          setTimeout(step, 120);
+        };
+        step();
       },
       // The road at a point, in the page's language, when its part of the map is loaded.
       road(lon, lat) {
@@ -221,9 +239,15 @@
         return (o.lang === "ar" ? p["name:ar"] || p.name : p["name:en"] || p["name:latin"] || p.name) || p.ref || "";
       },
       // The address of the traffic pictures ("" for none); called again, it gets fresh ones.
-      traffic(url) { if (url && url === roadsUrl) stamp = Date.now(); roadsUrl = url || ""; traffic(); },
+      traffic(url) { if (url && url === roadsUrl) stamp = Date.now(); roadsUrl = url || ""; traffic(true); },
       // Squares that couldn't be had (no internet) are asked for again.
-      again() { if (dead || !ready) return; missing = 0; const s = map.getSource("omt"); if (s) s.setTiles(["mk://t/{z}/{x}/{y}"]); },
+      // Only those: the rest of the map stays as it is.
+      again() {
+        if (dead || !ready) return;
+        missing = 0;
+        const c = map.style && map.style.sourceCaches.omt;
+        if (c) for (const id of Object.keys(c._tiles)) if (c._tiles[id].state === "errored") c._reloadTile(id, "reloading");
+      },
       get missing() { return missing > 0; },
       size() {
         const e = map.getContainer(), s = e.clientWidth + "x" + e.clientHeight;

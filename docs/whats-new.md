@@ -1,4 +1,11 @@
-### What's new (2.13.0)
+### What's new (2.13.1)
+
+- Car: **the map stays live** when you're on the first page or in another app: it follows the car and your route, so it doesn't load again when you come back.
+- Car: with **MK Car Helper 1.5.10** (Location allowed for it, Android 9 and older), the map, trips and the speed warning keep following the car while another app is open.
+- Car: **navigation counts live traffic** (with your TomTom key): the quickest way now, slow parts in yellow, orange and red on the route, the delay, and an arrival time that includes it, checked again every 3 minutes.
+- Car: **Home, Work, search and saved places also work while driving.** Other settings stay locked above 10 km/h.
+
+### 2.13.0
 
 - Car: **full screen map.** The button on the map opens it over the whole screen, like an app; it's also in Apps as **MK map**. Back or Home closes it.
 - Car: **Home, Work, Mosque, Petrol and Places come from the launcher's own map** (OpenStreetMap). Search or tap a place, save it to the button, and one tap navigates there. No Google.
