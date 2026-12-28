@@ -1,0 +1,17 @@
+name: Probe
+on:
+  push:
+    branches: [claude/own-map]
+    paths: [".github/workflows/probe.yml"]
+jobs:
+  p:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          for h in routing.openstreetmap.de router.project-osrm.org photon.komoot.io tiles.openfreemap.org; do
+            echo "== $h"
+            for v in 1.2 1.3; do echo | timeout 10 openssl s_client -connect $h:443 -servername $h -tls${v/./_} 2>&1 | grep -E "Protocol *:|Cipher is|Peer signature type|Server Temp Key|Peer Temp Key|alert|Verif|error" | sed "s/^/$v  /"; done
+            for g in P-256 X25519; do echo | timeout 10 openssl s_client -connect $h:443 -servername $h -tls1_2 -groups $g 2>&1 | grep -E "Cipher is|alert" | sed "s/^/$g /"; done
+            echo | openssl s_client -connect $h:443 -servername $h -showcerts 2>/dev/null | grep -E "^ *[0-9] s:|^ *i:|a:PKEY"
+          done
+          for u in https://routing.openstreetmap.de/routed-car https://router.project-osrm.org; do curl -s -D- -o r.json -H "Origin: null" "$u/route/v1/driving/55.2744,25.1972;55.1386,25.0777?overview=full&geometries=geojson&steps=true" | grep -iE "HTTP|access-control|server"; head -c 80 r.json; echo; done
