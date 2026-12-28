@@ -4,7 +4,7 @@ name: Map on an emulator
 on:
   push:
     branches: [claude/own-map]
-    paths: ["tools/emu/**", ".github/workflows/emulator.yml"]
+    paths: ["tools/emu/**", ".github/workflows/emulator.yml", "app/src/**", "app/assets/car*", "car/**"]
   workflow_dispatch:
 
 jobs:

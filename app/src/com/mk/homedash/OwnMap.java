@@ -94,7 +94,7 @@ final class OwnMap {
                 byte[] b = online(c) ? onlineTile(c, z, x, y) : null;
                 if (b != null) {
                     f.getParentFile().mkdirs();
-                    File t = File.createTempFile("t", null, f.getParentFile());
+                    File t = File.createTempFile("square", null, f.getParentFile());
                     try (FileOutputStream o = new FileOutputStream(t)) { o.write(b); }
                     t.renameTo(f);
                     trim(f.getParentFile());
@@ -401,7 +401,7 @@ final class OwnMap {
     private static String read(File f) throws IOException { try (FileInputStream in = new FileInputStream(f)) { return new String(all(in), "UTF-8"); } }
 
     private static void write(File f, String s) throws IOException {
-        File t = File.createTempFile("w", null, f.getParentFile());
+        File t = File.createTempFile("save", null, f.getParentFile());
         try (FileOutputStream o = new FileOutputStream(t)) { o.write(s.getBytes("UTF-8")); }
         if (!t.renameTo(f)) throw new IOException("can't save " + f.getName());
     }
@@ -464,7 +464,12 @@ final class OwnMap {
             JSONObject p = f.getJSONObject(i).getJSONObject("properties");
             JSONArray at = f.getJSONObject(i).getJSONObject("geometry").getJSONArray("coordinates");
             String k = p.optString("osm_value"), name = p.optString("name", p.optString("street", ""));
-            if (k.equals("place_of_worship")) k = "mosque";
+            // Photon doesn't say of which religion: the names that do are left out of the mosques.
+            if (k.equals("place_of_worship")) {
+                boolean other = norm(name).matches(".*(church|cathedral|chapel|temple|mandir|gurdwara|gurudwara|synagogue|parish|كنيسه|معبد|كاتدراييه).*");
+                if (other && base == 0) continue;
+                k = other ? "worship" : "mosque";
+            }
             if (p.optString("osm_key").equals("highway")) k = "road";
             String town = p.optString("district", p.optString("city", ""));
             add(r, name, "", k, at.getDouble(1), at.getDouble(0), base > 0 ? base + i : km(lat, lon, at.getDouble(1), at.getDouble(0)), town);
