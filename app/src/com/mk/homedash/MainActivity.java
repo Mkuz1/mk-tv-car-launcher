@@ -146,7 +146,6 @@ public class MainActivity extends Activity {
 
     /** Car, other apps on screen: the sleeping page's map moves on to where the car is now, in a few seconds; then it sleeps again. */
     void wakeMap() {
-        android.util.Log.i("HomeDash", "DIAG wake started=" + started);
         if (started || web == null) return;
         web.onResume();
         web.resumeTimers();

@@ -113,7 +113,6 @@ final class CarLocation implements LocationListener {
         @Override public void onReceive(Context c, android.content.Intent i) {
             try {
                 Location l = i.getParcelableExtra("fix");
-                Log.i("HomeDash", "DIAG got " + l + " away=" + away + " fixTime=" + fixTime);
                 if (away && l != null && l.getTime() > fixTime + 500) onLocationChanged(l);
             } catch (Exception e) { Log.w("HomeDash", "fix: " + e); }
         }
@@ -133,7 +132,7 @@ final class CarLocation implements LocationListener {
                 hears = true;
             }
             activity.sendBroadcast(new android.content.Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName())
-                    .addFlags(android.content.Intent.FLAG_INCLUDE_STOPPED_PACKAGES).putExtra("cmd", "fixes").putExtra("on", yes));
+                    .addFlags(android.content.Intent.FLAG_INCLUDE_STOPPED_PACKAGES | android.content.Intent.FLAG_RECEIVER_FOREGROUND).putExtra("cmd", "fixes").putExtra("on", yes));
             if (yes || lm == null || !granted()) return;
             Location l = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER); // at once, not with the next fix
             if (l != null && l.getTime() > fixTime + 500 && System.currentTimeMillis() - l.getTime() < 15000) onLocationChanged(l);

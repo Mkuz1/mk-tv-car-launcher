@@ -36,7 +36,6 @@ final class Fixes implements LocationListener {
 
     @SuppressWarnings("MissingPermission")
     static synchronized void set(Context c, boolean yes) {
-        Log.i("HomeDash", "DIAG set " + yes + " on=" + on + " perm=" + c.checkSelfPermission("android.permission.ACCESS_FINE_LOCATION"));
         c = c.getApplicationContext();
         LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
         try {
@@ -54,8 +53,7 @@ final class Fixes implements LocationListener {
     }
 
     @Override public void onLocationChanged(Location l) {
-        Log.i("HomeDash", "DIAG helper fix " + l);
-        try { ctx.sendBroadcast(new Intent(ACTION).setPackage(MediaListener.LAUNCHER).putExtra("fix", l)); } catch (Exception ignored) { }
+        try { ctx.sendBroadcast(new Intent(ACTION).setPackage(MediaListener.LAUNCHER).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("fix", l)); } catch (Exception ignored) { }
     }
     @Override public void onStatusChanged(String p, int s, Bundle b) { }
     @Override public void onProviderEnabled(String p) { }

@@ -45,15 +45,18 @@ const fix = async (lat, lon, knots = 0) => { for (let i = 0; i < 5; i++) { sh(`a
 let m = await map(); check("map ready behind the first page", m.ready > 0 && !(await ev(`document.body.classList.contains("drive")`)), JSON.stringify(m)); const styles = m.styles;
 await fix(25.2300, 55.3000); await sleep(7000); m = await map(); check("follows the car there", Math.abs(m.lat - 25.23) < 0.002 && Math.abs(m.lon - 55.3) < 0.002 && m.ready === m.tiles && m.drawn > 50, JSON.stringify(m));
 await click('#screenDots [data-s="1"]'); await sleep(300); m = await map(); check("nothing to load when opened", m.ready === m.tiles && m.drawn > 50 && m.styles === styles, JSON.stringify(m)); shot("m-open");
-// Another app in front while the car goes on; Android asks for memory meanwhile.
-await ev("window.__mark = 1"); sh("adb shell am start -n com.mk.testplayer/.Player --es mode skip"); await sleep(3000);
-await fix(25.2600, 55.3300); await sleep(6000); console.log("trim", sh(`adb shell am send-trim-memory ${P} MODERATE`)); await sleep(1500);
-console.log("squares kept ready", sh(`adb shell ls /data/data/${P}/cache/map | grep -c ^14_`));
-m = await map(); check("moved on behind the other app", Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles, JSON.stringify(m)); 
-if (process.env.PART === "live") { console.log("java", await ev("TV.carMotion()"), "hidden", await ev("document.hidden"), "live", await ev("typeof onTvLive")); console.log(sh("adb logcat -d | grep DIAG | tail -40")); console.log(sh("adb shell dumpsys location | head -70")); console.log(sh("adb shell dumpsys activity processes | grep -E 'splithelper|carlauncher' | head -12")); }
-
-front(); let t0 = Date.now(), took = -1; while (Date.now() - t0 < 12000) { m = await map(); if (Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles && m.drawn > 50) { took = Date.now() - t0; break; } await sleep(150); }
-check("still the same map after another app", await ev("window.__mark") === 1 && m.styles === styles, JSON.stringify(m)); check("drawn when back", took >= 0 && took < 2000, took + " ms"); await click('#screenDots [data-s="1"]'); await sleep(700); shot("m-back");
+// Another app in front while the car goes on; Android asks for memory meanwhile. Android 10+ gives no
+// position to an app that isn't on screen, nor to the helper: there the map catches up on return.
+await ev("window.__mark = 1"); const old = +sh("adb shell getprop ro.build.version.sdk") < 29;
+for (const [lat, lon] of [[25.26, 55.33], [25.2, 55.26], [25.1, 55.18]]) {
+  sh("adb shell am start -n com.mk.testplayer/.Player --es mode skip"); await sleep(3000);
+  await fix(lat, lon); await sleep(6000); sh(`adb shell am send-trim-memory ${P} MODERATE`); await sleep(1500);
+  const there = () => Math.abs(m.lat - lat) < 0.002 && m.tiles && m.ready === m.tiles && m.drawn > 50;
+  m = await map(); if (old) check("moved on behind the other app", there(), JSON.stringify(m));
+  front(); const t0 = Date.now(); let took = -1; while (Date.now() - t0 < 12000) { m = await map(); if (there()) { took = Date.now() - t0; break; } await sleep(150); }
+  check("still the same map after another app", await ev("window.__mark") === 1 && m.styles === styles, JSON.stringify(m)); check("drawn when back", took >= 0 && (!old || took < 1500), took + " ms"); await sleep(2500);
+}
+await fix(25.26, 55.33); await click('#screenDots [data-s="1"]'); await sleep(700); shot("m-back");
 if (process.env.PART === "live") { console.log(bad ? bad + " WRONG" : "ALL OK"); process.exit(bad ? 1 : 0); }
 // The buttons at 60 km/h
 fix(25.26, 55.33, 33); await sleep(2500);
