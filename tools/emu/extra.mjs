@@ -32,6 +32,7 @@ sh("adb root"); await sleep(3000); sh("adb wait-for-device"); sh("adb shell sysc
 sh("adb shell settings put secure location_providers_allowed +gps"); sh("adb emu geo fix 55.2744 25.1972");
 console.log("listener", sh(`adb shell cmd notification allow_listener ${P2}/com.mk.homedash.MediaListener`));
 const front = () => sh(`adb shell am start -n ${P}/com.mk.homedash.MainActivity`);
+const drive = async () => { front(); await sleep(1500); await click('#screenDots [data-s="1"]'); }; // coming back shows the first page
 front(); await connect(); await sleep(3000);
 await ev(`TV.setPref("car.duaAt", String(Date.now())); TV.setPref("car.lang", '"en"')`);
 await click('#screenDots [data-s="1"]'); await sleep(9000);
@@ -40,13 +41,13 @@ console.log("access", await ev("TV.mediaAccess()"), await title());
 // How long to look for the change: the last ways are tried after the first ones didn't work.
 const T = { skip: 3500, slow: 6000, own: 5000, notif: 6000, key: 6000 };
 for (const mode of Object.keys(T)) {
-  sh(`adb shell am start -n com.mk.testplayer/.Player --es mode ${mode}`); await sleep(2000); front(); await sleep(3500);
-  const was = await title(); await click("#mdNext"); await sleep(T[mode]); const a = await title(); await click("#mdPrev"); await sleep(T[mode]); const b = await title();
+  sh(`adb shell am start -n com.mk.testplayer/.Player --es mode ${mode}`); await sleep(2000); await drive(); await sleep(2000);
+  await ev(`TV.mediaCommand("state", 0)`); await sleep(1000); const was = await title(); await click("#mdNext"); await sleep(T[mode]); const a = await title(); await click("#mdPrev"); await sleep(T[mode]); const b = await title();
   await click("#mdPrev"); await sleep(2800); const c = await title(); // the way that worked, now at once
   check(`next and previous, a player with "${mode}"`, was === "Song 5" && a === "Song 6" && b === "Song 5" && c === "Song 4", [was, a, b, c].join(" > "));
 }
 shot("m-music");
-sh("adb shell am start -n com.mk.testplayer/.Player --es mode none"); await sleep(2000); front(); await sleep(3000);
+sh("adb shell am start -n com.mk.testplayer/.Player --es mode none"); await sleep(2000); await drive(); await sleep(2000);
 await click("#mdNext"); let said = ""; for (let i = 0; i < 24 && !said; i++) { await sleep(500); said = await ev(`(document.body.innerText.match(/.*has no next.*/) || [""])[0]`); }
 check("a player with none: said so", /no next/.test(said), said); shot("m-none");
 // The map over the whole screen

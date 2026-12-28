@@ -548,7 +548,8 @@ public class Bridge {
      */
     @JavascriptInterface
     public void mediaCommand(String cmd, double value) {
-        if (helperVersion(context) >= 2) {
+        // Helpers before 1.5.9 lose "next" (taken for a notification command): the media key instead.
+        if (helperVersion(context) >= ("next".equals(cmd) ? 17 : 2)) {
             context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                     .putExtra("cmd", cmd).putExtra("value", (long) value));
             String on = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");

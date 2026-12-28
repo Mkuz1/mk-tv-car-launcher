@@ -39,7 +39,7 @@ public class SplitReceiver extends BroadcastReceiver {
                 return;
             }
             if ("notifs".equals(cmd)) m.sendNotifs();
-            else if (cmd != null && cmd.startsWith("n")) m.notif(cmd, intent.getStringExtra("key"));
+            else if ("nopen".equals(cmd) || "ndismiss".equals(cmd) || "nclear".equals(cmd)) m.notif(cmd, intent.getStringExtra("key"));
             else if (cmd == null || "state".equals(cmd)) m.refresh();
             else m.command(cmd, intent.getLongExtra("value", 0));
         } else {
