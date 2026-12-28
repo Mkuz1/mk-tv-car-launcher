@@ -121,7 +121,7 @@ final class OwnMap {
                 double r = Math.toRadians(lat);
                 int y = (int) Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
                 for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) tile(c, 14, x + i, y + j);
-            } catch (Exception e) { warmLat = 0; } // no internet: again with the next fix
+            } catch (Exception e) { android.util.Log.i("HomeDash", "DIAG warm " + e); warmLat = 0; } // no internet: again with the next fix
             finally { warming = false; new android.os.Handler(android.os.Looper.getMainLooper()).post(done); }
         } }).start();
     }

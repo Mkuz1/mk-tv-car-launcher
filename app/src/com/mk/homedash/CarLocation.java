@@ -113,6 +113,7 @@ final class CarLocation implements LocationListener {
         @Override public void onReceive(Context c, android.content.Intent i) {
             try {
                 Location l = i.getParcelableExtra("fix");
+                Log.i("HomeDash", "DIAG got " + l + " away=" + away + " fixTime=" + fixTime);
                 if (away && l != null && l.getTime() > fixTime + 500) onLocationChanged(l);
             } catch (Exception e) { Log.w("HomeDash", "fix: " + e); }
         }

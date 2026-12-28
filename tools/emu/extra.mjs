@@ -49,9 +49,12 @@ await click('#screenDots [data-s="1"]'); await sleep(300); m = await map(); chec
 await ev("window.__mark = 1"); sh("adb shell am start -n com.mk.testplayer/.Player --es mode skip"); await sleep(3000);
 await fix(25.2600, 55.3300); await sleep(6000); console.log("trim", sh(`adb shell am send-trim-memory ${P} MODERATE`)); await sleep(1500);
 console.log("squares kept ready", sh(`adb shell ls /data/data/${P}/cache/map | grep -c ^14_`));
-m = await map(); check("moved on behind the other app", Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles, JSON.stringify(m)); console.log(sh("adb logcat -d -s HomeDash chromium | tail -8"));
+m = await map(); check("moved on behind the other app", Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles, JSON.stringify(m)); 
+if (process.env.PART === "live") { console.log("java", await ev("TV.carMotion()"), "hidden", await ev("document.hidden"), "live", await ev("typeof onTvLive")); console.log(sh("adb logcat -d | grep DIAG | tail -40")); console.log(sh("adb shell dumpsys location | head -70")); console.log(sh("adb shell dumpsys activity processes | grep -E 'splithelper|carlauncher' | head -12")); }
+
 front(); let t0 = Date.now(), took = -1; while (Date.now() - t0 < 12000) { m = await map(); if (Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles && m.drawn > 50) { took = Date.now() - t0; break; } await sleep(150); }
 check("still the same map after another app", await ev("window.__mark") === 1 && m.styles === styles, JSON.stringify(m)); check("drawn when back", took >= 0 && took < 2000, took + " ms"); await click('#screenDots [data-s="1"]'); await sleep(700); shot("m-back");
+if (process.env.PART === "live") { console.log(bad ? bad + " WRONG" : "ALL OK"); process.exit(bad ? 1 : 0); }
 // The buttons at 60 km/h
 fix(25.26, 55.33, 33); await sleep(2500);
 await click('.dv-fav[data-f="home"]'); await sleep(600); check("Home can be set while driving", await ev(`!document.getElementById("pop").hidden`), "speed " + await ev("JSON.parse(TV.carMotion()).speed")); check("it was moving", await ev("JSON.parse(TV.carMotion()).speed") > 10); shot("m-driving"); await ev("onTvBack()"); await sleep(400);
