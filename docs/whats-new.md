@@ -1,4 +1,8 @@
-### What's new (2.13.1)
+### What's new (2.13.2)
+
+- Car: **a search button on the map that is always there**, also in full screen and while navigating.
+
+### 2.13.1
 
 - Car: **the map stays live** when you're on the first page or in another app: it follows the car and your route, so it doesn't load again when you come back.
 - Car: with **MK Car Helper 1.5.10** (Location allowed for it, Android 9 and older), the map, trips and the speed warning keep following the car while another app is open.

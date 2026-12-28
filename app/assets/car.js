@@ -2026,6 +2026,7 @@
     if (a === "in" || a === "out") return own.map.zoom(a === "in" ? 1 : -1);
     if (a === "north") { b.classList.toggle("on", own.map.north(!own.map.north())); return void setTimeout(() => showMap(), 350); }
     if (a === "close") return ownClose();
+    if (a === "find") return ownFind(); // here too: the bar with Search is hidden on the way somewhere
     if (a === "full") return mapFull();
     if (a === "traffic") return trafficTap();
     if (a === "trafficKey") return trafficAsk();
