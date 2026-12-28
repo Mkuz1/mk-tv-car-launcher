@@ -112,7 +112,7 @@
       plName: "Name for this place", plAddrPrompt: "Address", plNone: "No saved places yet.", plDel: "Remove",
       csMap: "Map", mpSrc: "Map on the second page", mpMk: "MK map", mpGoogle: "Google map", mpAreas: "Maps without internet", mpHint: "Downloaded areas give the map, search and routes without internet. Use Wi-Fi: the files are large.", mpGet: "Download", mpStop: "Stop", mpDel: "Delete", mpNew: "Update",
       mpHave: "On this screen", mpNoList: "Connect to the internet once to see the areas.", mpErr: "The download stopped. Check the internet and try again; it goes on from where it was.", mpSpace: "Not enough free space on this screen.", mpCredit: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap · routes: OSRM, BRouter · search: Photon. No live traffic: use Google Maps or Waze for that.",
-      mkFind: "Search", mkFindAsk: "Search for a place or street", mkNone: "Nothing found. Check the name, or connect to the internet.", mkWait: "Searching…", mkRouting: "Finding the route…", mkNoRoute: "No internet, and no downloaded map with a route there", mkGo: "Go", mkSave: "Save", mkSaved: "Saved to your places", mkPoint: "Place on the map", mkNet: "No internet here. Tap to download the map", mkFail: "This screen can't run the MK map, so the Google map is back", mkThen: "Then", mkOff: "offline", mkSaveAs: "Name for this place",
+      mkFind: "Search", mkFindAsk: "Search for a place or street", mkNone: "Nothing found. Check the name, or connect to the internet.", mkWait: "Searching…", mkRouting: "Finding the route…", mkNoRoute: "No route online. Download the area in MK settings → Map to get one without internet", mkGo: "Go", mkSave: "Save", mkSaved: "Saved to your places", mkPoint: "Place on the map", mkNet: "No internet here. Tap to download the map", mkFail: "This screen can't run the MK map, so the Google map is back", mkThen: "Then", mkOff: "offline", mkSaveAs: "Name for this place",
       mkKinds: { mosque: "Mosque", worship: "Place of worship", fuel: "Petrol station", road: "Street", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", hospital: "Hospital", clinic: "Clinic", pharmacy: "Pharmacy", mall: "Mall", hotel: "Hotel", school: "School", bank: "Bank", supermarket: "Supermarket", parking: "Parking", city: "City", town: "Town", suburb: "Area", neighbourhood: "Area", village: "Village", building: "Building", airport: "Airport", beach: "Beach", park: "Park", charging: "Charging station", charging_station: "Charging station", police: "Police", station: "Station", bus_station: "Bus station", university: "University", attraction: "Attraction", car_repair: "Car repair", company: "Company", clothes: "Clothes", convenience: "Grocery" },
       plApp: "Navigate with", plGoogle: "Google Maps", plWaze: "Waze", noWaze: "Waze isn't installed", plEdit: "Edit places",
       dlLock: "Lock settings while driving", dlHint: "Above 10 km/h: no app menus, moving or removing apps, settings or edits. Everything works again when the car stops.",
@@ -238,7 +238,7 @@
       plName: "اسم هذا المكان", plAddrPrompt: "العنوان", plNone: "لا توجد أماكن محفوظة بعد.", plDel: "حذف",
       csMap: "الخريطة", mpSrc: "الخريطة في الصفحة الثانية", mpMk: "خريطة MK", mpGoogle: "خريطة Google", mpAreas: "خرائط بدون إنترنت", mpHint: "المناطق المحمّلة تعطيك الخريطة والبحث والمسارات بدون إنترنت. استخدم Wi-Fi لأن الملفات كبيرة.", mpGet: "تحميل", mpStop: "إيقاف", mpDel: "حذف", mpNew: "تحديث",
       mpHave: "موجودة على الشاشة", mpNoList: "اتصل بالإنترنت مرة واحدة لعرض المناطق.", mpErr: "توقف التحميل. تحقق من الإنترنت وحاول مجددًا، وسيكمل من حيث توقف.", mpSpace: "لا توجد مساحة كافية على الشاشة.", mpCredit: "© مساهمو OpenStreetMap · OpenMapTiles · OpenFreeMap · المسارات: OSRM وBRouter · البحث: Photon. لا توجد حركة مرور مباشرة: استخدم خرائط Google أو Waze لذلك.",
-      mkFind: "بحث", mkFindAsk: "ابحث عن مكان أو شارع", mkNone: "لا توجد نتائج. تحقق من الاسم أو اتصل بالإنترنت.", mkWait: "جارٍ البحث…", mkRouting: "جارٍ حساب المسار…", mkNoRoute: "لا يوجد إنترنت ولا خريطة محمّلة لهذا المسار", mkGo: "انطلق", mkSave: "حفظ", mkSaved: "حُفظ في أماكنك", mkPoint: "مكان على الخريطة", mkNet: "لا يوجد إنترنت هنا. اضغط لتحميل الخريطة", mkFail: "هذه الشاشة لا تستطيع تشغيل خريطة MK، لذلك عادت خريطة Google", mkThen: "ثم", mkOff: "بدون إنترنت", mkSaveAs: "اسم هذا المكان",
+      mkFind: "بحث", mkFindAsk: "ابحث عن مكان أو شارع", mkNone: "لا توجد نتائج. تحقق من الاسم أو اتصل بالإنترنت.", mkWait: "جارٍ البحث…", mkRouting: "جارٍ حساب المسار…", mkNoRoute: "تعذّر حساب المسار عبر الإنترنت. حمّل المنطقة من إعدادات MK ← الخريطة ليعمل بدونه", mkGo: "انطلق", mkSave: "حفظ", mkSaved: "حُفظ في أماكنك", mkPoint: "مكان على الخريطة", mkNet: "لا يوجد إنترنت هنا. اضغط لتحميل الخريطة", mkFail: "هذه الشاشة لا تستطيع تشغيل خريطة MK، لذلك عادت خريطة Google", mkThen: "ثم", mkOff: "بدون إنترنت", mkSaveAs: "اسم هذا المكان",
       mkKinds: { mosque: "مسجد", worship: "دار عبادة", fuel: "محطة وقود", road: "شارع", restaurant: "مطعم", cafe: "مقهى", fast_food: "وجبات سريعة", hospital: "مستشفى", clinic: "عيادة", pharmacy: "صيدلية", mall: "مركز تسوق", hotel: "فندق", school: "مدرسة", bank: "بنك", supermarket: "سوبرماركت", parking: "موقف سيارات", city: "مدينة", town: "مدينة", suburb: "منطقة", neighbourhood: "منطقة", village: "قرية", building: "مبنى", airport: "مطار", beach: "شاطئ", park: "حديقة", charging: "محطة شحن", charging_station: "محطة شحن", police: "شرطة", station: "محطة", bus_station: "محطة حافلات", university: "جامعة", attraction: "معلم سياحي", car_repair: "تصليح سيارات", company: "شركة", clothes: "ملابس", convenience: "بقالة" },
       plApp: "التوجيه عبر", plGoogle: "خرائط Google", plWaze: "Waze", noWaze: "تطبيق Waze غير مثبّت", plEdit: "تعديل الأماكن",
       dlLock: "قفل الإعدادات أثناء القيادة", dlHint: "فوق 10 كم/س: لا قوائم للتطبيقات ولا نقل أو حذف ولا إعدادات أو تعديل. يعود كل شيء عند توقف السيارة.",
@@ -1858,7 +1858,17 @@
   function ownRoute(p) {
     own.asked = Date.now();
     own.req++;
-    TV.route(own.req, p.lat, p.lon, p.speed > 2 && p.bearing >= 0 ? Math.round(p.bearing) : -1, own.dest.lat, own.dest.lon);
+    const req = own.req, to = own.dest, dir = p.speed > 2 && p.bearing >= 0 ? Math.round(p.bearing) % 360 : -1;
+    // Online first (asked here, not in Java: see OwnMap.route), then the downloaded roads.
+    let over = false;
+    const roads = () => { if (over) return; over = true; if (req === own.req) TV.route(req, p.lat, p.lon, dir, to.lat, to.lon); };
+    if (navigator.onLine === false) return roads();
+    setTimeout(roads, mapState().packs.some((x) => x.have) ? 6000 : 15000);
+    const at = (q) => `${q.lon.toFixed(6)},${q.lat.toFixed(6)}`;
+    fetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${at(p)};${at(to)}?overview=full&geometries=geojson&steps=true${dir >= 0 ? `&bearings=${dir},70;` : ""}`)
+      .then((r) => r.json())
+      .then((o) => { if (o.code !== "Ok") return roads(); if (!over) { over = true; window.onRoute(req, { osrm: o }); } })
+      .catch(roads);
   }
   function ownGo(q) {
     setScreen(1);

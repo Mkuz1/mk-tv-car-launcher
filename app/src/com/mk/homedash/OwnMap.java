@@ -46,7 +46,6 @@ final class OwnMap {
     static final String HOST = "mkmap.invalid"; // never leaves the device: Web answers it from here
     static String packs = "https://github.com/Mkuz1/mk-tv-car-launcher/releases/download/maps-1/"; // these are changed by tests only
     static String tiles = "https://tiles.openfreemap.org/planet";
-    static String osrm = "https://routing.openstreetmap.de/routed-car/route/v1/driving/";
     static String photon = "https://photon.komoot.io/";
     private static final long CACHE_AGE = 30L * 86400000, CACHE_MAX = 150L << 20;
 
@@ -496,19 +495,12 @@ final class OwnMap {
     /* ---------------- routes ---------------- */
 
     /**
-     * A car route: {osrm: the online answer} when there is internet, else {off: MkRoute's} from the
-     * downloaded roads, else {error: "net" (no internet and no roads here) or "none"}.
+     * A car route from the downloaded roads: {off: MkRoute's}, else {error: "net" (no roads here) or "none"}.
+     * The online one is asked by the page (car.js): that service needs TLS 1.3, which Android has from 10 on
+     * but the WebView has on Android 9 too.
      */
     static String route(Context c, double lat1, double lon1, int bearing, double lat2, double lon2) {
         boolean none = false;
-        if (online(c)) try {
-            String u = osrm + String.format(Locale.US, "%.6f,%.6f;%.6f,%.6f", lon1, lat1, lon2, lat2) + "?overview=full&geometries=geojson&steps=true"
-                    + (bearing >= 0 ? "&bearings=" + bearing % 360 + ",70;" : "");
-            String[] own = roads(c).list();
-            String s = new String(fetch(u, own != null && own.length > 0 ? 6000 : 15000), "UTF-8"); // with roads here, no long wait for it
-            if (new JSONObject(s).optString("code").equals("Ok")) return "{\"osrm\":" + s + "}";
-            none = true;
-        } catch (Exception e) { Log.w("HomeDash", "route online: " + e); }
         File[] r = roads(c).listFiles();
         if (r != null && r.length > 0) try {
             File p = new File(dir(c), "route");

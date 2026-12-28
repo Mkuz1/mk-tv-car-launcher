@@ -45,8 +45,12 @@ check("own map is on", /mkmap/.test(await st()));
 check("online squares arrived", await ev(`document.getElementById("mkNote").hidden`) === true);
 const near = await ask(`TV.places(91, "", "mosque", 25.1972, 55.2744, "en")`, "onPlaces"); check("nearest mosque, online", JSON.parse(near)[1]?.length > 0, near.slice(0, 160));
 const find = await ask(`TV.places(92, "Dubai Marina Mall", "", 25.1972, 55.2744, "en")`, "onPlaces"); check("search, online", /Marina/.test(find), find.slice(0, 160));
-await sleep(3000); const r1 = await ask(`TV.route(93, 25.1972, 55.2744, -1, 25.0777, 55.1386)`, "onRoute"); check("route, online", /osrm/.test(r1), summary(r1));
-
+// Online route by the buttons. The service needs TLS 1.3: WebView 70 or newer.
+const wv = +(await ev("navigator.userAgent.match(/Chrome.(\\d+)/)[1]"));
+await click('.dv-fav[data-f="mosque"]'); await sleep(6000); await click('[data-mk="pick"][data-i="3"]'); await sleep(1500); await click('[data-mk="go"]'); await sleep(17000); shot("1-route-online");
+const r1 = await ev(`[document.body.classList.contains("navigating"), document.getElementById("nvText").textContent, document.getElementById("nvEta").textContent].join(" | ")`);
+if (wv < 70) console.log("skipped: route online, WebView", wv, r1); else check("route, online, WebView " + wv, /^true/.test(r1) && !/offline/.test(r1), r1);
+await ev(`document.body.classList.contains("navigating") && document.getElementById("nvEnd").click()`);
 await ev("TV.mapState()"); await sleep(6000); const s0 = JSON.parse(await ev("TV.mapState()")); check("areas listed", s0.packs.length > 0, JSON.stringify(s0).slice(0, 300));
 await ev(`TV.mapGet("uae")`); const t0 = Date.now(); let s;
 do { await sleep(4000); s = JSON.parse(await ev("TV.mapState()")); } while (s.busy && Date.now() - t0 < 500000);
