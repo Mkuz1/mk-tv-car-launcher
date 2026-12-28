@@ -23,7 +23,7 @@ jobs:
           java-version: "17"
 
       - name: Check page scripts
-        run: for f in app/assets/*.js; do node -e "new Function(require('fs').readFileSync('$f','utf8'))"; done
+        run: for f in app/assets/*.js car/assets/map/*.js; do node -e "new Function(require('fs').readFileSync('$f','utf8'))"; done
 
       - name: Signing key
         env:

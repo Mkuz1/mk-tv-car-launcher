@@ -110,6 +110,10 @@
       ppDue: (x, d) => (d < 0 ? `${x} expired ${-d} day${d === -1 ? "" : "s"} ago` : d === 0 ? `${x} expires today` : `${x} expires in ${d} day${d === 1 ? "" : "s"}`),
       plHint: "Places you go often. They're under Places on the Drive screen.", plHere: "Add where the car is", plAddr: "Add an address",
       plName: "Name for this place", plAddrPrompt: "Address", plNone: "No saved places yet.", plDel: "Remove",
+      csMap: "Map", mpSrc: "Map on the second page", mpMk: "MK map", mpGoogle: "Google map", mpAreas: "Maps without internet", mpHint: "Downloaded areas give the map, search and routes without internet. Use Wi-Fi: the files are large.", mpGet: "Download", mpStop: "Stop", mpDel: "Delete", mpNew: "Update",
+      mpHave: "On this screen", mpNoList: "Connect to the internet once to see the areas.", mpErr: "The download stopped. Check the internet and try again; it goes on from where it was.", mpSpace: "Not enough free space on this screen.", mpCredit: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap · routes: OSRM, BRouter · search: Photon. No live traffic: use Google Maps or Waze for that.",
+      mkFind: "Search", mkFindAsk: "Search for a place or street", mkNone: "Nothing found. Check the name, or connect to the internet.", mkWait: "Searching…", mkRouting: "Finding the route…", mkNoRoute: "No internet, and no downloaded map with a route there", mkGo: "Go", mkSave: "Save", mkSaved: "Saved to your places", mkPoint: "Place on the map", mkNet: "No internet here. Tap to download the map", mkFail: "This screen can't run the MK map, so the Google map is back", mkThen: "Then", mkOff: "offline", mkSaveAs: "Name for this place",
+      mkKinds: { mosque: "Mosque", fuel: "Petrol station", road: "Street", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", hospital: "Hospital", clinic: "Clinic", pharmacy: "Pharmacy", mall: "Mall", hotel: "Hotel", school: "School", bank: "Bank", supermarket: "Supermarket", parking: "Parking", city: "City", town: "Town", suburb: "Area", neighbourhood: "Area", village: "Village", building: "Building", airport: "Airport", beach: "Beach", park: "Park", charging: "Charging station", police: "Police" },
       plApp: "Navigate with", plGoogle: "Google Maps", plWaze: "Waze", noWaze: "Waze isn't installed", plEdit: "Edit places",
       dlLock: "Lock settings while driving", dlHint: "Above 10 km/h: no app menus, moving or removing apps, settings or edits. Everything works again when the car stops.",
       dlOn: "On", dlOff: "Off", notWhileDriving: "Not while driving",
@@ -232,6 +236,10 @@
       ppDue: (x, d) => (d < 0 ? `انتهت ${x} قبل ${-d} يوم` : d === 0 ? `تنتهي ${x} اليوم` : `تنتهي ${x} بعد ${d} يوم`),
       plHint: "أماكن تذهب إليها كثيرًا. تجدها في «الأماكن» بشاشة القيادة.", plHere: "أضف موقع السيارة الآن", plAddr: "أضف عنوانًا",
       plName: "اسم هذا المكان", plAddrPrompt: "العنوان", plNone: "لا توجد أماكن محفوظة بعد.", plDel: "حذف",
+      csMap: "الخريطة", mpSrc: "الخريطة في الصفحة الثانية", mpMk: "خريطة MK", mpGoogle: "خريطة Google", mpAreas: "خرائط بدون إنترنت", mpHint: "المناطق المحمّلة تعطيك الخريطة والبحث والمسارات بدون إنترنت. استخدم Wi-Fi لأن الملفات كبيرة.", mpGet: "تحميل", mpStop: "إيقاف", mpDel: "حذف", mpNew: "تحديث",
+      mpHave: "موجودة على الشاشة", mpNoList: "اتصل بالإنترنت مرة واحدة لعرض المناطق.", mpErr: "توقف التحميل. تحقق من الإنترنت وحاول مجددًا، وسيكمل من حيث توقف.", mpSpace: "لا توجد مساحة كافية على الشاشة.", mpCredit: "© مساهمو OpenStreetMap · OpenMapTiles · OpenFreeMap · المسارات: OSRM وBRouter · البحث: Photon. لا توجد حركة مرور مباشرة: استخدم خرائط Google أو Waze لذلك.",
+      mkFind: "بحث", mkFindAsk: "ابحث عن مكان أو شارع", mkNone: "لا توجد نتائج. تحقق من الاسم أو اتصل بالإنترنت.", mkWait: "جارٍ البحث…", mkRouting: "جارٍ حساب المسار…", mkNoRoute: "لا يوجد إنترنت ولا خريطة محمّلة لهذا المسار", mkGo: "انطلق", mkSave: "حفظ", mkSaved: "حُفظ في أماكنك", mkPoint: "مكان على الخريطة", mkNet: "لا يوجد إنترنت هنا. اضغط لتحميل الخريطة", mkFail: "هذه الشاشة لا تستطيع تشغيل خريطة MK، لذلك عادت خريطة Google", mkThen: "ثم", mkOff: "بدون إنترنت", mkSaveAs: "اسم هذا المكان",
+      mkKinds: { mosque: "مسجد", fuel: "محطة وقود", road: "شارع", restaurant: "مطعم", cafe: "مقهى", fast_food: "وجبات سريعة", hospital: "مستشفى", clinic: "عيادة", pharmacy: "صيدلية", mall: "مركز تسوق", hotel: "فندق", school: "مدرسة", bank: "بنك", supermarket: "سوبرماركت", parking: "موقف سيارات", city: "مدينة", town: "مدينة", suburb: "منطقة", neighbourhood: "منطقة", village: "قرية", building: "مبنى", airport: "مطار", beach: "شاطئ", park: "حديقة", charging: "محطة شحن", police: "شرطة" },
       plApp: "التوجيه عبر", plGoogle: "خرائط Google", plWaze: "Waze", noWaze: "تطبيق Waze غير مثبّت", plEdit: "تعديل الأماكن",
       dlLock: "قفل الإعدادات أثناء القيادة", dlHint: "فوق 10 كم/س: لا قوائم للتطبيقات ولا نقل أو حذف ولا إعدادات أو تعديل. يعود كل شيء عند توقف السيارة.",
       dlOn: "يعمل", dlOff: "متوقف", notWhileDriving: "غير متاح أثناء القيادة",
@@ -1314,6 +1322,12 @@
     const f = b.dataset.f;
     if (f === "qibla") return openQibla();
     if (f === "places") return placesMenu(b);
+    if (ownReady()) {
+      if (f === "mosque" || f === "fuel") return ownNear(f);
+      const q = favs()[f];
+      if (!q) { toast(T("setPlaceFirst", T(f))); return favMenu(b); }
+      return navTo(Object.assign({ name: T(f), fav: f }, q));
+    }
     if (f === "mosque") return maps(`geo:${near()}?q=${encodeURIComponent("mosque")}`);
     if (f === "fuel") return maps(`geo:${near()}?q=${encodeURIComponent("petrol station")}`);
     const p = favs()[f];
@@ -1582,6 +1596,7 @@
   for (const el of [$("home"), $("drive")]) {
     el.addEventListener("pointerdown", (e) => {
       if (has("drawer-open") || e.button > 0) return;
+      if (e.target.closest("#mkPanel, #mkmap")) return; // the map itself is moved by the finger
       sw = { x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, t0: performance.now() };
     });
   }
@@ -1668,8 +1683,9 @@
   }
   function showMap(force = false) {
     if (SAFE) return;
-    sizeMap();
     const p = carPos();
+    if (ownOn()) return ownShow(p);
+    sizeMap();
     turn(p);
     loadApi();
     if (mapS.api === "ready") {
@@ -1753,15 +1769,211 @@
     const onRoute = nav.path.some((q) => distM(here, ll(q)) < 150);
     if (!onRoute && Date.now() - nav.routedAt > 30000) { nav.routedAt = Date.now(); navigate(nav.dest, nav.name); }
   }
-  $("nvEnd").addEventListener("click", endNav);
+  $("nvEnd").addEventListener("click", () => (own.route ? ownEnd() : endNav()));
   $("nvApp").addEventListener("click", () => {
+    if (own.route) return maps(`google.navigation:q=${own.dest.lat},${own.dest.lon}`);
     if (!nav) return;
     const d = nav.leg.end_location;
     maps(`google.navigation:q=${d.lat()},${d.lng()}`);
   });
-  addEventListener("online", () => { if (screen === 1) showMap(true); });
-  $("dvCenter").addEventListener("click", () => { mapS.heading = 0; showMap(true); });
-  $("dvTap").addEventListener("click", () => { let ok = false; try { ok = TV.openMaps(`geo:${near()}`); } catch (e) {} if (!ok) toast(T("noMaps")); });
+  addEventListener("online", () => { if (own.map) own.map.again(); if (screen === 1) showMap(true); });
+  $("dvCenter").addEventListener("click", () => { if (ownReady()) { ownClose(); return own.map.follow(); } mapS.heading = 0; showMap(true); });
+  const openGoogle = () => { let ok = false; try { ok = TV.openMaps(`geo:${near()}`); } catch (e) {} if (!ok) toast(T("noMaps")); };
+  $("dvTap").addEventListener("click", openGoogle);
+  $("dvGo").addEventListener("click", openGoogle);
+
+  /* ---------------- The launcher's own map (car/assets/map, OwnMap.java) ---------------- */
+  // OpenStreetMap in the widget: moved by hand, follows the car, search, nearest mosque and petrol,
+  // routes with turns on screen (no voice), all also without internet in a downloaded area. If the
+  // screen can't run it, the Google map above comes back by itself.
+  const own = { map: null, state: "", route: null, dest: null, req: 0, find: 0, off: 0, asked: 0, again: 0 };
+  const ownOn = () => !SAFE && own.state !== "failed" && typeof TV !== "undefined" && !!TV.route && store.get("car.mapSrc", "mk") === "mk";
+  const ownReady = () => ownOn() && own.state === "ready";
+  const isNight = () => store.get("car.period", "day") === "night";
+  function ownFail(why) {
+    try { console.log("own map: " + why); } catch (e) {}
+    own.state = "failed"; own.map = null;
+    store.set("car.mapSrc", "google");
+    store.set("car.mapTry", 0);
+    if (own.route) ownEnd();
+    ownClose();
+    $("mkNote").hidden = true;
+    document.body.classList.remove("mkmap", "mkfree");
+    toast(T("mkFail"), 8000);
+    if (screen === 1) showMap(true);
+  }
+  function ownStart(p) {
+    own.state = "loading";
+    // Opened four times without lasting six seconds: the map itself must be closing the page.
+    const tries = store.get("car.mapTry", 0) + 1;
+    if (tries > 4) return ownFail("closed the page");
+    store.set("car.mapTry", tries);
+    const add = (l, done) => { if (!l.length) return done(); const s = document.createElement("script"); s.src = "map/" + l[0]; s.onload = () => add(l.slice(1), done); s.onerror = () => ownFail("missing " + l[0]); document.head.appendChild(s); };
+    add(["maplibre.js", "mknav.js", "mkmap.js"], () => {
+      if (own.state !== "loading") return;
+      if (!MkMap.supported()) return ownFail("no WebGL");
+      document.body.classList.add("mkmap");
+      try {
+        own.map = MkMap({ el: $("mkmap"), lang, night: isNight(), at: p, onFail: ownFail,
+          onReady() {
+            own.state = "ready";
+            setTimeout(() => store.set("car.mapTry", 0), 6000);
+            // Closed in the middle of a trip (some screens close apps): on with it.
+            const last = store.get("car.mkNav", null);
+            if (last && Date.now() - last.at < 3 * 3600000 && distM(carPos(), last.dest) > 150) ownGo(last.dest);
+            showMap(true);
+          },
+          onFollow(b) { document.body.classList.toggle("mkfree", !b); },
+          onTap(q) { if (!q) return ownClose(); if (lockedNow()) return; ownPlace(q); },
+          onMissing() { $("mkNote").textContent = T("mkNet"); $("mkNote").hidden = false; },
+          room: () => ({ top: own.route ? 120 : 40, bottom: 110, right: 100, left: $("mkPanel").hidden ? 40 : Math.min(500, $("dvMap").offsetWidth * 0.55) }) });
+      } catch (e) { ownFail(e); }
+    });
+  }
+  function ownShow(p) {
+    if (!own.state) return ownStart(p);
+    if (own.state !== "ready") return;
+    own.map.look(isNight(), lang);
+    own.map.size();
+    if (own.map.missing) { if (Date.now() - own.again > 20000) { own.again = Date.now(); own.map.again(); } } else $("mkNote").hidden = true;
+    $("mkNorth").firstElementChild.style.transform = `rotate(${own.map.map.getBearing() * -1}deg)`;
+    if (!own.route) return own.map.move(p);
+    const r = own.route, moving = p.speed > 2, f = MkNav.follow(r, p.lat, p.lon, moving ? p.bearing : -1);
+    if (f.left < 40 && f.off < 80) { toast(T("arrived")); return ownEnd(); }
+    // Off the way for three looks (6 s): a new one from here.
+    own.off = f.off > 50 ? own.off + 1 : 0;
+    if (own.off >= 3 && moving && Date.now() - own.asked > 12000) ownRoute(p);
+    const on = f.off < 30;
+    own.map.move(on ? { lat: f.at[1], lon: f.at[0], speed: p.speed, bearing: p.bearing } : p, { nav: true, near: f.toTurn, dir: on ? f.dir : undefined });
+    const s = f.step, q = r.pts[Math.min(r.pts.length - 1, s.i + 1)];
+    if (!s.road && s.t !== "arrive" && f.toTurn < 2500) s.road = own.map.road((r.pts[s.i][0] + q[0]) / 2, (r.pts[s.i][1] + q[1]) / 2);
+    $("nvIcon").innerHTML = MkNav.icon(s.t);
+    $("nvDist").textContent = fmtDist(f.toTurn);
+    $("nvText").textContent = s.t === "arrive" && own.dest.n ? `${MkNav.text(s, lang)} · ${own.dest.n}` : MkNav.text(s, lang, s.road || s.name);
+    $("nvThen").innerHTML = f.then && f.then.at - s.at < 300 ? `${escapeHtml(T("mkThen"))} ${MkNav.icon(f.then.t)}` : "";
+    const at = new Date(Date.now() + f.secs * 1000);
+    $("nvEta").innerHTML = `${escapeHtml(D.hm(at) + " " + ampm(at))}<small>${Math.max(1, Math.round(f.secs / 60))} ${lang === "ar" ? "د" : "min"} · ${fmtDist(f.left)}${r.offline ? " · " + escapeHtml(T("mkOff")) : ""}</small>`;
+  }
+  function ownRoute(p) {
+    own.asked = Date.now();
+    own.req++;
+    TV.route(own.req, p.lat, p.lon, p.speed > 2 && p.bearing >= 0 ? Math.round(p.bearing) : -1, own.dest.lat, own.dest.lon);
+  }
+  function ownGo(q) {
+    setScreen(1);
+    ownClose();
+    if (own.route) ownEnd();
+    own.dest = { lat: q.lat, lon: q.lon, n: placeName(q) };
+    toast(T("mkRouting"));
+    ownRoute(carPos());
+  }
+  window.onRoute = (req, raw) => {
+    if (req !== own.req || !own.dest || !ownReady()) return;
+    let r = null;
+    try { r = MkNav.parse(raw); } catch (e) { console.log("route: " + e); }
+    if (!r) { if (!own.route) { own.dest = null; store.set("car.mkNav", null); toast(T(raw.error === "net" ? "mkNoRoute" : "routeFail"), 6000); } return; }
+    const first = !own.route;
+    own.route = r; own.off = 0;
+    own.map.route(r.pts);
+    own.map.pins([{ lat: own.dest.lat, lon: own.dest.lon }]);
+    if (!first) return showMap(true);
+    store.set("car.mkNav", { dest: own.dest, at: Date.now() });
+    document.body.classList.add("navigating");
+    $("nvTop").hidden = $("nvBot").hidden = false;
+    startTrip();
+    showMap(true);
+    // The whole way for a moment, then behind the car.
+    own.map.fit(r.pts);
+    setTimeout(() => { if (own.route === r && own.map) own.map.follow(); }, 4000);
+  };
+  function ownEnd() {
+    own.route = own.dest = null; own.req++;
+    store.set("car.mkNav", null);
+    if (own.map) { own.map.route([]); own.map.pins([]); own.map.move(carPos(), { force: true }); }
+    document.body.classList.remove("navigating");
+    $("nvTop").hidden = $("nvBot").hidden = true;
+    $("nvIcon").innerHTML = $("nvThen").innerHTML = "";
+  }
+  const placeName = (q) => q.name || (lang === "ar" ? q.ar || q.n : q.n || q.ar) || "";
+  const placeKind = (q) => T("mkKinds")[q.k] || (q.k ? String(q.k).replace(/_/g, " ") : "");
+  const placeFar = (q) => fmtDist(distM(carPos(), q));
+  let ownList = [], ownAt = null, ownFor = null;
+  function ownClose() {
+    own.find++;
+    ownFor = null;
+    if ($("mkPanel").hidden) return;
+    $("mkPanel").hidden = true;
+    if (own.map) own.map.pins(own.dest && own.route ? [own.dest] : []);
+  }
+  function ownPanel(title, body, card) {
+    $("mkPanel").className = "mk-panel" + (card ? " card" : "");
+    $("mkPanel").innerHTML = `<div class="mk-head"><b>${escapeHtml(title)}</b><button data-mk="close" aria-label="Close">✕</button></div>${body}`;
+    $("mkPanel").hidden = false;
+  }
+  function ownAsk(title, q, kind, icon) {
+    const p = carPos(), req = ++own.find;
+    ownPanel(title, `<div class="mk-none">${escapeHtml(T("mkWait"))}</div>`);
+    window.onPlaces = (id, l) => {
+      if (id !== own.find || $("mkPanel").hidden) return;
+      ownList = l;
+      if (!l.length) return ownPanel(title, `<div class="mk-none">${escapeHtml(T("mkNone"))}</div>`);
+      ownPanel(title, `<div class="mk-list">${l.map((x, i) => `<button class="mk-row" data-mk="pick" data-i="${i}"><span><b>${escapeHtml(placeName(x) || placeKind(x) || T("mkPoint"))}</b><small>${escapeHtml([placeName(x) ? placeKind(x) : "", x.town].filter(Boolean).join(" · "))}</small></span><em>${placeFar(x)}</em></button>`).join("")}</div>`);
+      const top = l.slice(0, kind ? 8 : 6);
+      own.map.pins(top.map((x) => ({ lat: x.lat, lon: x.lon, icon, place: x })));
+      if (kind) own.map.fit(top.map((x) => [x.lon, x.lat]).concat([[p.lon, p.lat]])); else own.map.fit([[l[0].lon, l[0].lat], [l[0].lon, l[0].lat]]);
+    };
+    TV.places(req, q, kind, p.lat, p.lon, lang);
+  }
+  const ownNear = (k) => { ownFor = null; ownAsk(T(k), "", k, k); };
+  function ownFind(q, fav) {
+    if (q) { ownAsk(q, q, "", "pin"); ownFor = fav || null; return; }
+    if (lockedNow()) return;
+    askText(T("mkFindAsk"), "", (s) => { if (s) ownFind(s); });
+  }
+  function ownPlace(q) {
+    ownAt = q;
+    const name = placeName(q) || placeKind(q) || T("mkPoint"), sub = [placeName(q) ? placeKind(q) : "", q.town, placeFar(q)].filter(Boolean).join(" · ");
+    const keep = ownFor;
+    ownPanel(name, `<div class="mk-sub">${escapeHtml(sub)}</div><div class="mk-acts"><button class="main" data-mk="go">${escapeHtml(T("mkGo"))}</button><button data-mk="google">${escapeHtml(T("plGoogle"))}</button><button data-mk="save">${escapeHtml(T("mkSave"))}</button></div>`, true);
+    ownFor = keep;
+    if (!own.route) { own.map.pins([{ lat: q.lat, lon: q.lon, icon: q.k === "mosque" || q.k === "fuel" ? q.k : "pin", place: q }]); }
+  }
+  $("mkFind").addEventListener("click", () => ownFind());
+  $("mkNote").addEventListener("click", () => openSettings("map"));
+  $("dvMap").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mk]");
+    if (!b || !ownReady()) return;
+    const a = b.dataset.mk;
+    if (a === "in" || a === "out") return own.map.zoom(a === "in" ? 1 : -1);
+    if (a === "north") { b.classList.toggle("on", own.map.north(!own.map.north())); return void setTimeout(() => showMap(), 350); }
+    if (a === "close") return ownClose();
+    if (a === "pick") {
+      const q = ownList[+b.dataset.i];
+      if (!q) return;
+      // The address typed for Home or Work, found once: remembered as that place.
+      if (ownFor) { setFav(ownFor, Object.assign({}, favs()[ownFor], { lat: q.lat, lon: q.lon })); toast(T("saved", T(ownFor))); }
+      ownPlace(q);
+      return own.route ? undefined : own.map.fit([[q.lon, q.lat], [q.lon, q.lat]]);
+    }
+    if (!ownAt) return;
+    if (a === "go") return ownGo(ownAt);
+    if (a === "google") return maps(`google.navigation:q=${ownAt.lat},${ownAt.lon}`);
+    if (a === "save") {
+      if (lockedNow()) return;
+      const q = ownAt;
+      askText(T("mkSaveAs"), placeName(q), (n) => { if (!n) return; store.set("car.places", places().concat({ name: n.slice(0, 30), lat: +q.lat.toFixed(6), lon: +q.lon.toFixed(6) })); toast(T("mkSaved")); });
+    }
+  });
+  addEventListener("resize", () => { if (own.map) setTimeout(() => own.map && own.map.size(), 100); });
+  const mapState = () => { try { return JSON.parse(TV.mapState()); } catch (e) { return { packs: [], busy: "", error: "" }; } };
+  let mapBusy = "";
+  window.onMaps = () => {
+    if (has("cset-open") && csTab === "map") renderSettings();
+    const b = mapState().busy;
+    if (mapBusy && !b && own.map) own.map.again(); // an area has arrived
+    mapBusy = b;
+  };
+  if (!SAFE) setTimeout(() => { try { TV.mapResume(); } catch (e) {} }, 15000);
   // The key, pasted on the phone (File Transfer → Car settings), arrives here.
   window.onMapsKey = (k) => { store.set("car.mapsKey", k || ""); location.reload(); };
 
@@ -2163,7 +2375,7 @@
   const daysTo = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Math.round((new Date(y, m - 1, d).getTime() - dayStart(new Date())) / 86400000); };
   const papers = () => store.get("car.papers", {});
   const places = () => store.get("car.places", []);
-  const navApp = () => store.get("car.navApp", "google");
+  const navApp = () => { const a = store.get("car.navApp", "mk"); return a === "mk" && !ownOn() ? "google" : a; };
   /* Trip computer (CarLocation.java counts trips from the GPS: car.trip now, car.trips history). */
   const TRIP_GAP = 5 * 60 * 1000;
   const curTrip = () => { const t = store.get("car.trip", null); return t && t.start && Date.now() - t.last < TRIP_GAP ? t : null; };
@@ -2246,7 +2458,7 @@
   function closeSettings() { document.body.classList.remove("cset-open"); }
   const csBtn = (act, label, on, extra = "") => `<button class="pk-btn${on ? " main" : ""}" data-cs="${act}" ${extra}>${escapeHtml(label)}</button>`;
   function renderSettings() {
-    const tabs = [["fuel", "csFuel"], ["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ["driving", "csDriving"], ...(typeof TV !== "undefined" && TV.shareState ? [["share", "csShare"]] : []), ["about", "csAbout"]];
+    const tabs = [["fuel", "csFuel"], ["speed", "csSpeed"], ["papers", "csPapers"], ["places", "csPlaces"], ...(typeof TV !== "undefined" && TV.mapState ? [["map", "csMap"]] : []), ["driving", "csDriving"], ...(typeof TV !== "undefined" && TV.shareState ? [["share", "csShare"]] : []), ["about", "csAbout"]];
     const sl = serviceLeft();
     const due = PAPERS.some(([k]) => papers()[k] && daysTo(papers()[k]) <= 30) || (sl != null && sl <= 1000);
     $("csTabs").innerHTML = tabs.map(([k, t]) => `<button class="cs-tab${k === csTab ? " on" : ""}${k === "papers" && due ? " due" : ""}" data-tab="${k}">${escapeHtml(T(t))}</button>`).join("");
@@ -2274,10 +2486,21 @@
       })()}</div><div class="xf-btns">${csBtn("svLog", X("svLog"), true)}</div>`;
     } else if (csTab === "places") {
       const list = places(), app = navApp();
-      h = `<div class="cs-row"><span>${escapeHtml(T("plApp"))}</span><div class="cs-chips">${csBtn("navApp", T("plGoogle"), app === "google", 'data-v="google"')}${csBtn("navApp", T("plWaze"), app === "waze", 'data-v="waze"')}</div></div>
+      h = `<div class="cs-row"><span>${escapeHtml(T("plApp"))}</span><div class="cs-chips">${ownOn() ? csBtn("navApp", T("mpMk"), app === "mk", 'data-v="mk"') : ""}${csBtn("navApp", T("plGoogle"), app === "google", 'data-v="google"')}${csBtn("navApp", T("plWaze"), app === "waze", 'data-v="waze"')}</div></div>
         <div class="cs-list">${list.length ? list.map((p, i) => `<div class="cs-item"><div><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.addr || `${p.lat}, ${p.lon}`)}</span></div>${i ? csBtn("placeUp", "↑", false, `data-i="${i}"`) : ""}${csBtn("placeDel", T("plDel"), false, `data-i="${i}"`)}</div>`).join("") : `<div class="ob-none">${escapeHtml(T("plNone"))}</div>`}</div>
         <div class="xf-btns">${csBtn("placeHere", T("plHere"))}${csBtn("placeAddr", T("plAddr"), true)}</div>
         <p class="ob-hint">${escapeHtml(T("plHint"))}</p>`;
+    } else if (csTab === "map") {
+      const m = mapState(), mk = store.get("car.mapSrc", "mk") === "mk", mb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.round(n / 1e6) + " MB");
+      h = `<div class="cs-row"><span>${escapeHtml(T("mpSrc"))}</span><div class="cs-chips">${csBtn("mapSrc", T("mpMk"), mk, 'data-v="mk"')}${csBtn("mapSrc", T("mpGoogle"), !mk, 'data-v="google"')}</div></div>
+        <div class="cs-h">${escapeHtml(T("mpAreas"))}</div><p class="ob-hint">${escapeHtml(T("mpHint"))}</p>
+        ${m.error ? `<p class="sh-er">${escapeHtml(T(m.error === "space" ? "mpSpace" : "mpErr"))}</p>` : ""}
+        <div class="cs-list">${m.packs.length ? m.packs.map((p) => {
+          const on = m.busy === p.id, pc = on && m.total ? Math.min(100, m.done / m.total * 100) : 0, x = `data-v="${p.id}"`;
+          return `<div class="cs-item"><div><b>${escapeHtml(lang === "ar" ? p.ar : p.en)}</b><span><bdi>${on ? `${mb(m.done)} / ${mb(m.total || p.size)}` : mb(p.size)}</bdi>${on ? "" : " · " + escapeHtml((p.have ? T("mpHave") + " · " : "") + p.date)}</span>${on ? `<div class="mp-bar"><i style="width:${pc.toFixed(1)}%"></i></div>` : ""}</div>
+            ${on ? csBtn("mapHalt", T("mpStop"), false, x) : (p.have ? (p.newer ? csBtn("mapGet", T("mpNew"), true, x + (m.busy ? " disabled" : "")) : "") + csBtn("mapDrop", T("mpDel"), false, x) : csBtn("mapGet", T("mpGet"), true, x + (m.busy ? " disabled" : "")))}</div>`;
+        }).join("") : `<div class="ob-none">${escapeHtml(T("mpNoList"))}</div>`}</div>
+        <p class="ob-hint">${escapeHtml(T("mpCredit"))}</p>`;
     } else if (csTab === "fuel") {
       const l = fuels(), d = fuelData(), nowK = FT.monthKey(Date.now()), key = fuMonth || nowK, all = FT.months(d), u = FT.usage(d), next = FT.step(nowK, 1);
       const m = all.find((x) => x.key === key) || { km: 0, litres: 0, paid: 0, cost: null, price: 0, perKm: null, trips: 0 }, saved = d.prices[key], type = saved ? saved.t : fuelType();
@@ -2429,6 +2652,10 @@
     else if (a === "appOpen") { try { TV.launch(b.dataset.p); } catch (e2) {} }
     else if (a === "site") { try { TV.openUrl("https://www.koussa.net"); } catch (e2) {} }
     else if (a === "navApp") { store.set("car.navApp", b.dataset.v); renderSettings(); }
+    else if (a === "mapSrc") { store.set("car.mapSrc", b.dataset.v); store.set("car.mapTry", 0); location.reload(); }
+    else if (a === "mapGet") { TV.mapGet(b.dataset.v); setTimeout(renderSettings, 200); }
+    else if (a === "mapHalt") { TV.mapHalt(); setTimeout(renderSettings, 600); }
+    else if (a === "mapDrop") { TV.mapDrop(b.dataset.v); renderSettings(); }
     else if (a === "placeDel") { const l = places(); l.splice(+b.dataset.i, 1); store.set("car.places", l); renderSettings(); }
     else if (a === "placeUp") { const l = places(), i = +b.dataset.i; if (i > 0) { [l[i - 1], l[i]] = [l[i], l[i - 1]]; store.set("car.places", l); } renderSettings(); }
     else if (a === "placeHere") {
@@ -2462,6 +2689,12 @@
   }
   // Navigate to a saved place with the chosen app (Waze, or Google Maps).
   function navTo(p) {
+    if (navApp() === "mk") {
+      if (own.state !== "ready") { setScreen(1); let n = 0; const t = setInterval(() => { if (ownReady()) { clearInterval(t); navTo(p); } else if (!ownOn() || ++n > 40) { clearInterval(t); if (!ownOn()) navTo(p); } }, 300); return; }
+      if (p.lat != null) return ownGo(p);
+      setScreen(1);
+      return ownFind(p.addr, p.fav);
+    }
     if (navApp() === "waze") {
       const uri = p.addr ? `https://waze.com/ul?q=${encodeURIComponent(p.addr)}&navigate=yes` : `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;
       let ok = false;

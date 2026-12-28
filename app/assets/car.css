@@ -666,6 +666,58 @@ body.navigating .dv-speed, body.navigating .dv-round { bottom: 96px; }
 body.rtl .nv-text, body.rtl .nv-eta, body.rtl .nv-bot button { font-family: "Amiri", serif; }
 .nv-top[hidden], .nv-bot[hidden] { display: none; }
 
+/* The launcher's own map */
+#mkmap { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; background: #1b2027; touch-action: none; }
+#mkmap .maplibregl-canvas-container, #mkmap .maplibregl-canvas { position: absolute; left: 0; top: 0; outline: none; }
+#mkmap .maplibregl-canvas-container { width: 100%; height: 100%; touch-action: none; }
+#mkmap .maplibregl-control-container { display: none; }
+body.mkmap #mkmap { display: block; }
+body.mkmap .dv-maps, body.mkmap .dv-car, body.mkmap .dv-tap { display: none; }
+.mk-osm { display: none; position: absolute; z-index: 1; left: 50%; transform: translateX(-50%); bottom: 90px; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; opacity: .8; pointer-events: none; white-space: nowrap; }
+body.mkmap .mk-osm { display: block; }
+.mk-tools { display: none; position: absolute; z-index: 2; right: 18px; bottom: 172px; flex-direction: column; border-radius: 31px; overflow: hidden; background: var(--glass-solid); box-shadow: var(--glass-rim), 0 10px 24px rgba(0,0,0,.35); }
+body.mkmap .mk-tools { display: flex; }
+.mk-tools button { width: 62px; height: 58px; display: flex; align-items: center; justify-content: center; }
+.mk-tools button svg { width: 28px; height: 28px; transition: transform .3s; }
+.mk-tools button:active { background: rgba(255,255,255,.18); }
+.dv-bar .mk-only { display: none; }
+body.mkmap .dv-bar .mk-only { display: flex; }
+body.mkmap .dv-bar .go-long { display: none; }
+body.mkmap .dv-bar #dvGo { flex: 1; background: rgba(255,255,255,0.12); }
+body.mkmap .dv-round { opacity: .45; }
+body.mkmap.mkfree .dv-round { opacity: 1; background: #1A73E8; }
+.mk-note { position: absolute; z-index: 2; left: 50%; top: 16px; transform: translateX(-50%); max-width: 80%; padding: 10px 18px; border-radius: 20px; font-size: 17px; font-weight: 600; background: var(--glass-solid); box-shadow: var(--glass-rim), 0 10px 24px rgba(0,0,0,.35); }
+.mk-note[hidden], .mk-panel[hidden] { display: none; }
+body.navigating .mk-note { top: 104px; }
+.mk-panel { position: absolute; z-index: 5; left: 14px; top: 14px; bottom: 14px; width: min(470px, calc(100% - 28px)); display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: var(--glass-solid); box-shadow: var(--glass-rim), 0 10px 24px rgba(0,0,0,.45); }
+.mk-panel.card { top: auto; }
+.mk-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px 20px; }
+.mk-head b { flex: 1; min-width: 0; font-size: 21px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-head button { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.12); font-size: 22px; flex: 0 0 auto; }
+.mk-list { flex: 1; overflow-y: auto; padding: 0 10px 10px; touch-action: pan-y; }
+.mk-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 18px; text-align: start; }
+.mk-row:active { background: rgba(255,255,255,.14); }
+.mk-row > span { flex: 1; min-width: 0; }
+.mk-row b, .mk-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-row b { font-size: 19px; font-weight: 600; }
+.mk-row small { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
+.mk-row em { font-style: normal; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.mk-none { padding: 24px 20px; font-size: 18px; color: var(--ink-2); }
+.mk-sub { padding: 0 20px 12px; font-size: 17px; color: var(--ink-2); }
+.mk-acts { display: flex; gap: 10px; padding: 0 14px 14px; }
+.mk-acts button { flex: 1; height: 58px; border-radius: 20px; font-size: 18px; font-weight: 700; background: rgba(255,255,255,.14); }
+.mk-acts .main { flex: 1.5; background: #1A73E8; color: #fff; }
+.nv-icon { flex: 0 0 auto; width: 54px; height: 54px; }
+.nv-icon svg { width: 100%; height: 100%; display: block; }
+.nv-icon:empty, .nv-then:empty { display: none; }
+.nv-text { flex: 1; }
+.nv-then { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 16px; background: rgba(0,0,0,.22); font-size: 16px; font-weight: 600; white-space: nowrap; }
+.nv-then svg { width: 26px; height: 26px; }
+body.rtl .mk-panel, body.rtl .mk-note, body.rtl .nv-then { font-family: "Amiri", serif; direction: rtl; }
+body.rtl .mk-row em, body.rtl .mk-osm { font-family: "Inter", "Roboto", system-ui, sans-serif; }
+.mp-bar { height: 8px; border-radius: 4px; margin-top: 8px; background: rgba(255,255,255,.16); overflow: hidden; }
+.mp-bar i { display: block; height: 100%; background: #30D158; }
+
 /* ---------------- Car status (OBD2, via MK Car Helper) ---------------- */
 .cc-conn { grid-template-columns: repeat(3, 1fr); }
 .cc-conn .cc-tg svg { width: 70px; height: 70px; padding: 17px; }

@@ -313,7 +313,7 @@ public class Bridge {
     public String deviceReport() {
         StringBuilder b = new StringBuilder("Launcher " + versionOf(context.getPackageName()) + "   Helper " + versionOf(SplitReceiver.PACKAGE)
                 + "   Split service " + (splitHelperOn() ? "on" : "OFF") + "   Cards " + (PrayerAlert.cardWay == 1 ? "service" : PrayerAlert.cardWay == 2 ? "overlay" : PrayerAlert.cardWay == 0 ? "NOTIFICATION" : "?") + "   Android " + android.os.Build.VERSION.RELEASE);
-        b.append('\n').append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append("   ").append(android.os.Build.DISPLAY)
+        b.append('\n').append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append("   ").append(android.os.Build.DISPLAY).append("   WebView ").append(webViewVersion())
                 .append('\n').append(Crash.memory(context)).append(Crash.starts(context));
         String c = car ? closers() : "";
         return c.isEmpty() ? b.toString() : b.append("\nCan close apps: ").append(c).toString();
@@ -321,6 +321,48 @@ public class Bridge {
 
     private String versionOf(String pkg) {
         try { return context.getPackageManager().getPackageInfo(pkg, 0).versionName; } catch (Exception e) { return "not installed"; }
+    }
+
+    /* ---------- The car's own map (OwnMap) ---------- */
+
+    private Runnable mapsDone() { return new Runnable() { @Override public void run() { js("window.onMaps && window.onMaps()"); } }; }
+
+    /** The areas that can be downloaded, those here, and the download in progress; window.onMaps() when it changes. */
+    @JavascriptInterface
+    public String mapState() { return OwnMap.state(context, mapsDone()); }
+
+    @JavascriptInterface
+    public void mapGet(String id) { OwnMap.get(context, id, mapsDone()); }
+
+    @JavascriptInterface
+    public void mapResume() { OwnMap.resume(context, mapsDone()); }
+
+    @JavascriptInterface
+    public void mapHalt() { OwnMap.halt(context); }
+
+    @JavascriptInterface
+    public void mapDrop(String id) { OwnMap.drop(context, id); }
+
+    /** Places named q, or with kind the nearest of that kind: window.onPlaces(req, [{n, ar, k, lat, lon, town}]). */
+    @JavascriptInterface
+    public void places(final int req, final String q, final String kind, final double lat, final double lon, final String lang) {
+        FIND.execute(new Runnable() { @Override public void run() {
+            Object r = kind != null && !kind.isEmpty() ? OwnMap.near(context, kind, lat, lon) : OwnMap.search(context, q, lat, lon, lang);
+            js("window.onPlaces && window.onPlaces(" + req + "," + r.toString().replace("\u2028", " ").replace("\u2029", " ") + ")");
+        } });
+    }
+
+    /** window.onRoute(req, {osrm | off | error}). */
+    @JavascriptInterface
+    public void route(final int req, final double lat1, final double lon1, final int bearing, final double lat2, final double lon2) {
+        FIND.execute(new Runnable() { @Override public void run() {
+            js("window.onRoute && window.onRoute(" + req + "," + OwnMap.route(context, lat1, lon1, bearing, lat2, lon2).replace("\u2028", " ").replace("\u2029", " ") + ")");
+        } });
+    }
+    private static final java.util.concurrent.ExecutorService FIND = java.util.concurrent.Executors.newFixedThreadPool(2);
+
+    private static String webViewVersion() {
+        try { return android.os.Build.VERSION.SDK_INT >= 26 ? android.webkit.WebView.getCurrentWebViewPackage().versionName : "?"; } catch (Exception e) { return "?"; }
     }
 
     /* ---------- Trips on my phone (TripShare) ---------- */

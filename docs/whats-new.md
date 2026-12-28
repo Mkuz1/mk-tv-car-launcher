@@ -1,4 +1,12 @@
-### What's new (2.11.1)
+### What's new (2.12.0)
+
+- Car: **the launcher's own map on the second page**, in place of Google's: move, zoom and turn it by hand, day and night colours, it follows the car. No key or account needed. Google Maps stays as a button, and you can switch back in MK settings → Map.
+- Car: **maps without internet.** Download the UAE or all Gulf countries in MK settings → Map (use Wi-Fi). Map, search and routes then work with no internet.
+- Car: **navigation in the widget**: route, next turn with an arrow, time and distance left, a new route when you leave it. On screen only, no voice.
+- Car: **search**, nearest mosques and petrol stations, and hold a finger on the map to go to any place.
+- No live traffic in this map: use Google Maps or Waze when that matters.
+
+### 2.11.1
 
 - Car: **no more safe mode after every start.** Being closed by the head unit no longer counts as an error, and safe mode ends by itself after 2 quiet minutes.
 - Car: fixed a crash when the launcher was opened again right after being closed.

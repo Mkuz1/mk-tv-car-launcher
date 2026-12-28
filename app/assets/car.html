@@ -85,16 +85,27 @@
                turned to the direction of travel; the car is the arrow in the middle. -->
           <div class="dv-maps" id="dvMaps"><div id="gmap"></div><iframe class="dv-frame on" id="mapA" title="Map"></iframe><iframe class="dv-frame" id="mapB" title="Map"></iframe></div>
           <div class="dv-car"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="rgba(26,115,232,.22)"/><path d="M24 8l12 30-12-7-12 7z" fill="#1A73E8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
+          <!-- The launcher's own map (car/assets/map), in place of Google's -->
+          <div id="mkmap"></div>
+          <div class="mk-osm">© OpenStreetMap</div>
           <button class="dv-tap" id="dvTap" aria-label="Open Google Maps"></button>
           <!-- In-widget navigation (Google Maps API): the next turn, and how far / how long -->
-          <div class="nv-top" id="nvTop" hidden><div class="nv-dist" id="nvDist"></div><div class="nv-text" id="nvText"></div></div>
+          <div class="nv-top" id="nvTop" hidden><div class="nv-icon" id="nvIcon"></div><div class="nv-dist" id="nvDist"></div><div class="nv-text" id="nvText"></div><div class="nv-then" id="nvThen"></div></div>
           <div class="nv-bot" id="nvBot" hidden><div class="nv-eta" id="nvEta"></div><button id="nvApp" data-t="openMaps"></button><button id="nvEnd" data-t="endNav"></button></div>
           <button class="dv-obd" id="dvCar" hidden aria-label="Car status"></button>
           <div class="dv-speed" id="dvSpeed" hidden><b id="dvKmh">0</b><span>km/h</span></div>
           <button class="dv-trip" id="dvTrip" hidden aria-label="Trip"></button>
           <button class="dv-round" id="dvCenter" aria-label="Recenter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+          <div class="mk-tools" id="mkTools">
+            <button data-mk="north" id="mkNorth" aria-label="North up"><svg viewBox="0 0 24 24"><path d="M12 2l4.5 10h-9z" fill="#FF453A"/><path d="M12 22l-4.5-10h9z" fill="currentColor"/></svg></button>
+            <button data-mk="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button data-mk="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          </div>
+          <button class="mk-note" id="mkNote" hidden></button>
+          <div class="mk-panel" id="mkPanel" hidden></div>
           <div class="dv-bar">
-            <button class="dv-go" id="dvMaps"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span data-t="openMaps"></span></button>
+            <button class="dv-go mk-only" id="mkFind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><span data-t="mkFind"></span></button>
+            <button class="dv-go" id="dvGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="go-long" data-t="openMaps"></span><span class="mk-only">Google</span></button>
             <button class="dv-fav" data-f="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg><span data-t="home"></span></button>
             <button class="dv-fav" data-f="work"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V6a2 2 0 0 1 2-2zm0 3h6V6H9z"/></svg><span data-t="work"></span></button>
             <button class="dv-fav" data-f="mosque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.3 1.6 1.3 2.6 2.6 3.4C16.4 7 17.5 8.5 17.5 10.5V11h-11v-.5c0-2 1.1-3.5 2.9-4.6 1.3-.8 2.3-1.8 2.6-3.4zM5 12.5h14V21h-4.5v-4a2.5 2.5 0 0 0-5 0v4H5zM2 9.5a1 1 0 0 1 2 0V21H2zm18 0a1 1 0 0 1 2 0V21h-2z"/></svg><span data-t="mosque"></span></button>

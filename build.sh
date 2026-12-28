@@ -47,10 +47,12 @@ fi
 
 # build <flavor> <manifest> <min-sdk> <apk name> [extra res dir [assets: keep the web pages]]
 # (the car gets nothing beyond the shared res: its head units refuse unusual packages)
+# The car also gets its own map: car/assets, and BRouter (third_party/brouter) for routes without internet.
 build() {
   local B=$OUT/build-$1 APK=$OUT/$4 EXTRA=() ASSETS=(-A app/assets)
   rm -rf "$B"; mkdir -p "$B"/{res,gen,classes,dex}
 
+  [ "$1" = car ] && ASSETS+=(-A car/assets)
   "$BT/aapt2" compile --dir app/res -o "$B/res/res.zip"
   if [ -n "${5:-}" ]; then
     "$BT/aapt2" compile --dir "$5" -o "$B/res/extra.zip"
@@ -62,8 +64,12 @@ build() {
     --min-sdk-version "$3" --target-sdk-version 34 "$B/res/res.zip" ${EXTRA[@]+"${EXTRA[@]}"}
 
   javac -source 8 -target 8 -bootclasspath "$JAR" -Xlint:-options -encoding UTF-8 \
-    -d "$B/classes" $(find app/src "$B/gen" -name '*.java')
-  "$BT/d8" --release --min-api "$3" --lib "$JAR" --output "$B/dex" $(find "$B/classes" -name '*.class')
+    -d "$B/classes" $(find app/src third_party/brouter "$B/gen" -name '*.java')
+  # BRouter goes into the car app only; the others never call it.
+  (cd "$B/classes" && jar cf ../brouter.jar btools && rm -r btools)
+  local ROUTES=(--classpath "$B/brouter.jar")
+  [ "$1" = car ] && ROUTES=("$B/brouter.jar")
+  "$BT/d8" --release --min-api "$3" --lib "$JAR" --output "$B/dex" "${ROUTES[@]}" $(find "$B/classes" -name '*.class')
 
   cp "$B/unsigned.apk" "$B/with-dex.apk"
   (cd "$B/dex" && zip -qj ../with-dex.apk classes.dex)
@@ -85,6 +91,7 @@ build() {
 # Needs BUNDLETOOL=path/to/bundletool-all.jar; uses the dex and compiled resources build() made.
 bundle() {
   local B=$OUT/build-$1 AAB=$OUT/${4%.apk}.aab EXTRA=() ASSETS=(-A app/assets)
+  [ "$1" = car ] && ASSETS+=(-A car/assets)
   if [ -n "${5:-}" ]; then EXTRA=(-R "$B/res/extra.zip" --auto-add-overlay); [ "${6:-}" = assets ] || ASSETS=(); fi
   rm -rf "$B/base" "$B/base.zip" "$B/proto.zip"
   # Google Play updates its apps itself: no in-app updater (its permission) in the bundle.

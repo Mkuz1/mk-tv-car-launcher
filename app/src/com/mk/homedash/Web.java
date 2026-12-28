@@ -14,7 +14,7 @@ final class Web {
     private Web() {
     }
 
-    static WebView create(Context context, String page, final Runnable gone) {
+    static WebView create(final Context context, String page, final Runnable gone) {
         WebView web = new WebView(context);
         // Phone: see-through until the page draws, so the window's wallpaper shows at once.
         web.setBackgroundColor("phone.html".equals(page) ? Color.TRANSPARENT : Color.BLACK);
@@ -24,6 +24,10 @@ final class Web {
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
         web.setWebViewClient(new WebViewClient() {
+            // The car's own map asks for its data at an address that only exists here.
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                return OwnMap.serve(context.getApplicationContext(), r.getUrl());
+            }
             // Without this Android closes the whole app when the page's own process ends (short of
             // memory, or an error in it): make the page again instead.
             @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {

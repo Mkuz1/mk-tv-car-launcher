@@ -102,6 +102,13 @@
     obdCommand: (c, a) => { console.log("obd", c, a); (window.__cmds = window.__cmds || []).push(c + " " + a);
       if (c === "race") { const r = window.__obd.race, st = (x) => { Object.assign(r, x); window.onObd && window.onObd(); }; st({ state: "ready" }); setTimeout(() => st({ state: "go", at: Date.now(), t60: 0, t100: 0 }), 700); setTimeout(() => st({ t60: 1.2 }), 1900); setTimeout(() => st({ state: "done", t100: 2.1 }), 2800); }
       if (c === "scanBle") { window.__obd.bleScan = "scanning"; setTimeout(() => { window.__obd.ble = [{ name: "IOS-Vlink", address: "11:22:33:44:55:66", rssi: -60, obd: true }]; window.__obd.bleScan = "done"; window.onObd && window.onObd(); }, 1500); } if (c === "clear") { window.__obd.codes = []; window.__obd.mil = false; window.__obd.cleared = "ok"; setTimeout(() => window.onObd && window.onObd(), 300); } },
+    // The car's own map: a test server next to the page answers (/mk/t, /mk/f, /mk/places, /mk/route).
+    mapState: () => JSON.stringify(window.__maps || { busy: "", done: 0, total: 0, error: "", packs: [{ id: "uae", en: "United Arab Emirates", ar: "الإمارات", size: 3.1e8, date: "2026-12-28", have: false, newer: false }, { id: "gcc", en: "All Gulf countries", ar: "دول الخليج", size: 1.2e9, date: "2026-12-28", have: false, newer: false }] }),
+    mapGet: (id) => { const m = JSON.parse(window.MOCK_TV.mapState()); m.busy = id; m.total = 3.1e8; m.done = 1.2e8; window.__maps = m; window.onMaps(); },
+    mapHalt: () => { const m = JSON.parse(window.MOCK_TV.mapState()); m.busy = ""; window.__maps = m; window.onMaps(); },
+    mapDrop: () => {}, mapResume: () => {},
+    places: (req, q, kind, lat, lon, lang) => fetch(`/mk/places?q=${encodeURIComponent(q || "")}&kind=${kind || ""}&lat=${lat}&lon=${lon}`).then((r) => r.json()).then((l) => window.onPlaces(req, l), () => window.onPlaces(req, [])),
+    route: (req, a, b, dir, c, d) => fetch(`/mk/route?a=${a}&b=${b}&dir=${dir}&c=${c}&d=${d}`).then((r) => r.json()).then((x) => window.onRoute(req, x), () => window.onRoute(req, { error: "net" })),
     safeMode: () => /safe=1/.test(location.search) && !sessionStorage.getItem("left"), leaveSafe: () => sessionStorage.setItem("left", 1),
     deviceReport: () => "Launcher 2.10.12   Helper 1.5.6   Split service on   Android 9\nmemory 412 of 1874 MB free\n25 Dec 13:20:41  CLOSED BY ANDROID, other apps on screen, memory low (80)  [on 14 min, memory 96 of 1874 MB free, LOW]\n25 Dec 13:06:02  the screen was switched on  [on 0 min, memory 803 of 1874 MB free]",
     // Trips on my phone: ?share=1 on, ?share=err storage not set up. Cards: ?card=0 not allowed.
