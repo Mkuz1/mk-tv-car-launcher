@@ -1,0 +1,69 @@
+name: Offline maps
+
+# Builds the car launcher's offline map packs from OpenStreetMap and publishes them in the release
+# "maps-1" (a pre-release, so the apps' updater and the website never take it for a new version).
+# Runs when this file or tools/maps changes, or by hand (Actions, Offline maps, Run workflow) to refresh the maps.
+on:
+  push:
+    branches: [main, claude/own-map]
+    paths: [".github/workflows/maps.yml", "tools/maps/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: offline-maps
+
+jobs:
+  maps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Room
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc; df -h . | tail -1
+      - name: Map pictures (Planetiler, OpenMapTiles layout) and search
+        run: |
+          pip install -q osmium
+          mkdir -p m out; cd m
+          curl -sSfL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/download/v0.8.4/planetiler.jar
+          make() { java -Xmx9g -jar planetiler.jar --download --area=gcc-states --bounds="$2" --languages=en,ar --maxzoom=14 --force --output="../out/$1.mbtiles"; }
+          make uae 51.3,22.4,56.7,26.6
+          make gcc 34.3,15.9,60.1,32.3
+          P=$(ls data/sources/gcc*.osm.pbf)
+          python3 ../tools/maps/places.py "$P" 51.3,22.4,56.7,26.6 ../out/uae.mbtiles
+          python3 ../tools/maps/places.py "$P" 34.3,15.9,60.1,32.3 ../out/gcc.mbtiles
+      - name: Roads for offline routes (BRouter)
+        run: |
+          cd out
+          for t in E30_N25 E35_N15 E35_N20 E35_N25 E35_N30 E40_N15 E40_N20 E40_N25 E40_N30 E45_N15 E45_N20 E45_N25 E45_N30 E50_N15 E50_N20 E50_N25 E55_N15 E55_N20 E55_N25; do
+            curl -sSfL --retry 3 -O "https://brouter.de/brouter/segments4/$t.rd5"
+          done
+          curl -sSfL -O https://brouter.de/brouter/profiles2/lookups.dat && md5sum lookups.dat && rm lookups.dat
+          ls -l
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - > out/maps.json <<'PY'
+          import hashlib, json, os, time
+          def f(n):
+              h = hashlib.sha256()
+              with open("out/" + n, "rb") as s:
+                  for b in iter(lambda: s.read(1 << 20), b""): h.update(b)
+              return {"name": n, "size": os.path.getsize("out/" + n), "sha256": h.hexdigest()}
+          roads = sorted(n for n in os.listdir("out") if n.endswith(".rd5"))
+          uae = [n for n in roads if n[:7] in ("E50_N20", "E50_N25", "E55_N20", "E55_N25")]
+          print(json.dumps({"v": 1, "date": time.strftime("%Y-%m-%d"), "packs": [
+              {"id": "uae", "en": "United Arab Emirates", "ar": "الإمارات", "box": [51.3, 22.4, 56.7, 26.6], "files": [f("uae.mbtiles")] + [f(n) for n in uae]},
+              {"id": "gcc", "en": "All Gulf countries", "ar": "دول الخليج", "box": [34.3, 15.9, 60.1, 32.3], "files": [f("gcc.mbtiles")] + [f(n) for n in roads]}]}, ensure_ascii=False, indent=1))
+          PY
+          cat out/maps.json
+          gh release view maps-1 >/dev/null 2>&1 || gh release create maps-1 --prerelease --latest=false --target "$GITHUB_SHA" --title "Offline maps for the car launcher" \
+            --notes "Map, search and road data the car launcher downloads (MK settings, Map). Not an app. © OpenStreetMap contributors (ODbL), © OpenMapTiles; road data prepared by BRouter."
+          gh release upload maps-1 out/*.mbtiles out/*.rd5 --clobber
+          gh release upload maps-1 out/maps.json --clobber
