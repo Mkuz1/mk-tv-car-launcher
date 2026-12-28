@@ -1,6 +1,6 @@
 # MK TV & Car Launcher (MK Launcher): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-27._
+_Source of truth for this app's claude.ai chat. As of 2026-12-28._
 
 Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Android TV, a touch home screen with azkar and prayer times for Android car head units, and a phone launcher with swipeable pages, widgets and folders.
 
@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.11.1** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.8** |
+| Version | **2.12.0** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.8** |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -20,6 +20,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Recent changes
 
+- 2026-12-28: **2.12.0: the car launcher's own map in place of Google's** (Mohamad asked for a provider the widget supports fully, with offline maps; navigation on screen only, no voice). MapLibre + OpenStreetMap on the second page (`car/assets/map/`, `OwnMap.java`): moved, zoomed and turned by hand, follows the car, day/night, English/Arabic; search, nearest mosque/petrol, hold for any point, routes with turns, new route when off it. Online: OpenFreeMap tiles, OSRM (FOSSGIS) routes, Photon search. Offline: areas downloaded in MK settings → Map (UAE 140 MB, all Gulf 630 MB) give map, search and BRouter routes (`third_party/brouter`). Areas are built by hand with the "Offline maps" workflow into the pre-release `maps-1`. No live traffic. The Google map can be chosen in the same tab and comes back by itself where WebGL is missing. Checked on an Android 9 emulator (WebView 69), online and with the internet off; not yet on the car.
 - 2026-12-27: **2.11.1 + MK Car Helper 1.5.8: safe mode after every start** (Mohamad's photos of About, 2.10.12). The report shows the launcher and the helper both closed within seconds of each other just after the screen is switched on, with about 2.7 GB free and no error of ours, so from outside; what does it isn't known yet (head unit's own cleaner suspected). Then one real crash: "Using WebView from more than one process at once", because the relaunched launcher opened its page while the closed copy still held the web data. Fixes: `WebLock.java` waits up to 6 s for the web data, then uses a spare folder; safe mode counts only our own errors (3 in 3 minutes) or 6 closings after the first 5 minutes, and leaves by itself after 2 quiet minutes; launcher broadcasts reach a force-stopped helper (`FLAG_INCLUDE_STOPPED_PACKAGES`). The report now says when the helper was force-stopped, the screen's model, and which of its apps can close others.
 - 2026-12-27: **2.11.0 + MK Car Helper 1.5.7: cards over Maps, monthly fuel price, routes, trips on the phone** (Mohamad's requests). (1) Prayer and travel cards were white over Maps because the styled card was drawn only while the helper's accessibility service ran; otherwise Android's own notification showed. The helper now also draws it with "Display over other apps" (new helper permission `SYSTEM_ALERT_WINDOW`, allowed once from MK settings → While driving), and the last-resort notification is dark and gold (`PrayerAlert.dark`). (2) `car.fuelPrices` {"2026-12": {t, p}}: price and fuel type per calendar month; month cost = litres of that month's trips × that month's price only, no carry-over (`app/assets/fueltrips.js`, shared by car and website). (3) `Routes.java` records each trip's way (13 months, by month), drawn as one picture by `app/assets/routemap.js` over OpenStreetMap. (4) **Trips on my phone**: `TripShare.java` encrypts trips, routes and prices on the car (AES-256-GCM, key from password + QR secret) and sends them to `functions/api/trips/[id].js` (Cloudflare Pages Function, KV binding `TRIPS`); opened at `mklnchr.pages.dev/trips#<code>` (`site/trips.html`). Off by default. GPS trips kept: 1,000 (was 200); adapter trips: 600 (`car.obdTrips`). Car manifest unchanged.
 - 2026-12-25: **2.10.12 + MK Car Helper 1.5.6: split closes without the accessibility service; restart reasons** (Mohamad's photos at 13:02: Home still squeezed beside Maps, safe mode; the report was written at 12:59 by 2.10.10 / 1.5.4, launcher and helper each restarted 3 times within seconds of each other with no error of their own, so something outside them ends both: low memory or Android restarting, not confirmed). If Home is still squeezed, a small helper screen that can't be split (`Unsplit`) makes Android end the split. The page's memory is given back when Android runs low while other apps are in front. MK settings → About now shows versions, split service, memory and why each of the last starts happened (switched on, Android restarted, updated, error, freeze, closed by Android). Updates and restarts of the screen no longer count towards safe mode. The head unit isn't Play Protect certified, so the Claude app can't sign in there.
@@ -55,6 +56,8 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Open items
 
+- 2.12.0 to confirm on the car: the own map is smooth on the head unit, an area downloads, a real drive with turns, and offline.
+- Refresh the offline areas now and then (Actions → Offline maps → Run workflow); cars are then offered "Update".
 - Find what closes the launcher and helper at switch-on: needs a photo of About on 2.11.1 ("Can close apps", "FORCE-STOPPED"). The split service was OFF in the photos; it must be switched on again in Accessibility.
 - **Trips on my phone needs storage once** (Mohamad, Cloudflare dashboard): create a KV namespace, bind it to Pages project `mklnchr` as `TRIPS` (Production), then retry the latest deployment. Until then the car says the website's storage isn't switched on.
 - 2.11.0 to confirm on the car: card over Maps after allowing it, a trip's route with the real map (OpenStreetMap wasn't reachable where it was built), trips opening on the phone.

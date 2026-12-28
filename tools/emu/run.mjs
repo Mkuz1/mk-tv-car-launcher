@@ -30,6 +30,8 @@ const summary = (r) => { try { const q = JSON.parse(r)[1], o = q.osrm ? q.osrm.r
 console.log("osrm from here:", sh(`curl -s -m 25 -o /dev/null -w "%{http_code} dns %{time_namelookup} connect %{time_connect} tls %{time_appconnect} total %{time_total} %{ssl_version}" "https://routing.openstreetmap.de/routed-car/route/v1/driving/55.274400,25.197200;55.138600,25.077700?overview=full&geometries=geojson&steps=true"`));
 console.log("webview", sh("adb shell dumpsys webviewupdate | grep -i current"));
 console.log(sh("adb install -r -g mk-car-launcher.apk"));
+// The emulator has an IPv6 address that leads nowhere.
+sh("adb root"); await sleep(3000); sh("adb wait-for-device"); console.log("ipv6 off:", sh("adb shell sysctl -w net.ipv6.conf.all.disable_ipv6=1"));
 const at = (lat, lon) => sh(`adb emu geo fix ${lon} ${lat}`);
 sh("adb shell settings put secure location_providers_allowed +gps"); at(25.1972, 55.2744);
 sh(`adb shell am start -n ${P}/com.mk.homedash.MainActivity`);

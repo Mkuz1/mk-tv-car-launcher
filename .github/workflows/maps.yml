@@ -2,11 +2,8 @@ name: Offline maps
 
 # Builds the car launcher's offline map packs from OpenStreetMap and publishes them in the release
 # "maps-1" (a pre-release, so the apps' updater and the website never take it for a new version).
-# Runs when this file or tools/maps changes, or by hand (Actions, Offline maps, Run workflow) to refresh the maps.
+# Runs by hand only (Actions, Offline maps, Run workflow): each run is a new edition that every car is offered.
 on:
-  push:
-    branches: [main, claude/own-map]
-    paths: [".github/workflows/maps.yml", "tools/maps/**"]
   workflow_dispatch:
 
 permissions:
