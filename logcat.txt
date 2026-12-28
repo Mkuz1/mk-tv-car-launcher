@@ -1,0 +1,66 @@
+D/AndroidRuntime( 1720): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+D/AndroidRuntime( 1723): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+F/DEBUG   ( 1906): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+F/DEBUG   ( 1906): Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64:9/PSR1.180720.122/6736742:userdebug/dev-keys'
+F/DEBUG   ( 1906): Revision: '0'
+F/DEBUG   ( 1906): ABI: 'x86_64'
+F/DEBUG   ( 1906): pid: 1716, tid: 1722, name: Binder:1716_2  >>> /system/bin/surfaceflinger <<<
+F/DEBUG   ( 1906): signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+F/DEBUG   ( 1906): Abort message: 'Status.cpp:149] Failed HIDL return status not checked: Status(EX_TRANSACTION_FAILED): 'DEAD_OBJECT: ''
+F/DEBUG   ( 1906):     rax 0000000000000000  rbx 00000000000006ba  rcx 0000753f0eea7b98  rdx 0000000000000006
+F/DEBUG   ( 1906):     r8  0000753f0f222068  r9  0000753f0f222068  r10 0000753f0f222068  r11 0000000000000246
+F/DEBUG   ( 1906):     r12 0000753f0df08e18  r13 0000753f0df09310  r14 00000000000006b4  r15 0000753f0df08d38
+F/DEBUG   ( 1906):     rdi 00000000000006b4  rsi 00000000000006ba
+F/DEBUG   ( 1906):     rbp 0000000000000019  rsp 0000753f0df08d28  rip 0000753f0eea7b98
+F/DEBUG   ( 1906): 
+F/DEBUG   ( 1906): backtrace:
+F/DEBUG   ( 1906):     #00 pc 0000000000026b98  /system/lib64/libc.so (syscall+24)
+F/DEBUG   ( 1906):     #01 pc 0000000000029775  /system/lib64/libc.so (abort+101)
+F/DEBUG   ( 1906):     #02 pc 000000000000809a  /system/lib64/libbase.so (android::base::DefaultAborter(char const*)+10)
+F/DEBUG   ( 1906):     #03 pc 0000000000008cdc  /system/lib64/libbase.so (android::base::LogMessage::~LogMessage()+716)
+F/DEBUG   ( 1906):     #04 pc 000000000001cce8  /system/lib64/libhidlbase.so (android::hardware::details::return_status::~return_status()+264)
+F/DEBUG   ( 1906):     #05 pc 000000000006e01c  /system/lib64/libsurfaceflinger.so (android::Hwc2::impl::Composer::getColorModes(unsigned long, std::__1::vector<android::hardware::graphics::common::V1_1::ColorMode, std::__1::allocator<android::hardware::graphics::common::V1_1::ColorMode>>*)+252)
+F/DEBUG   ( 1906):     #06 pc 00000000000806d2  /system/lib64/libsurfaceflinger.so (android::HWComposer::getColorModes(int) const+130)
+F/DEBUG   ( 1906):     #07 pc 00000000000b0d77  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::getDisplayColorModes(android::sp<android::IBinder> const&, android::Vector<android::hardware::graphics::common::V1_1::ColorMode>*)+151)
+F/DEBUG   ( 1906):     #08 pc 0000000000079596  /system/lib64/libgui.so (android::BnSurfaceComposer::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+4726)
+F/DEBUG   ( 1906):     #09 pc 00000000000bd9c3  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+307)
+F/DEBUG   ( 1906):     #10 pc 000000000004f76e  /system/lib64/libbinder.so (android::BBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+94)
+F/DEBUG   ( 1906):     #11 pc 000000000005b975  /system/lib64/libbinder.so (android::IPCThreadState::executeCommand(int)+565)
+F/DEBUG   ( 1906):     #12 pc 000000000005b67f  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+159)
+F/DEBUG   ( 1906):     #13 pc 000000000005bdd1  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+49)
+F/DEBUG   ( 1906):     #14 pc 0000000000082277  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+23)
+F/DEBUG   ( 1906):     #15 pc 000000000000f79a  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+314)
+F/DEBUG   ( 1906):     #16 pc 0000000000092bab  /system/lib64/libc.so (__pthread_start(void*)+27)
+F/DEBUG   ( 1906):     #17 pc 000000000002af2d  /system/lib64/libc.so (__start_thread+61)
+D/AndroidRuntime( 1938): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+D/AndroidRuntime( 1939): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+I/AndroidRuntime( 2184): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 2225): VM exiting with result code 0, cleanup skipped.
+D/AndroidRuntime( 2840): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+D/AndroidRuntime( 2840): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2840): Shutting down VM
+I/GAv4    ( 3231):   adb shell setprop log.tag.GAv4 DEBUG
+E/GEL_DELAYED_EVENT_DEBUG( 3514): Failed delayed event dispatch, no dispatchers.
+I/aopq    ( 2139): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+I/chromium( 4098): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+I/ActivityManager( 1986): Start proc 4151:com.android.chrome:webview_service/u0a77 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+I/cr_BrowserStartup( 4098): Initializing chromium process, singleProcess=false
+I/ActivityManager( 1986): Start proc 4161:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.mk.carlauncher/org.chromium.content.app.SandboxedProcessService0
+I/chromium( 4161): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+W/droid.apps.map( 4166): Verification of org.chromium.net.ExperimentalUrlRequest$Builder dr.newUrlRequestBuilder(java.lang.String, org.chromium.net.UrlRequest$Callback, java.util.concurrent.Executor) took 175.239ms
+I/ActivityManager( 1986): Start proc 4489:com.android.chrome/u0a77 for service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService
+W/droid.apps.map( 4166): Verification of void org.chromium.net.impl.CronetLibraryLoader.a(android.content.Context, du) took 282.626ms
+E/GEL_DELAYED_EVENT_DEBUG( 4602): Failed delayed event dispatch, no dispatchers.
+W/HomeDash( 4098): route online: javax.net.ssl.SSLHandshakeException: Handshake failed
+D/AndroidRuntime( 5568): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+D/AndroidRuntime( 5568): Calling main entry com.android.commands.svc.Svc
+D/AndroidRuntime( 5568): Shutting down VM
+I/AndroidRuntime( 5568): NOTE: attach of thread 'Binder:5568_2' failed
+D/AndroidRuntime( 5579): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+D/AndroidRuntime( 5579): Calling main entry com.android.commands.svc.Svc
+D/AndroidRuntime( 5579): Shutting down VM
+I/AndroidRuntime( 5579): NOTE: attach of thread 'Binder:5579_2' failed
+I/chromium( 5625): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+I/cr_BrowserStartup( 5625): Initializing chromium process, singleProcess=false
+I/ActivityManager( 1986): Start proc 5677:com.android.chrome:sandboxed_process0/u0i1 for webview_service com.mk.carlauncher/org.chromium.content.app.SandboxedProcessService0
+I/chromium( 5677): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
