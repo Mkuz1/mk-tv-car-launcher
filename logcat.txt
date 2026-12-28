@@ -1,0 +1,32 @@
+D/AndroidRuntime(  288): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+I/AndroidRuntime(  288): Using default boot image
+I/AndroidRuntime(  288): Leaving lock profiling enabled
+D/AndroidRuntime(  289): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+I/AndroidRuntime(  289): Using default boot image
+I/AndroidRuntime(  289): Leaving lock profiling enabled
+I/ContentCaptureHelper(  497): Setting logging level to DEBUG
+I/AndroidRuntime(  845): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime(  854): VM exiting with result code 0, cleanup skipped.
+I/GAv4    ( 1344):   adb shell setprop log.tag.GAv4 DEBUG
+D/AndroidRuntime( 1605): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 1605): Using default boot image
+I/AndroidRuntime( 1605): Leaving lock profiling enabled
+D/AndroidRuntime( 1605): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 1605): Shutting down VM
+E/GEL_DELAYED_EVENT_DEBUG( 1903): Failed delayed event dispatch, no dispatchers.
+E/GEL_DELAYED_EVENT_DEBUG( 1830): Failed delayed event dispatch, no dispatchers.
+I/ActivityManager(  497): Start proc 2734:com.google.android.webview:webview_service/u0a145 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+I/ActivityManager(  497): Start proc 3389:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.mk.carlauncher/org.chromium.content.app.SandboxedProcessService0:0}
+E/chromium( 3324): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.mk.carlauncher/cache/WebView/Crashpad: No such file or directory (2)
+I/anhw    ( 1223): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+I/GAv4    ( 3599):   adb shell setprop log.tag.GAv4 DEBUG
+E/GEL_DELAYED_EVENT_DEBUG( 4196): Failed delayed event dispatch, no dispatchers.
+I/GAv4    ( 4348):   adb shell setprop log.tag.GAv4 DEBUG
+I/ActivityManager(  497): Start proc 4488:com.android.chrome/u0a131 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+I/GAv4    ( 4609):   adb shell setprop log.tag.GAv4 DEBUG
+E/GEL_DELAYED_EVENT_DEBUG( 4869): Failed delayed event dispatch, no dispatchers.
+I/GAv4    ( 5179):   adb shell setprop log.tag.GAv4 DEBUG
+E/GEL_DELAYED_EVENT_DEBUG( 5375): Failed delayed event dispatch, no dispatchers.
+I/ActivityManager(  497): Killing 3389:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i0 (adj 0): isolated not needed
+I/ActivityManager(  497): Start proc 5946:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.mk.carlauncher/org.chromium.content.app.SandboxedProcessService0:0}
+W/chromium( 5912): [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
