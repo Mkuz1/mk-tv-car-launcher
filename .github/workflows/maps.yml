@@ -24,19 +24,27 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Room
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc; df -h . | tail -1
-      - name: Map pictures (Planetiler, OpenMapTiles layout) and search
+      - name: OpenStreetMap data
         run: |
+          df -h . | tail -1
           pip install -q osmium
           mkdir -p m out; cd m
+          # Geofabrik, else the same countries from openstreetmap.fr.
+          curl -sSfL --retry 4 --retry-all-errors --retry-delay 15 -o gulf.osm.pbf https://download.geofabrik.de/asia/gcc-states-latest.osm.pbf || {
+            sudo apt-get install -y -q osmium-tool >/dev/null
+            for c in united_arab_emirates oman qatar bahrain kuwait saudi_arabia; do curl -sSfL --retry 4 --retry-all-errors -o $c.pbf "https://download.openstreetmap.fr/extracts/asia/$c-latest.osm.pbf"; done
+            osmium merge -o gulf.osm.pbf *.pbf
+          }
+          ls -l *.pbf
+      - name: Map pictures (Planetiler, OpenMapTiles layout) and search
+        run: |
+          cd m
           curl -sSfL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/download/v0.8.4/planetiler.jar
-          make() { java -Xmx9g -jar planetiler.jar --download --area=gcc-states --bounds="$2" --languages=en,ar --maxzoom=14 --force --output="../out/$1.mbtiles"; }
+          make() { java -Xmx9g -jar planetiler.jar --download --osm-path=gulf.osm.pbf --bounds="$2" --languages=en,ar --maxzoom=14 --force --output="../out/$1.mbtiles"; }
           make uae 51.3,22.4,56.7,26.6
           make gcc 34.3,15.9,60.1,32.3
-          P=$(ls data/sources/gcc*.osm.pbf)
-          python3 ../tools/maps/places.py "$P" 51.3,22.4,56.7,26.6 ../out/uae.mbtiles
-          python3 ../tools/maps/places.py "$P" 34.3,15.9,60.1,32.3 ../out/gcc.mbtiles
+          python3 ../tools/maps/places.py gulf.osm.pbf 51.3,22.4,56.7,26.6 ../out/uae.mbtiles
+          python3 ../tools/maps/places.py gulf.osm.pbf 34.3,15.9,60.1,32.3 ../out/gcc.mbtiles
       - name: Roads for offline routes (BRouter)
         run: |
           cd out

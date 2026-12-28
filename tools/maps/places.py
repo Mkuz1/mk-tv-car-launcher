@@ -87,6 +87,7 @@ db.execute("CREATE TABLE mk_places(name TEXT, ar TEXT, kind TEXT, rank INTEGER, 
 db.executemany("INSERT INTO mk_places VALUES(?,?,?,?,?,?,?)", keep)
 db.execute("CREATE INDEX mk_places_kind ON mk_places(kind)")
 db.commit()
+db.execute("PRAGMA journal_mode=DELETE")
 n = dict(db.execute("SELECT kind, count(*) c FROM mk_places GROUP BY kind ORDER BY c DESC LIMIT 25"))
 print(len(keep), "places", n)
 assert len(keep) > 5000 and n.get("mosque", 0) > 200 and n.get("fuel", 0) > 100, "too few places: is the extract complete?"
