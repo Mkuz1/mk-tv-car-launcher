@@ -33,15 +33,15 @@ sh("adb shell settings put secure location_providers_allowed +gps"); sh("adb emu
 console.log("listener", sh(`adb shell cmd notification allow_listener ${P2}/com.mk.homedash.MediaListener`));
 const front = () => sh(`adb shell am start -n ${P}/com.mk.homedash.MainActivity`);
 // The page's own map object, to look into it.
-const hook = () => ev(`(() => { if (window.__hook) return "had"; window.__hook = 1; let f; Object.defineProperty(window, "MkMap", { get: () => f, set(g) { f = Object.assign((o) => { const a = g(o); window.__api = a; window.__styles = 0; a.map.on("style.load", () => window.__styles++); return a; }, g); } }); return !!document.querySelector("#mkmap canvas"); })()`);
+const HOOK = `(() => { if (window.__hook) return "had"; window.__hook = 1; let f; Object.defineProperty(window, "MkMap", { get: () => f, set(g) { f = Object.assign((o) => { const a = g(o); window.__api = a; window.__styles = 0; a.map.on("style.load", () => window.__styles++); return a; }, g); } }); })()`;
 const drive = async () => { front(); await sleep(1500); await click('#screenDots [data-s="1"]'); }; // coming back shows the first page
 front(); await connect(); await ev("0");
-console.log("hook, map there already:", await hook()); await sleep(3000);
+await cmd("Page.enable"); await cmd("Page.addScriptToEvaluateOnNewDocument", { source: HOOK }); await cmd("Page.reload"); await sleep(4000);
 await ev(`TV.setPref("car.duaAt", String(Date.now())); TV.setPref("car.lang", '"en"')`);
-await sleep(12000);
+await sleep(25000);
 // Live behind the first page: loaded before it's opened, follows the car, nothing to load on the way there.
 const map = async () => JSON.parse(await ev(`JSON.stringify((() => { const m = window.__api && __api.map; if (!m) return {}; const c = m.getCenter(), t = Object.values(m.style.sourceCaches.omt._tiles); return { lat: c.lat, lon: c.lng, styles: __styles, tiles: t.length, ready: t.filter((x) => x.state === "loaded").length, drawn: m.queryRenderedFeatures().length }; })())`));
-const fix = async (lat, lon) => { for (let i = 0; i < 5; i++) { sh(`adb emu geo fix ${lon + i * 1e-6} ${lat}`); await sleep(900); } };
+const fix = async (lat, lon, knots = 0) => { for (let i = 0; i < 5; i++) { sh(`adb emu geo fix ${lon + i * 1e-6} ${lat} 10 8 ${knots}`); await sleep(900); } };
 let m = await map(); check("map ready behind the first page", m.ready > 0 && !(await ev(`document.body.classList.contains("drive")`)), JSON.stringify(m)); const styles = m.styles;
 await fix(25.2300, 55.3000); await sleep(7000); m = await map(); check("follows the car there", Math.abs(m.lat - 25.23) < 0.002 && Math.abs(m.lon - 55.3) < 0.002 && m.ready === m.tiles && m.drawn > 50, JSON.stringify(m));
 await click('#screenDots [data-s="1"]'); await sleep(300); m = await map(); check("nothing to load when opened", m.ready === m.tiles && m.drawn > 50 && m.styles === styles, JSON.stringify(m)); shot("m-open");
@@ -49,10 +49,12 @@ await click('#screenDots [data-s="1"]'); await sleep(300); m = await map(); chec
 await ev("window.__mark = 1"); sh("adb shell am start -n com.mk.testplayer/.Player --es mode skip"); await sleep(3000);
 await fix(25.2600, 55.3300); await sleep(6000); console.log("trim", sh(`adb shell am send-trim-memory ${P} MODERATE`)); await sleep(1500);
 console.log("squares kept ready", sh(`adb shell ls /data/data/${P}/cache/map | grep -c ^14_`));
-front(); await sleep(2500); m = await map(); check("still the same map after another app", await ev("window.__mark") === 1 && m.styles === styles && Math.abs(m.lat - 25.26) < 0.002 && m.ready === m.tiles && m.drawn > 50, JSON.stringify(m)); await click('#screenDots [data-s="1"]'); await sleep(700); shot("m-back");
+m = await map(); console.log("asleep behind the other app:", JSON.stringify(m));
+front(); let t0 = Date.now(), took = -1; while (Date.now() - t0 < 12000) { m = await map(); if (Math.abs(m.lat - 25.26) < 0.002 && m.tiles && m.ready === m.tiles && m.drawn > 50) { took = Date.now() - t0; break; } await sleep(150); }
+check("still the same map after another app", await ev("window.__mark") === 1 && m.styles === styles, JSON.stringify(m)); check("drawn when back", took >= 0 && took < 2000, took + " ms"); await click('#screenDots [data-s="1"]'); await sleep(700); shot("m-back");
 // The buttons at 60 km/h
-await ev(`(() => { const o = TV.carMotion; try { TV.carMotion = () => { const p = JSON.parse(o.call(TV)); p.speed = 17; p.at = Date.now(); return JSON.stringify(p); }; } catch (e) {} })()`);
-await click('.dv-fav[data-f="home"]'); await sleep(600); check("Home can be set while driving", await ev(`!document.getElementById("pop").hidden`), "speed " + await ev("JSON.parse(TV.carMotion()).speed")); shot("m-driving"); await ev("onTvBack()"); await sleep(400);
+fix(25.26, 55.33, 33); await sleep(2500);
+await click('.dv-fav[data-f="home"]'); await sleep(600); check("Home can be set while driving", await ev(`!document.getElementById("pop").hidden`), "speed " + await ev("JSON.parse(TV.carMotion()).speed")); check("it was moving", await ev("JSON.parse(TV.carMotion()).speed") > 10); shot("m-driving"); await ev("onTvBack()"); await sleep(400);
 const title = () => ev(`document.getElementById("mdTitle").textContent`);
 console.log("access", await ev("TV.mediaAccess()"), await title());
 // How long to look for the change: the last ways are tried after the first ones didn't work.

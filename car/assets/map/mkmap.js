@@ -212,6 +212,15 @@
         const cam = map.cameraForBounds(b, { padding: o.room ? o.room() : 60, maxZoom: 16 });
         if (cam) map.easeTo({ center: cam.center, zoom: cam.zoom, bearing: 0, pitch: 0, duration: 500 });
       },
+      // Behind other apps the browser draws nothing by itself: drawn by hand, so the squares here get loaded.
+      unseen(ms) {
+        const till = Date.now() + ms, step = () => {
+          if (dead || !document.hidden || Date.now() > till) return;
+          try { map._render(performance.now()); } catch (e) { return console.log("map: unseen " + e); }
+          setTimeout(step, 120);
+        };
+        step();
+      },
       // The road at a point, in the page's language, when its part of the map is loaded.
       road(lon, lat) {
         let best = null;

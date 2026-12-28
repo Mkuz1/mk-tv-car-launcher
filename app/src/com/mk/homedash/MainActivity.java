@@ -140,6 +140,20 @@ public class MainActivity extends Activity {
         }, 1500);
     }
 
+    private final Runnable sleepAgain = new Runnable() { @Override public void run() {
+        if (!started && web != null) { web.onPause(); web.pauseTimers(); }
+    } };
+
+    /** Car, other apps on screen: the sleeping page's map moves on to where the car is now, in a few seconds; then it sleeps again. */
+    void wakeMap() {
+        if (started || web == null) return;
+        web.onResume();
+        web.resumeTimers();
+        js("window.onTvLive && window.onTvLive()");
+        web.removeCallbacks(sleepAgain);
+        web.postDelayed(sleepAgain, 4000);
+    }
+
     /**
      * Car: memory is running out while other apps are on screen. Give back the page's share (it's
      * loaded again on the way Home), so Android needn't close the launcher or one of a split pair.

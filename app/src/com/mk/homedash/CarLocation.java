@@ -123,7 +123,9 @@ final class CarLocation implements LocationListener {
         lon = l.getLongitude();
         checkSpeed();
         countKm(l);
-        if (!PrayerAlert.homeVisible) OwnMap.warm(activity.getApplicationContext(), lat, lon); // so the map is there on the way back
+        if (!PrayerAlert.homeVisible) OwnMap.warm(activity.getApplicationContext(), lat, lon, new Runnable() { @Override public void run() { // so the map is there on the way back
+            if (activity instanceof MainActivity) ((MainActivity) activity).wakeMap();
+        } });
         // The position itself is saved (and the city looked up) every 2 minutes or 1 km at most.
         if (saved != null && System.currentTimeMillis() - savedAt < SAVE_EVERY_MS && saved.distanceTo(l) < SAVE_DISTANCE_M) return;
         saved = l;

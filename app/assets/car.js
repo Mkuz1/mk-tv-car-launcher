@@ -3811,6 +3811,8 @@
     paused = true;
     clearTimeout(azTimer); // nothing changes on screen while another app is in front
   };
+  // A moment awake behind other apps (every 700 m): the map and the route move on with the car.
+  window.onTvLive = () => { if (ownReady()) { showMap(); own.map.unseen(3500); } };
   window.onTvBack = () => {
     if (has("cset-open")) return closeSettings();
     if (has("obd-open")) { if (obReading || obDialPick >= 0 || obReport || obRace) { obReading = ""; obDialPick = -1; obReport = ""; endRace(); return renderObd(); } return closeObd(); }
