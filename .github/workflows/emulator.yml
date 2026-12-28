@@ -7,6 +7,9 @@ on:
     paths: ["tools/emu/**", ".github/workflows/emulator.yml", "app/src/**", "app/assets/car*", "car/**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   emulator:
     runs-on: ubuntu-24.04
@@ -32,3 +35,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: emulator-shots, path: shots, retention-days: 3 }
+      - name: Pictures to their own branch
+        if: always()
+        run: |
+          cd shots && git init -q -b emu-shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Emulator pictures [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" emu-shots

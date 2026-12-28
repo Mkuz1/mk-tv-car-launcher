@@ -27,6 +27,7 @@ const ask = (call, name) => ev(`new Promise((r) => { const o = window.${name}; w
 const click = (s) => ev(`document.querySelector(${JSON.stringify(s)}).click()`);
 const summary = (r) => { try { const q = JSON.parse(r)[1], o = q.osrm ? q.osrm.routes[0] : q.off; return q.error || `${q.osrm ? "online" : "offline"} ${(o.distance || o.dist) / 1000} km ${Math.round((o.duration || o.secs) / 60)} min`; } catch (e) { return r.slice(0, 200); } };
 
+console.log("osrm from here:", sh(`curl -s -m 25 -o /dev/null -w "%{http_code} dns %{time_namelookup} connect %{time_connect} tls %{time_appconnect} total %{time_total} %{ssl_version}" "https://routing.openstreetmap.de/routed-car/route/v1/driving/55.274400,25.197200;55.138600,25.077700?overview=full&geometries=geojson&steps=true"`));
 console.log("webview", sh("adb shell dumpsys webviewupdate | grep -i current"));
 console.log(sh("adb install -r -g mk-car-launcher.apk"));
 const at = (lat, lon) => sh(`adb emu geo fix ${lon} ${lat}`);
@@ -42,9 +43,9 @@ check("own map is on", /mkmap/.test(await st()));
 check("online squares arrived", await ev(`document.getElementById("mkNote").hidden`) === true);
 const near = await ask(`TV.places(91, "", "mosque", 25.1972, 55.2744, "en")`, "onPlaces"); check("nearest mosque, online", JSON.parse(near)[1]?.length > 0, near.slice(0, 160));
 const find = await ask(`TV.places(92, "Dubai Marina Mall", "", 25.1972, 55.2744, "en")`, "onPlaces"); check("search, online", /Marina/.test(find), find.slice(0, 160));
-const r1 = await ask(`TV.route(93, 25.1972, 55.2744, -1, 25.0777, 55.1386)`, "onRoute"); check("route, online", /osrm/.test(r1), summary(r1));
+await sleep(3000); const r1 = await ask(`TV.route(93, 25.1972, 55.2744, -1, 25.0777, 55.1386)`, "onRoute"); check("route, online", /osrm/.test(r1), summary(r1));
 
-const s0 = JSON.parse(await ev("TV.mapState()")); check("areas listed", s0.packs.length > 0, JSON.stringify(s0).slice(0, 300));
+await ev("TV.mapState()"); await sleep(6000); const s0 = JSON.parse(await ev("TV.mapState()")); check("areas listed", s0.packs.length > 0, JSON.stringify(s0).slice(0, 300));
 await ev(`TV.mapGet("uae")`); const t0 = Date.now(); let s;
 do { await sleep(4000); s = JSON.parse(await ev("TV.mapState()")); } while (s.busy && Date.now() - t0 < 500000);
 check("area downloaded", !!s.packs.find((p) => p.id === "uae" && p.have), `${Math.round((Date.now() - t0) / 1000)} s ${s.error} ${JSON.stringify(s.packs).slice(0, 300)}`);
@@ -65,6 +66,7 @@ await click('[data-mk="pick"][data-i="4"]'); await sleep(2000); shot("4-place");
 check("navigating", /navigating/.test(await st()), await ev(`document.getElementById("nvText").textContent + " | " + document.getElementById("nvDist").textContent + " | " + document.getElementById("nvEta").textContent`));
 await click('#mkNote'); await sleep(1500); shot("6-settings");
 console.log(sh(`adb shell dumpsys meminfo ${P} | grep -E "TOTAL|Graphics|Native Heap|Java Heap" | head -6`));
+console.log(sh("adb logcat -d -v time | grep -E 'HomeDash' | tail -20"));
 console.log("page errors", logs.slice(0, 10));
 fs.writeFileSync("shots/logcat.txt", sh("adb logcat -d -v brief | grep -E 'HomeDash|AndroidRuntime|chromium|DEBUG' | tail -400"));
 console.log(sh("grep -iE 'AndroidRuntime|own map|map:|FATAL' shots/logcat.txt | tail -25"));

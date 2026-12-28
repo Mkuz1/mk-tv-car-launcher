@@ -113,7 +113,7 @@
       csMap: "Map", mpSrc: "Map on the second page", mpMk: "MK map", mpGoogle: "Google map", mpAreas: "Maps without internet", mpHint: "Downloaded areas give the map, search and routes without internet. Use Wi-Fi: the files are large.", mpGet: "Download", mpStop: "Stop", mpDel: "Delete", mpNew: "Update",
       mpHave: "On this screen", mpNoList: "Connect to the internet once to see the areas.", mpErr: "The download stopped. Check the internet and try again; it goes on from where it was.", mpSpace: "Not enough free space on this screen.", mpCredit: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap · routes: OSRM, BRouter · search: Photon. No live traffic: use Google Maps or Waze for that.",
       mkFind: "Search", mkFindAsk: "Search for a place or street", mkNone: "Nothing found. Check the name, or connect to the internet.", mkWait: "Searching…", mkRouting: "Finding the route…", mkNoRoute: "No internet, and no downloaded map with a route there", mkGo: "Go", mkSave: "Save", mkSaved: "Saved to your places", mkPoint: "Place on the map", mkNet: "No internet here. Tap to download the map", mkFail: "This screen can't run the MK map, so the Google map is back", mkThen: "Then", mkOff: "offline", mkSaveAs: "Name for this place",
-      mkKinds: { mosque: "Mosque", worship: "Place of worship", fuel: "Petrol station", road: "Street", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", hospital: "Hospital", clinic: "Clinic", pharmacy: "Pharmacy", mall: "Mall", hotel: "Hotel", school: "School", bank: "Bank", supermarket: "Supermarket", parking: "Parking", city: "City", town: "Town", suburb: "Area", neighbourhood: "Area", village: "Village", building: "Building", airport: "Airport", beach: "Beach", park: "Park", charging: "Charging station", police: "Police" },
+      mkKinds: { mosque: "Mosque", worship: "Place of worship", fuel: "Petrol station", road: "Street", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", hospital: "Hospital", clinic: "Clinic", pharmacy: "Pharmacy", mall: "Mall", hotel: "Hotel", school: "School", bank: "Bank", supermarket: "Supermarket", parking: "Parking", city: "City", town: "Town", suburb: "Area", neighbourhood: "Area", village: "Village", building: "Building", airport: "Airport", beach: "Beach", park: "Park", charging: "Charging station", charging_station: "Charging station", police: "Police", station: "Station", bus_station: "Bus station", university: "University", attraction: "Attraction", car_repair: "Car repair", company: "Company", clothes: "Clothes", convenience: "Grocery" },
       plApp: "Navigate with", plGoogle: "Google Maps", plWaze: "Waze", noWaze: "Waze isn't installed", plEdit: "Edit places",
       dlLock: "Lock settings while driving", dlHint: "Above 10 km/h: no app menus, moving or removing apps, settings or edits. Everything works again when the car stops.",
       dlOn: "On", dlOff: "Off", notWhileDriving: "Not while driving",
@@ -239,7 +239,7 @@
       csMap: "الخريطة", mpSrc: "الخريطة في الصفحة الثانية", mpMk: "خريطة MK", mpGoogle: "خريطة Google", mpAreas: "خرائط بدون إنترنت", mpHint: "المناطق المحمّلة تعطيك الخريطة والبحث والمسارات بدون إنترنت. استخدم Wi-Fi لأن الملفات كبيرة.", mpGet: "تحميل", mpStop: "إيقاف", mpDel: "حذف", mpNew: "تحديث",
       mpHave: "موجودة على الشاشة", mpNoList: "اتصل بالإنترنت مرة واحدة لعرض المناطق.", mpErr: "توقف التحميل. تحقق من الإنترنت وحاول مجددًا، وسيكمل من حيث توقف.", mpSpace: "لا توجد مساحة كافية على الشاشة.", mpCredit: "© مساهمو OpenStreetMap · OpenMapTiles · OpenFreeMap · المسارات: OSRM وBRouter · البحث: Photon. لا توجد حركة مرور مباشرة: استخدم خرائط Google أو Waze لذلك.",
       mkFind: "بحث", mkFindAsk: "ابحث عن مكان أو شارع", mkNone: "لا توجد نتائج. تحقق من الاسم أو اتصل بالإنترنت.", mkWait: "جارٍ البحث…", mkRouting: "جارٍ حساب المسار…", mkNoRoute: "لا يوجد إنترنت ولا خريطة محمّلة لهذا المسار", mkGo: "انطلق", mkSave: "حفظ", mkSaved: "حُفظ في أماكنك", mkPoint: "مكان على الخريطة", mkNet: "لا يوجد إنترنت هنا. اضغط لتحميل الخريطة", mkFail: "هذه الشاشة لا تستطيع تشغيل خريطة MK، لذلك عادت خريطة Google", mkThen: "ثم", mkOff: "بدون إنترنت", mkSaveAs: "اسم هذا المكان",
-      mkKinds: { mosque: "مسجد", worship: "دار عبادة", fuel: "محطة وقود", road: "شارع", restaurant: "مطعم", cafe: "مقهى", fast_food: "وجبات سريعة", hospital: "مستشفى", clinic: "عيادة", pharmacy: "صيدلية", mall: "مركز تسوق", hotel: "فندق", school: "مدرسة", bank: "بنك", supermarket: "سوبرماركت", parking: "موقف سيارات", city: "مدينة", town: "مدينة", suburb: "منطقة", neighbourhood: "منطقة", village: "قرية", building: "مبنى", airport: "مطار", beach: "شاطئ", park: "حديقة", charging: "محطة شحن", police: "شرطة" },
+      mkKinds: { mosque: "مسجد", worship: "دار عبادة", fuel: "محطة وقود", road: "شارع", restaurant: "مطعم", cafe: "مقهى", fast_food: "وجبات سريعة", hospital: "مستشفى", clinic: "عيادة", pharmacy: "صيدلية", mall: "مركز تسوق", hotel: "فندق", school: "مدرسة", bank: "بنك", supermarket: "سوبرماركت", parking: "موقف سيارات", city: "مدينة", town: "مدينة", suburb: "منطقة", neighbourhood: "منطقة", village: "قرية", building: "مبنى", airport: "مطار", beach: "شاطئ", park: "حديقة", charging: "محطة شحن", charging_station: "محطة شحن", police: "شرطة", station: "محطة", bus_station: "محطة حافلات", university: "جامعة", attraction: "معلم سياحي", car_repair: "تصليح سيارات", company: "شركة", clothes: "ملابس", convenience: "بقالة" },
       plApp: "التوجيه عبر", plGoogle: "خرائط Google", plWaze: "Waze", noWaze: "تطبيق Waze غير مثبّت", plEdit: "تعديل الأماكن",
       dlLock: "قفل الإعدادات أثناء القيادة", dlHint: "فوق 10 كم/س: لا قوائم للتطبيقات ولا نقل أو حذف ولا إعدادات أو تعديل. يعود كل شيء عند توقف السيارة.",
       dlOn: "يعمل", dlOff: "متوقف", notWhileDriving: "غير متاح أثناء القيادة",
@@ -1845,6 +1845,7 @@
     if (own.off >= 3 && moving && Date.now() - own.asked > 12000) ownRoute(p);
     const on = f.off < 30;
     own.map.move(on ? { lat: f.at[1], lon: f.at[0], speed: p.speed, bearing: p.bearing } : p, { nav: true, near: f.toTurn, dir: on ? f.dir : undefined });
+    if (on) own.map.ahead(f.at, f.i);
     const s = f.step, q = r.pts[Math.min(r.pts.length - 1, s.i + 1)];
     if (!s.road && s.t !== "arrive" && f.toTurn < 2500) s.road = own.map.road((r.pts[s.i][0] + q[0]) / 2, (r.pts[s.i][1] + q[1]) / 2);
     $("nvIcon").innerHTML = MkNav.icon(s.t);
@@ -1895,7 +1896,7 @@
     $("nvIcon").innerHTML = $("nvThen").innerHTML = "";
   }
   const placeName = (q) => q.name || (lang === "ar" ? q.ar || q.n : q.n || q.ar) || "";
-  const placeKind = (q) => T("mkKinds")[q.k] || (q.k ? String(q.k).replace(/_/g, " ") : "");
+  const placeKind = (q) => T("mkKinds")[q.k] || (q.k && lang !== "ar" ? String(q.k).replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase()) : "");
   const placeFar = (q) => fmtDist(distM(carPos(), q));
   let ownList = [], ownAt = null, ownFor = null;
   function ownClose() {

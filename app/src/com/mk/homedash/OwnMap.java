@@ -504,7 +504,8 @@ final class OwnMap {
         if (online(c)) try {
             String u = osrm + String.format(Locale.US, "%.6f,%.6f;%.6f,%.6f", lon1, lat1, lon2, lat2) + "?overview=full&geometries=geojson&steps=true"
                     + (bearing >= 0 ? "&bearings=" + bearing % 360 + ",70;" : "");
-            String s = new String(fetch(u, 9000), "UTF-8");
+            String[] own = roads(c).list();
+            String s = new String(fetch(u, own != null && own.length > 0 ? 6000 : 15000), "UTF-8"); // with roads here, no long wait for it
             if (new JSONObject(s).optString("code").equals("Ok")) return "{\"osrm\":" + s + "}";
             none = true;
         } catch (Exception e) { Log.w("HomeDash", "route online: " + e); }

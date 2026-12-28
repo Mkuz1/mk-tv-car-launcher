@@ -119,7 +119,7 @@
       if (!f) return o.onTap && o.onTap(null);
       const c = f.geometry.type === "Point" ? f.geometry.coordinates : [e.lngLat.lng, e.lngLat.lat], p = f.properties;
       if (f.layer.id === "pins") { const i = pins.findIndex((q) => Math.abs(q.lat - c[1]) < 1e-3 && Math.abs(q.lon - c[0]) < 1e-3); return o.onTap && o.onTap(i < 0 ? null : Object.assign({ pin: true }, pins[i].place || pins[i])); }
-      o.onTap && o.onTap({ lat: c[1], lon: c[0], n: p["name:en"] || p["name:latin"] || p.name || "", ar: p["name:ar"] || (/[\u0600-\u06ff]/.test(p.name || "") ? p.name : ""), k: p.class === "place_of_worship" ? "mosque" : p.subclass || p.class || "" });
+      o.onTap && o.onTap({ lat: c[1], lon: c[0], n: p["name:en"] || p["name:latin"] || p.name || "", ar: p["name:ar"] || (/[\u0600-\u06ff]/.test(p.name || "") ? p.name : ""), k: p.class === "place_of_worship" ? (p.subclass === "muslim" ? "mosque" : "worship") : p.subclass || p.class || "" });
     });
     // Hold a finger on the map: that place.
     let hold = 0, held = false;
@@ -180,6 +180,8 @@
       zoom(d) { touched = Date.now(); if (follow) { follow = false; o.onFollow && o.onFollow(false); } map.easeTo({ zoom: map.getZoom() + d, duration: 250 }); },
       look(night2, lang) { if (night2 === night && lang === o.lang) return; night = night2; o.lang = lang; map.setStyle(style(night, o.lang), { diff: false }); },
       route(pts) { line = pts || []; redraw(); },
+      // Only what's still ahead: from this place, then from point i on.
+      ahead(at, i) { if (line.length < 2) return; set("route", [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [at].concat(line.slice(Math.min(i + 1, line.length - 1))) } }]); },
       pins(l) { pins = l || []; redraw(); },
       // Everything in view: a route, or places around the car.
       fit(pts) {
