@@ -94,17 +94,27 @@
   window.MkMap = function (o) {
     setup();
     let night = o.night, follow = true, north = false, nav = false, dead = false, ready = false, touched = 0;
-    let shown = { lat: o.at.lat, lon: o.at.lon, dir: 0 }, tween = null, every = 50, zoom = 16, missing = 0, line = [], pins = [], size = "";
+    let shown = { lat: o.at.lat, lon: o.at.lon, dir: 0 }, tween = null, every = 50, zoom = 16, missing = 0, line = [], pins = [], size = "", roadsUrl = "", stamp = 0;
     const map = new maplibregl.Map({ container: o.el, style: style(night, o.lang), center: [o.at.lon, o.at.lat], zoom, minZoom: 3, maxZoom: 19, maxPitch: 60, attributionControl: false, fadeDuration: 0, antialias: false,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), maxTileCacheSize: 60, refreshExpiredTiles: false, keyboard: false, boxZoom: false, doubleClickZoom: true, trackResize: false, dragRotate: false, pitchWithRotate: false, localIdeographFontFamily: false });
     const set = (id, features) => { const s = map.getSource(id); if (s) s.setData({ type: "FeatureCollection", features }); };
     const pt = (lon, lat, p) => ({ type: "Feature", properties: p || {}, geometry: { type: "Point", coordinates: [lon, lat] } });
     const redraw = () => { set("route", line.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } }] : []); set("pins", pins.map((p) => pt(p.lon, p.lat, { icon: p.icon || "pin", label: p.label || "" }))); set("car", [pt(shown.lon, shown.lat, { dir: shown.dir })]); };
+    // Live traffic: see-through pictures over the roads and the route, under the names.
+    const trafficUrl = () => [roadsUrl + (stamp ? "&mk=" + stamp : "")];
+    const traffic = () => {
+      if (dead || !ready) return;
+      const s = map.getSource("traffic");
+      if (!roadsUrl) { if (s) { map.removeLayer("traffic"); map.removeSource("traffic"); } return; }
+      if (s) return s.setTiles(trafficUrl());
+      map.addSource("traffic", { type: "raster", tiles: trafficUrl(), tileSize: 512, minzoom: 5, maxzoom: 18 });
+      map.addLayer({ id: "traffic", type: "raster", source: "traffic", minzoom: 7, paint: { "raster-opacity": night ? 0.8 : 0.9, "raster-fade-duration": 0 } }, "water-name");
+    };
     const fail = (why) => { if (dead) return; api.end(); o.onFail(why); };
     const slow = setTimeout(() => { if (!ready) fail("slow"); }, 30000);
     map.on("styleimagemissing", () => {});
-    map.on("style.load", () => { pictures(map); redraw(); if (!ready) { ready = true; clearTimeout(slow); o.onReady && o.onReady(); } });
-    map.on("error", (e) => { const m = String(e && e.error && e.error.message || e); if (e && e.sourceId === "omt") { if (!missing++) o.onMissing && o.onMissing(); } else console.log("map: " + m); });
+    map.on("style.load", () => { pictures(map); redraw(); if (!ready) { ready = true; clearTimeout(slow); o.onReady && o.onReady(); } traffic(); });
+    map.on("error", (e) => { const m = String(e && e.error && e.error.message || e); if (e && e.sourceId === "omt") { if (!missing++) o.onMissing && o.onMissing(); } else if (e && e.sourceId === "traffic") o.onTraffic && o.onTraffic(); else console.log("map: " + m); });
     map.on("sourcedata", (e) => { if (e.sourceId === "omt" && e.tile && e.tile.state === "loaded") missing = 0; });
     let lost = 0;
     map.getCanvas().addEventListener("webglcontextlost", () => { lost = setTimeout(() => fail("lost"), 6000); });
@@ -210,6 +220,8 @@
         const p = best.p;
         return (o.lang === "ar" ? p["name:ar"] || p.name : p["name:en"] || p["name:latin"] || p.name) || p.ref || "";
       },
+      // The address of the traffic pictures ("" for none); called again, it gets fresh ones.
+      traffic(url) { if (url && url === roadsUrl) stamp = Date.now(); roadsUrl = url || ""; traffic(); },
       // Squares that couldn't be had (no internet) are asked for again.
       again() { if (dead || !ready) return; missing = 0; const s = map.getSource("omt"); if (s) s.setTiles(["mk://t/{z}/{x}/{y}"]); },
       get missing() { return missing > 0; },

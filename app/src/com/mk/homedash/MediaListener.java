@@ -273,9 +273,133 @@ public class MediaListener extends NotificationListenerService {
         return art;
     }
 
+    private static android.view.KeyEvent[] press(int code) {
+        long t = SystemClock.uptimeMillis();
+        return new android.view.KeyEvent[] { new android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, code, 0), new android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_UP, code, 0) };
+    }
+
     private static void key(MediaController c, int code) {
-        c.dispatchMediaButtonEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
-        c.dispatchMediaButtonEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
+        for (android.view.KeyEvent e : press(code)) c.dispatchMediaButtonEvent(e);
+    }
+
+    /** The media key as from a steering wheel button: Android gives it to the app that played last. */
+    static void systemKey(android.content.Context context, String cmd) {
+        int code = "toggle".equals(cmd) ? android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE : "play".equals(cmd) ? android.view.KeyEvent.KEYCODE_MEDIA_PLAY
+                : "pause".equals(cmd) ? android.view.KeyEvent.KEYCODE_MEDIA_PAUSE : "next".equals(cmd) ? android.view.KeyEvent.KEYCODE_MEDIA_NEXT
+                : "previous".equals(cmd) ? android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS : 0;
+        if (code == 0) return;
+        android.media.AudioManager am = (android.media.AudioManager) context.getSystemService(AUDIO_SERVICE);
+        for (android.view.KeyEvent e : press(code)) am.dispatchMediaKeyEvent(e);
+    }
+
+    /* ---------- next and previous ---------- */
+    // Players differ: some offer skip in their session, some only answer the media key, some have
+    // it only as a button of their own or on their notification, and many ignore the wrong one
+    // without a word. So: one way, a look at whether the player reacted, then the next way. The way
+    // that worked is tried first the next time.
+    private static final int SKIP = 0, OWN = 1, NOTIF = 2, KEY = 3, SYSTEM = 4, WAYS = 5;
+    private final java.util.Map<String, Integer> works = new java.util.HashMap<>();
+    private int skipRun;
+
+    private void skip(boolean next) {
+        final int run = ++skipRun; // a new press ends the last one's tries
+        MediaController c = current;
+        String known = c.getPackageName() + (next ? ">" : "<");
+        java.util.List<Integer> order = new java.util.ArrayList<>();
+        if (works.containsKey(known)) order.add(works.get(known));
+        for (int w = 0; w < WAYS; w++) if (!order.contains(w)) order.add(w);
+        tryWay(run, c, next, order, 0, known);
+    }
+
+    private void tryWay(final int run, final MediaController c, final boolean next, final java.util.List<Integer> order, int from, final String known) {
+        final String song = song(c);
+        final long pos = position(c), at = SystemClock.elapsedRealtime();
+        int i = from;
+        while (i < order.size() && !go(c, next, order.get(i))) i++;
+        if (i >= order.size()) { // nothing worked: the launcher says so
+            try { sendBroadcast(new Intent(STATE).setPackage(LAUNCHER).putExtra("noskip", next ? "next" : "previous").putExtra("pkg", c.getPackageName())); } catch (Exception ignored) { }
+            send();
+            return;
+        }
+        final int used = i;
+        // A player that offers skip is given longer (a song from the internet takes a moment), so that two aren't skipped.
+        main.postDelayed(new Runnable() { @Override public void run() {
+            if (run != skipRun) return;
+            if (reacted(c, song, pos, at)) { works.put(known, order.get(used)); refresh(); }
+            else tryWay(run, c, next, order, used + 1, known);
+        } }, order.get(i) == SKIP ? 2500 : 1300);
+    }
+
+    /** One way to skip; false when this player hasn't got it. */
+    private boolean go(MediaController c, boolean next, int way) {
+        PlaybackState s = c.getPlaybackState();
+        try {
+            switch (way) {
+                case SKIP:
+                    if (s == null || (s.getActions() & (next ? PlaybackState.ACTION_SKIP_TO_NEXT : PlaybackState.ACTION_SKIP_TO_PREVIOUS)) == 0) return false;
+                    if (next) c.getTransportControls().skipToNext(); else c.getTransportControls().skipToPrevious();
+                    return true;
+                case OWN:
+                    if (s == null) return false;
+                    for (PlaybackState.CustomAction a : s.getCustomActions()) {
+                        if (!means(a.getName() + " " + a.getAction(), next)) continue;
+                        c.getTransportControls().sendCustomAction(a, a.getExtras());
+                        return true;
+                    }
+                    return false;
+                case NOTIF:
+                    for (android.service.notification.StatusBarNotification n : getActiveNotifications()) {
+                        if (!n.getPackageName().equals(c.getPackageName()) || n.getNotification().actions == null) continue;
+                        for (android.app.Notification.Action a : n.getNotification().actions) {
+                            if (a.actionIntent == null || a.title == null || !means(a.title.toString(), next)) continue;
+                            a.actionIntent.send();
+                            return true;
+                        }
+                    }
+                    return false;
+                case KEY:
+                    key(c, next ? android.view.KeyEvent.KEYCODE_MEDIA_NEXT : android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+                    return true;
+                default:
+                    // Only for the app that plays, else the key would go to some other player.
+                    if (s == null || s.getState() != PlaybackState.STATE_PLAYING) return false;
+                    systemKey(this, next ? "next" : "previous");
+                    return true;
+            }
+        } catch (Exception e) { return false; }
+    }
+
+    /** Whether a button's name says next (or previous) track; not "skip ad", "next 10 seconds". */
+    static boolean means(String name, boolean next) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.matches("(?s).*(\\d|\\bads?\\b|second|repeat|shuffle).*")) return false;
+        return next ? n.matches("(?s).*(next|skip.?forward|التالي).*") : n.matches("(?s).*(prev|skip.?back|السابق).*");
+    }
+
+    private static String song(MediaController c) {
+        MediaMetadata m = c.getMetadata();
+        return m == null ? "" : text(m, MediaMetadata.METADATA_KEY_MEDIA_ID, null) + "|" + text(m, MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+                + "|" + text(m, MediaMetadata.METADATA_KEY_ARTIST, null) + "|" + m.getLong(MediaMetadata.METADATA_KEY_DURATION);
+    }
+
+    /** Where the song is now; -1 when the player doesn't say. */
+    private static long position(MediaController c) {
+        PlaybackState s = c.getPlaybackState();
+        if (s == null || s.getPosition() < 0) return -1;
+        return s.getPosition() + (s.getState() == PlaybackState.STATE_PLAYING ? (long) ((SystemClock.elapsedRealtime() - s.getLastPositionUpdateTime()) * s.getPlaybackSpeed()) : 0);
+    }
+
+    /** Another song, one being loaded, or a jump in this one ("previous" often starts it again). */
+    private static boolean reacted(MediaController c, String song, long pos, long at) {
+        if (!song.equals(song(c))) return true;
+        PlaybackState s = c.getPlaybackState();
+        if (s == null) return false;
+        int st = s.getState();
+        if (st == PlaybackState.STATE_BUFFERING || st == PlaybackState.STATE_CONNECTING || st == PlaybackState.STATE_SKIPPING_TO_NEXT || st == PlaybackState.STATE_SKIPPING_TO_PREVIOUS) return true;
+        long now = position(c);
+        if (pos < 0 || now < 0) return false;
+        long gone = st == PlaybackState.STATE_PLAYING ? SystemClock.elapsedRealtime() - at : 0;
+        return now < pos - 700 || now > pos + gone + 4000;
     }
 
     /** The launcher asks what's playing: look at the sessions again (some apps change track silently). */
@@ -287,7 +411,7 @@ public class MediaListener extends NotificationListenerService {
     /** From the launcher: play, pause, toggle, next, previous, seek (ms), open. */
     void command(String cmd, long value) {
         MediaController c = current;
-        if (c == null) return;
+        if (c == null) { systemKey(this, cmd); return; } // a player without a session: the media key may still reach it
         MediaController.TransportControls t = c.getTransportControls();
         PlaybackState s = c.getPlaybackState();
         boolean playing = s != null && s.getState() == PlaybackState.STATE_PLAYING;
@@ -295,16 +419,8 @@ public class MediaListener extends NotificationListenerService {
             case "toggle": if (playing) t.pause(); else t.play(); break;
             case "play": t.play(); break;
             case "pause": t.pause(); break;
-            // YouTube and others often don't offer skip in their session but do take the media
-            // keys (next video, previous / restart), so those go as keys to that app.
-            case "next":
-                if (s != null && (s.getActions() & PlaybackState.ACTION_SKIP_TO_NEXT) != 0) t.skipToNext();
-                else key(c, android.view.KeyEvent.KEYCODE_MEDIA_NEXT);
-                break;
-            case "previous":
-                if (s != null && (s.getActions() & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0) t.skipToPrevious();
-                else key(c, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS);
-                break;
+            case "next": skip(true); break;
+            case "previous": skip(false); break;
             case "seek": t.seekTo(Math.max(0, value)); break;
             case "open":
                 try {

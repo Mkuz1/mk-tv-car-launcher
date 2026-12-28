@@ -111,7 +111,10 @@
       plHint: "Places you go often. They're under Places on the Drive screen.", plHere: "Add where the car is", plAddr: "Add an address",
       plName: "Name for this place", plAddrPrompt: "Address", plNone: "No saved places yet.", plDel: "Remove",
       csMap: "Map", mpSrc: "Map on the second page", mpMk: "MK map", mpGoogle: "Google map", mpAreas: "Maps without internet", mpHint: "Downloaded areas give the map, search and routes without internet. Use Wi-Fi: the files are large.", mpGet: "Download", mpStop: "Stop", mpDel: "Delete", mpNew: "Update",
-      mpHave: "On this screen", mpNoList: "Connect to the internet once to see the areas.", mpErr: "The download stopped. Check the internet and try again; it goes on from where it was.", mpSpace: "Not enough free space on this screen.", mpCredit: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap · routes: OSRM, BRouter · search: Photon. No live traffic: use Google Maps or Waze for that.",
+      mpHave: "On this screen", mpNoList: "Connect to the internet once to see the areas.", mpErr: "The download stopped. Check the internet and try again; it goes on from where it was.", mpSpace: "Not enough free space on this screen.", mpCredit: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap · routes: OSRM, BRouter · search: Photon. Live traffic: TomTom, with your key.",
+      mkNearest: "Nearest ones", mkPickFind: "Search the map", mkPickMap: "Choose on the map", mkPickFor: (x) => `Choose the place for ${x}`, mkPickHow: "Tap a place on the map, or hold your finger on any point.", mkSaveFor: (x, list) => (list ? "Save to Places" : `Save as ${x}`), mkCleared: (x) => `${x} cleared`, mkAddPlace: "Add a place", mkButtons: "Buttons under the map", mkNotSet: "Not set",
+      trTitle: "Live traffic", trHow: "Needs your own free TomTom key: make an account at developer.tomtom.com and copy the key. Easiest from your phone: Control Center → File Transfer → Car settings.", trHave: "On, from TomTom, when there's internet. The traffic light button on the map shows or hides it.", trEnter: "Enter the key", trCheck: "Checking the key…", trOn: "Traffic is on", trOff: "Traffic is off", trBadKey: "TomTom didn't accept the traffic key", trLimit: "The free TomTom traffic for now is used up", trNoNet: "Couldn't reach TomTom. Connect to the internet and try again",
+      noNext: (x) => `${x} has no next right now`, noPrev: (x) => `${x} has no previous right now`,
       mkFind: "Search", mkFindAsk: "Search for a place or street", mkNone: "Nothing found. Check the name, or connect to the internet.", mkWait: "Searching…", mkRouting: "Finding the route…", mkNoRoute: "No route online. Download the area in MK settings → Map to get one without internet", mkGo: "Go", mkSave: "Save", mkSaved: "Saved to your places", mkPoint: "Place on the map", mkNet: "No internet here. Tap to download the map", mkFail: "This screen can't run the MK map, so the Google map is back", mkThen: "Then", mkOff: "offline", mkSaveAs: "Name for this place",
       mkKinds: { mosque: "Mosque", worship: "Place of worship", fuel: "Petrol station", road: "Street", restaurant: "Restaurant", cafe: "Café", fast_food: "Fast food", hospital: "Hospital", clinic: "Clinic", pharmacy: "Pharmacy", mall: "Mall", hotel: "Hotel", school: "School", bank: "Bank", supermarket: "Supermarket", parking: "Parking", city: "City", town: "Town", suburb: "Area", neighbourhood: "Area", village: "Village", building: "Building", airport: "Airport", beach: "Beach", park: "Park", charging: "Charging station", charging_station: "Charging station", police: "Police", station: "Station", bus_station: "Bus station", university: "University", attraction: "Attraction", car_repair: "Car repair", company: "Company", clothes: "Clothes", convenience: "Grocery" },
       plApp: "Navigate with", plGoogle: "Google Maps", plWaze: "Waze", noWaze: "Waze isn't installed", plEdit: "Edit places",
@@ -159,7 +162,7 @@
       replace: (x) => `استبدال ${x}`, moveUp: "نقل للأعلى", moveDown: "نقل للأسفل", moveLeft: "نقل لليسار", moveRight: "نقل لليمين",
       prayerTimes: (c) => `مواقيت الصلاة · ${c}`, prayerTimesNoCity: "مواقيت الصلاة",
       next: (name, mins) => { const h = Math.floor(mins / 60), m = mins % 60; return `${name} بعد ${h ? h + " س " : ""}${m} د`; },
-      home: "المنزل", work: "العمل", mosque: "أقرب مسجد", fuel: "محطة وقود", qibla: "القبلة",
+      home: "المنزل", work: "العمل", mosque: "مسجد", fuel: "محطة وقود", qibla: "القبلة",
       setHere: "تعيين الموقع الحالي", typeAddress: "كتابة العنوان", clear: "مسح",
       homeAddress: "عنوان المنزل", workAddress: "عنوان العمل", noMaps: "خرائط Google غير مثبتة",
       noFix: "بانتظار موقع السيارة…", saved: (x) => `تم حفظ ${x}`,
@@ -237,7 +240,10 @@
       plHint: "أماكن تذهب إليها كثيرًا. تجدها في «الأماكن» بشاشة القيادة.", plHere: "أضف موقع السيارة الآن", plAddr: "أضف عنوانًا",
       plName: "اسم هذا المكان", plAddrPrompt: "العنوان", plNone: "لا توجد أماكن محفوظة بعد.", plDel: "حذف",
       csMap: "الخريطة", mpSrc: "الخريطة في الصفحة الثانية", mpMk: "خريطة MK", mpGoogle: "خريطة Google", mpAreas: "خرائط بدون إنترنت", mpHint: "المناطق المحمّلة تعطيك الخريطة والبحث والمسارات بدون إنترنت. استخدم Wi-Fi لأن الملفات كبيرة.", mpGet: "تحميل", mpStop: "إيقاف", mpDel: "حذف", mpNew: "تحديث",
-      mpHave: "موجودة على الشاشة", mpNoList: "اتصل بالإنترنت مرة واحدة لعرض المناطق.", mpErr: "توقف التحميل. تحقق من الإنترنت وحاول مجددًا، وسيكمل من حيث توقف.", mpSpace: "لا توجد مساحة كافية على الشاشة.", mpCredit: "© مساهمو OpenStreetMap · OpenMapTiles · OpenFreeMap · المسارات: OSRM وBRouter · البحث: Photon. لا توجد حركة مرور مباشرة: استخدم خرائط Google أو Waze لذلك.",
+      mpHave: "موجودة على الشاشة", mpNoList: "اتصل بالإنترنت مرة واحدة لعرض المناطق.", mpErr: "توقف التحميل. تحقق من الإنترنت وحاول مجددًا، وسيكمل من حيث توقف.", mpSpace: "لا توجد مساحة كافية على الشاشة.", mpCredit: "© مساهمو OpenStreetMap · OpenMapTiles · OpenFreeMap · المسارات: OSRM وBRouter · البحث: Photon. حركة المرور: TomTom بمفتاحك.",
+      mkNearest: "الأقرب إليك", mkPickFind: "ابحث في الخريطة", mkPickMap: "اختر من الخريطة", mkPickFor: (x) => `اختر مكان ${x}`, mkPickHow: "اضغط على مكان في الخريطة، أو أبقِ إصبعك على أي نقطة.", mkSaveFor: (x, list) => (list ? "حفظ في الأماكن" : `حفظ باسم ${x}`), mkCleared: (x) => `تم مسح ${x}`, mkAddPlace: "إضافة مكان", mkButtons: "الأزرار أسفل الخريطة", mkNotSet: "غير محدد",
+      trTitle: "حركة المرور المباشرة", trHow: "تحتاج مفتاح TomTom مجانيًا خاصًا بك: أنشئ حسابًا في developer.tomtom.com وانسخ المفتاح. الأسهل من هاتفك: مركز التحكم ← نقل الملفات ← Car settings.", trHave: "تعمل من TomTom عند توفر الإنترنت. زر إشارة المرور على الخريطة يظهرها أو يخفيها.", trEnter: "أدخل المفتاح", trCheck: "جارٍ التحقق من المفتاح…", trOn: "حركة المرور ظاهرة", trOff: "حركة المرور مخفية", trBadKey: "لم يقبل TomTom مفتاح حركة المرور", trLimit: "انتهى الحد المجاني من TomTom حاليًا", trNoNet: "تعذّر الوصول إلى TomTom. اتصل بالإنترنت وحاول مرة أخرى",
+      noNext: (x) => `لا يوجد تالٍ في ${x} الآن`, noPrev: (x) => `لا يوجد سابق في ${x} الآن`,
       mkFind: "بحث", mkFindAsk: "ابحث عن مكان أو شارع", mkNone: "لا توجد نتائج. تحقق من الاسم أو اتصل بالإنترنت.", mkWait: "جارٍ البحث…", mkRouting: "جارٍ حساب المسار…", mkNoRoute: "تعذّر حساب المسار عبر الإنترنت. حمّل المنطقة من إعدادات MK ← الخريطة ليعمل بدونه", mkGo: "انطلق", mkSave: "حفظ", mkSaved: "حُفظ في أماكنك", mkPoint: "مكان على الخريطة", mkNet: "لا يوجد إنترنت هنا. اضغط لتحميل الخريطة", mkFail: "هذه الشاشة لا تستطيع تشغيل خريطة MK، لذلك عادت خريطة Google", mkThen: "ثم", mkOff: "بدون إنترنت", mkSaveAs: "اسم هذا المكان",
       mkKinds: { mosque: "مسجد", worship: "دار عبادة", fuel: "محطة وقود", road: "شارع", restaurant: "مطعم", cafe: "مقهى", fast_food: "وجبات سريعة", hospital: "مستشفى", clinic: "عيادة", pharmacy: "صيدلية", mall: "مركز تسوق", hotel: "فندق", school: "مدرسة", bank: "بنك", supermarket: "سوبرماركت", parking: "موقف سيارات", city: "مدينة", town: "مدينة", suburb: "منطقة", neighbourhood: "منطقة", village: "قرية", building: "مبنى", airport: "مطار", beach: "شاطئ", park: "حديقة", charging: "محطة شحن", charging_station: "محطة شحن", police: "شرطة", station: "محطة", bus_station: "محطة حافلات", university: "جامعة", attraction: "معلم سياحي", car_repair: "تصليح سيارات", company: "شركة", clothes: "ملابس", convenience: "بقالة" },
       plApp: "التوجيه عبر", plGoogle: "خرائط Google", plWaze: "Waze", noWaze: "تطبيق Waze غير مثبّت", plEdit: "تعديل الأماكن",
@@ -379,6 +385,7 @@
   ]);
   function launch(a) {
     if (a.pkg === MK_CAR) return openObd();
+    if (a.pkg === MK_MAP) return openMapApp();
     TV.launch(a.pkg);
     if (NAV_APPS.has(a.pkg) || a.category === 6) startTrip();
   }
@@ -390,12 +397,14 @@
   // Car status is part of the launcher, but it sits with the apps so it opens like one.
   const MK_CAR = "mk.carstatus";
   const MK_CAR_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3442"/><stop offset="1" stop-color="#11151c"/></linearGradient><linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#30D158"/><stop offset=".6" stop-color="#0A84FF"/><stop offset="1" stop-color="#64D2FF"/></linearGradient></defs><rect width="192" height="192" fill="url(#g)"/><path d="M46 132a58 58 0 1 1 100 0" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="15" stroke-linecap="round"/><path d="M46 132a58 58 0 0 1 82-77" fill="none" stroke="url(#a)" stroke-width="15" stroke-linecap="round"/><path d="M96 112l28-34" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="96" cy="112" r="11" fill="#fff"/></svg>');
-  const mkApps = () => [{ pkg: MK_CAR, label: T("obdTitle"), icon: MK_CAR_ICON, system: true, mk: true }];
+  const MK_MAP = "mk.map";
+  const MK_MAP_ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9e78"/><stop offset="1" stop-color="#14604a"/></linearGradient></defs><rect width="192" height="192" rx="44" fill="url(#g)"/><path d="M-6 142C44 132 58 96 96 92s62-26 102-58" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="22"/><path d="M-6 142C44 132 58 96 96 92s62-26 102-58" fill="none" stroke="#ffd873" stroke-width="8" stroke-dasharray="1 17" stroke-linecap="round"/><path d="M96 34l38 100-38-22-38 22z" fill="#fff"/></svg>');
+  const mkApps = () => [{ pkg: MK_CAR, label: T("obdTitle"), icon: MK_CAR_ICON, system: true, mk: true }, ...(typeof TV !== "undefined" && TV.route && !SAFE ? [{ pkg: MK_MAP, label: T("mpMk"), icon: MK_MAP_ICON, system: true, mk: true }] : [])];
   function loadApps(reread = true) {
     if (reread) {
       try { appsStamp = TV.appsStamp(); } catch (e) {}
       try { installed = JSON.parse(TV.apps()) || []; } catch (e) { installed = []; }
-      installed = installed.filter((a) => a.pkg !== MK_CAR).concat(mkApps());
+      installed = installed.filter((a) => a.pkg !== MK_CAR && a.pkg !== MK_MAP).concat(mkApps());
     }
     const hidden = new Set(store.get("home.hidden", []));
     const exclude = new Set(C.homeExclude);
@@ -1322,11 +1331,13 @@
     const f = b.dataset.f;
     if (f === "qibla") return openQibla();
     if (f === "places") return placesMenu(b);
-    if (ownReady()) {
-      if (f === "mosque" || f === "fuel") return ownNear(f);
+    // On the launcher's own map: to the place saved for this button; without one, the nearest
+    // mosques or petrol stations, or how to choose Home or Work.
+    if (ownOn()) {
       const q = favs()[f];
-      if (!q) { toast(T("setPlaceFirst", T(f))); return favMenu(b); }
-      return navTo(Object.assign({ name: T(f), fav: f }, q));
+      if (q) return navTo(Object.assign({ name: T(f), fav: f }, q));
+      if (f === "mosque" || f === "fuel") return ownThen(() => ownNear(f));
+      return favMenu(b);
     }
     if (f === "mosque") return maps(`geo:${near()}?q=${encodeURIComponent("mosque")}`);
     if (f === "fuel") return maps(`geo:${near()}?q=${encodeURIComponent("petrol station")}`);
@@ -1352,15 +1363,28 @@
   }
   function favMenu(b) {
     const f = b.dataset.f;
-    if (f !== "home" && f !== "work") return;
-    if (lockedNow()) return;
+    const mk = ownOn();
+    if (f === "qibla" || f === "places" || (!mk && f !== "home" && f !== "work")) return;
+    const saved = favs()[f];
+    if (mk && saved && (f === "mosque" || f === "fuel")) { // the nearest ones, also while driving
+      if (kmhNow() >= 10 && store.get("car.driveLock", true) !== false) return ownThen(() => ownNear(f));
+    } else if (lockedNow()) return;
     const actions = [];
+    if (mk) {
+      if (f === "mosque" || f === "fuel") actions.push([T("mkNearest"), b.querySelector("svg").outerHTML, () => { closePop(); ownThen(() => ownNear(f)); }]);
+      actions.push([T("mkPickFind"), ICON.keyboard, () => { closePop(); ownPick(f, true); }]);
+      actions.push([T("mkPickMap"), ICON.mapsPin, () => { closePop(); ownPick(f); }]);
+    }
     actions.push([T("setHere"), ICON.pin, () => {
       closePop();
       if (C.location !== "gps" || !C.located) return toast(T("noFix"));
       setFav(f, { lat: +C.latitude.toFixed(6), lon: +C.longitude.toFixed(6) });
       toast(T("saved", T(f)));
     }]);
+    if (mk) {
+      if (saved) actions.push([T("clear"), ICON.trash, () => { closePop(); setFav(f, null); toast(T("mkCleared", T(f))); }]);
+      return showPop(actions, b);
+    }
     actions.push([T("typeAddress"), ICON.keyboard, () => {
       closePop();
       zone = "prompt";
@@ -1584,6 +1608,7 @@
   let screen = 0;
   function setScreen(n) {
     screen = n;
+    if (n !== 1) mapFull(false);
     document.body.classList.toggle("drive", n === 1);
     placeAlert();
     [...$("screenDots").children].forEach((b, i) => b.classList.toggle("on", i === n));
@@ -1595,7 +1620,7 @@
   let sw = null;
   for (const el of [$("home"), $("drive")]) {
     el.addEventListener("pointerdown", (e) => {
-      if (has("drawer-open") || e.button > 0) return;
+      if (has("drawer-open") || has("mapfull") || e.button > 0) return;
       if (e.target.closest("#mkPanel, #mkmap")) return; // the map itself is moved by the finger
       sw = { x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, t0: performance.now() };
     });
@@ -1819,12 +1844,14 @@
             own.state = "ready";
             setTimeout(() => store.set("car.mapTry", 0), 6000);
             // Closed in the middle of a trip (some screens close apps): on with it.
+            trafficShow();
             const last = store.get("car.mkNav", null);
             if (last && Date.now() - last.at < 3 * 3600000 && distM(carPos(), last.dest) > 150) ownGo(last.dest);
             showMap(true);
           },
           onFollow(b) { document.body.classList.toggle("mkfree", !b); },
-          onTap(q) { if (!q) return ownClose(); if (lockedNow()) return; ownPlace(q); },
+          onTap(q) { if (!q) return ownFor ? undefined : ownClose(); if (lockedNow()) return; ownPlace(q); },
+          onTraffic: trafficError,
           onMissing() { $("mkNote").textContent = T("mkNet"); $("mkNote").hidden = false; },
           room: () => ({ top: own.route ? 120 : 40, bottom: 110, right: 100, left: $("mkPanel").hidden ? 40 : Math.min(500, $("dvMap").offsetWidth * 0.55) }) });
       } catch (e) { ownFail(e); }
@@ -1835,6 +1862,7 @@
     if (own.state !== "ready") return;
     own.map.look(isNight(), lang);
     own.map.size();
+    trafficTick();
     if (own.map.missing) { if (Date.now() - own.again > 20000) { own.again = Date.now(); own.map.again(); } } else $("mkNote").hidden = true;
     $("mkNorth").firstElementChild.style.transform = `rotate(${own.map.map.getBearing() * -1}deg)`;
     if (!own.route) return own.map.move(p);
@@ -1935,6 +1963,30 @@
     };
     TV.places(req, q, kind, p.lat, p.lon, lang);
   }
+  // When the map is there (it loads the first time it's shown), do this.
+  function ownThen(f) {
+    setScreen(1);
+    if (ownReady()) return f();
+    let n = 0;
+    const t = setInterval(() => { if (ownReady()) { clearInterval(t); f(); } else if (!ownOn() || ++n > 100) clearInterval(t); }, 300);
+  }
+  // Choose the place for a button (home, work, mosque, fuel) or for the Places list: by name, or
+  // with the finger on the map. The place's card then has "Save as …".
+  function ownPick(f, byName) {
+    if (lockedNow()) return;
+    ownThen(() => {
+      if (byName) return askText(T("mkFindAsk"), "", (s) => { if (s) ownFind(s, f); });
+      ownClose();
+      ownPanel(T("mkPickFor", T(f)), `<div class="mk-sub">${escapeHtml(T("mkPickHow"))}</div>`, true);
+      ownFor = f;
+    });
+  }
+  const latlon = (q) => ({ lat: +q.lat.toFixed(6), lon: +q.lon.toFixed(6) });
+  function ownSave(f, q) {
+    const done = () => { ownFor = null; toast(f === "places" ? T("mkSaved") : T("saved", T(f))); if (own.map && !$("mkPanel").hidden) ownPlace(q); };
+    if (f !== "places") { setFav(f, Object.assign({ n: placeName(q) }, latlon(q))); return done(); }
+    askText(T("mkSaveAs"), placeName(q), (n) => { if (!n) return; store.set("car.places", places().concat(Object.assign({ name: n.slice(0, 30) }, latlon(q)))); done(); });
+  }
   const ownNear = (k) => { ownFor = null; ownAsk(T(k), "", k, k); };
   function ownFind(q, fav) {
     if (q) { ownAsk(q, q, "", "pin"); ownFor = fav || null; return; }
@@ -1944,8 +1996,8 @@
   function ownPlace(q) {
     ownAt = q;
     const name = placeName(q) || placeKind(q) || T("mkPoint"), sub = [placeName(q) ? placeKind(q) : "", q.town, placeFar(q)].filter(Boolean).join(" · ");
-    const keep = ownFor;
-    ownPanel(name, `<div class="mk-sub">${escapeHtml(sub)}</div><div class="mk-acts"><button class="main" data-mk="go">${escapeHtml(T("mkGo"))}</button><button data-mk="google">${escapeHtml(T("plGoogle"))}</button><button data-mk="save">${escapeHtml(T("mkSave"))}</button></div>`, true);
+    const keep = ownFor, act = (a, t, main, x) => `<button${main ? ' class="main"' : ""} data-mk="${a}" ${x || ""}>${escapeHtml(t)}</button>`, choose = ["home", "work", "mosque", "fuel", "places"].includes(keep);
+    ownPanel(name, `<div class="mk-sub">${escapeHtml(sub)}</div><div class="mk-acts">${choose ? act("saveAs", T("mkSaveFor", T(keep), keep === "places"), true, `data-f="${keep}"`) + act("go", T("mkGo")) : act("go", T("mkGo"), true) + act("save", T("mkSave"))}</div>`, true);
     ownFor = keep;
     if (!own.route) { own.map.pins([{ lat: q.lat, lon: q.lon, icon: q.k === "mosque" || q.k === "fuel" ? q.k : "pin", place: q }]); }
   }
@@ -1958,24 +2010,103 @@
     if (a === "in" || a === "out") return own.map.zoom(a === "in" ? 1 : -1);
     if (a === "north") { b.classList.toggle("on", own.map.north(!own.map.north())); return void setTimeout(() => showMap(), 350); }
     if (a === "close") return ownClose();
+    if (a === "full") return mapFull();
+    if (a === "traffic") return trafficTap();
+    if (a === "trafficKey") return trafficAsk();
     if (a === "pick") {
       const q = ownList[+b.dataset.i];
       if (!q) return;
       // The address typed for Home or Work, found once: remembered as that place.
-      if (ownFor) { setFav(ownFor, Object.assign({}, favs()[ownFor], { lat: q.lat, lon: q.lon })); toast(T("saved", T(ownFor))); }
+      const old = ownFor && ownFor.addr;
+      if (old) {
+        if (ownFor.fav) setFav(ownFor.fav, Object.assign({ n: placeName(q) }, latlon(q)));
+        else store.set("car.places", places().map((x) => (x.addr === old && x.lat == null ? Object.assign({ name: x.name }, latlon(q)) : x)));
+        toast(T("saved", ownFor.fav ? T(ownFor.fav) : ownFor.name));
+        ownFor = null;
+      }
       ownPlace(q);
       return own.route ? undefined : own.map.fit([[q.lon, q.lat], [q.lon, q.lat]]);
     }
     if (!ownAt) return;
     if (a === "go") return ownGo(ownAt);
-    if (a === "google") return maps(`google.navigation:q=${ownAt.lat},${ownAt.lon}`);
+    if (a === "saveAs") { if (!lockedNow()) ownSave(b.dataset.f, ownAt); return; }
     if (a === "save") {
       if (lockedNow()) return;
-      const q = ownAt;
-      askText(T("mkSaveAs"), placeName(q), (n) => { if (!n) return; store.set("car.places", places().concat({ name: n.slice(0, 30), lat: +q.lat.toFixed(6), lon: +q.lon.toFixed(6) })); toast(T("mkSaved")); });
+      const list = ownAt.k === "mosque" ? ["places", "mosque", "home", "work"] : ownAt.k === "fuel" ? ["places", "fuel", "home", "work"] : ["home", "work", "places"];
+      const el = $("mkPanel").querySelector(".mk-acts");
+      el.className = "mk-acts many";
+      el.innerHTML = list.map((f) => `<button data-mk="saveAs" data-f="${f}">${escapeHtml(T("mkSaveFor", T(f), f === "places"))}</button>`).join("");
     }
   });
+  /* The map over the whole screen, like an app: its button, or MK map in Apps. Back or Home closes it. */
+  function mapFull(on = !has("mapfull")) {
+    if (on === has("mapfull")) return;
+    document.body.classList.toggle("mapfull", on);
+    if (on) mapClock();
+    dispatchEvent(new Event("resize"));
+    if (own.map) { own.map.size(); showMap(true); }
+  }
+  const mapClock = () => { const n = new Date(); $("mkClock").textContent = D.hm(n) + " " + ampm(n); };
+  setInterval(() => { if (has("mapfull") && !paused) mapClock(); }, 5000);
+  function openMapApp() {
+    closeDrawer(true);
+    if (!ownOn()) return openSettings("map"); // Google's map is chosen: here it can be changed back
+    setScreen(1);
+    mapFull(true);
+  }
+
+  /* Live traffic: OpenStreetMap has none, so TomTom's pictures of the roads (green to red), with the
+     owner's own free key (kept in the car). Fresh ones every 3 minutes while the map is on screen. */
+  const TRAFFIC = [
+    (k) => `https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.png?tileSize=512&key=${k}`,
+    (k) => `https://api.tomtom.com/maps/orbis/traffic/flow/raster/tile/{z}/{x}/{y}?apiVersion=2&style=light&tileSize=512&key=${k}`,
+  ];
+  const trafficKey = () => { const t = store.get("car.traffic", null); return t && t.key ? t : null; };
+  const trafficOn = () => !!trafficKey() && store.get("car.trafficOn", true);
+  let trafficAt = 0, trafficNote = 0;
+  function trafficShow() {
+    const t = trafficKey(), on = trafficOn();
+    document.body.classList.toggle("mktraffic", on);
+    $("mkOsm").textContent = "© OpenStreetMap" + (on ? " · Traffic © TomTom" : "");
+    trafficAt = Date.now();
+    if (ownReady()) own.map.traffic(on && navigator.onLine !== false ? (TRAFFIC[t.v] || TRAFFIC[0])(encodeURIComponent(t.key)) : "");
+  }
+  const trafficTick = () => { if (trafficOn() && Date.now() - trafficAt > 180000) trafficShow(); };
+  const trafficTry = (k, v) => {
+    const p = carPos(), n = 4096, x = Math.floor((p.lon + 180) / 360 * n), r = p.lat * Math.PI / 180, y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+    return fetch(TRAFFIC[v](encodeURIComponent(k)).replace("{z}", 12).replace("{x}", x).replace("{y}", y)).then((a) => (a.ok ? 200 : a.status), () => 0);
+  };
+  // A picture didn't come: why (the map isn't told), at most every half hour. 403: the key was
+  // refused; 429: the free pictures are used up. Anything else passes.
+  function trafficError() {
+    const t = trafficKey();
+    if (!t || Date.now() - trafficNote < 30 * 60000) return;
+    trafficNote = Date.now();
+    trafficTry(t.key, t.v).then((code) => { if (code === 401 || code === 403 || code === 429) toast(T(code === 429 ? "trLimit" : "trBadKey"), 7000); });
+  }
+  function trafficTap() {
+    if (trafficKey()) { store.set("car.trafficOn", !trafficOn()); trafficShow(); return toast(T(trafficOn() ? "trOn" : "trOff")); }
+    if (lockedNow()) return;
+    ownPanel(T("trTitle"), `<div class="mk-sub">${escapeHtml(T("trHow"))}</div><div class="mk-acts"><button class="main" data-mk="trafficKey">${escapeHtml(T("trEnter"))}</button></div>`, true);
+  }
+  const trafficAsk = () => { if (!lockedNow()) askText(T("trEnter"), "", (k) => { if (k) trafficSet(k); }); };
+  // A new key is tried on one picture around the car, with each of the two services it may be for.
+  async function trafficSet(k) {
+    const show = () => { trafficShow(); if (has("cset-open") && csTab === "map") renderSettings(); };
+    if (!k) { store.set("car.traffic", null); return show(); }
+    toast(T("trCheck"));
+    let code = 0;
+    for (let v = 0; v < TRAFFIC.length; v++) {
+      const a = await trafficTry(k, v);
+      if (a === 200) { store.set("car.traffic", { key: k, v }); store.set("car.trafficOn", true); ownClose(); toast(T("trOn"), 5000); return show(); }
+      code = a || code;
+    }
+    toast(T(code === 429 ? "trLimit" : code ? "trBadKey" : "trNoNet"), 8000);
+  }
+  for (const ev of ["online", "offline"]) addEventListener(ev, () => { if (trafficOn()) trafficShow(); });
   addEventListener("resize", () => { if (own.map) setTimeout(() => own.map && own.map.size(), 100); });
+  // Until 2.13 Google could be the chosen app for saved places; since then they go to this map unless chosen again.
+  if (!store.get("car.navMk", false)) { store.set("car.navMk", true); if (store.get("car.navApp", "mk") === "google") store.set("car.navApp", "mk"); }
   const mapState = () => { try { return JSON.parse(TV.mapState()); } catch (e) { return { packs: [], busy: "", error: "" }; } };
   let mapBusy = "";
   window.onMaps = () => {
@@ -2076,6 +2207,7 @@
   const cmd = (c, v = 0) => { try { TV.mediaCommand(c, v); } catch (e) {} };
   $("mdPlay").addEventListener("click", () => { const was = isPlaying(); cmd("toggle"); playingGuess = !was; $("mdPlay").innerHTML = playingGuess ? PAUSE_ICON : PLAY_ICON; });
   const skip = (c) => { cmd(c); setTimeout(() => cmd("state"), 900); setTimeout(() => cmd("state"), 2500); };
+  window.onNoSkip = (pkg, next) => { const a = appByPkg(pkg); toast(T(next ? "noNext" : "noPrev", a ? a.label : T("nowPlaying")), 5000); };
   $("mdPrev").addEventListener("click", () => skip("previous"));
   $("mdNext").addEventListener("click", () => skip("next"));
   $("mdSeek").addEventListener("click", (e) => {
@@ -2341,6 +2473,7 @@
     $("xfHotspot").textContent = T(hot ? "xfHotOff" : "xfHotOn");
   }
   window.onTransfer = (e) => {
+    if (e.what === "trafficKey") return void trafficSet(e.key);
     if (e.what === "mapsKey") return window.onMapsKey && window.onMapsKey(e.key);
     xfLog.push(e.what === "received" ? T("xfReceived", e.name, e.folder, fsize(e.size)) : T("xfDeleted", e.name));
     if (e.what === "received") toast(T("xfReceived", e.name, e.folder, fsize(e.size)));
@@ -2499,11 +2632,13 @@
       const list = places(), app = navApp();
       h = `<div class="cs-row"><span>${escapeHtml(T("plApp"))}</span><div class="cs-chips">${ownOn() ? csBtn("navApp", T("mpMk"), app === "mk", 'data-v="mk"') : ""}${csBtn("navApp", T("plGoogle"), app === "google", 'data-v="google"')}${csBtn("navApp", T("plWaze"), app === "waze", 'data-v="waze"')}</div></div>
         <div class="cs-list">${list.length ? list.map((p, i) => `<div class="cs-item"><div><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.addr || `${p.lat}, ${p.lon}`)}</span></div>${i ? csBtn("placeUp", "↑", false, `data-i="${i}"`) : ""}${csBtn("placeDel", T("plDel"), false, `data-i="${i}"`)}</div>`).join("") : `<div class="ob-none">${escapeHtml(T("plNone"))}</div>`}</div>
-        <div class="xf-btns">${csBtn("placeHere", T("plHere"))}${csBtn("placeAddr", T("plAddr"), true)}</div>
+        <div class="xf-btns">${csBtn("placeHere", T("plHere"))}${ownOn() ? csBtn("pickMap", T("mkPickMap"), false, 'data-v="places"') + csBtn("pickFind", T("mkPickFind"), true, 'data-v="places"') : csBtn("placeAddr", T("plAddr"), true)}</div>
+        ${ownOn() ? `<div class="cs-h">${escapeHtml(T("mkButtons"))}</div><div class="cs-list">${["home", "work", "mosque", "fuel"].map((f) => { const q = favs()[f]; return `<div class="cs-item"><div><b>${escapeHtml(T(f))}</b><span>${escapeHtml(q ? q.n || q.addr || `${q.lat}, ${q.lon}` : T(f === "home" || f === "work" ? "mkNotSet" : "mkNearest"))}</span></div>${q ? csBtn("favDel", T("plDel"), false, `data-v="${f}"`) : ""}${csBtn("pickMap", T("mkPickMap"), false, `data-v="${f}"`)}${csBtn("pickFind", T("mkFind"), !q, `data-v="${f}"`)}</div>`; }).join("")}</div>` : ""}
         <p class="ob-hint">${escapeHtml(T("plHint"))}</p>`;
     } else if (csTab === "map") {
       const m = mapState(), mk = store.get("car.mapSrc", "mk") === "mk", mb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.round(n / 1e6) + " MB");
       h = `<div class="cs-row"><span>${escapeHtml(T("mpSrc"))}</span><div class="cs-chips">${csBtn("mapSrc", T("mpMk"), mk, 'data-v="mk"')}${csBtn("mapSrc", T("mpGoogle"), !mk, 'data-v="google"')}</div></div>
+        ${mk ? `<div class="cs-item"><div><b>${escapeHtml(T("trTitle"))}</b><span>${escapeHtml(T(trafficKey() ? "trHave" : "trHow"))}</span></div>${trafficKey() ? csBtn("trafficDel", T("plDel")) : csBtn("trafficKey", T("trEnter"), true)}</div>` : ""}
         <div class="cs-h">${escapeHtml(T("mpAreas"))}</div><p class="ob-hint">${escapeHtml(T("mpHint"))}</p>
         ${m.error ? `<p class="sh-er">${escapeHtml(T(m.error === "space" ? "mpSpace" : "mpErr"))}</p>` : ""}
         <div class="cs-list">${m.packs.length ? m.packs.map((p) => {
@@ -2667,6 +2802,10 @@
     else if (a === "mapGet") { TV.mapGet(b.dataset.v); setTimeout(renderSettings, 200); }
     else if (a === "mapHalt") { TV.mapHalt(); setTimeout(renderSettings, 600); }
     else if (a === "mapDrop") { TV.mapDrop(b.dataset.v); renderSettings(); }
+    else if (a === "pickMap" || a === "pickFind") { closeSettings(); ownPick(b.dataset.v, a === "pickFind"); }
+    else if (a === "favDel") { setFav(b.dataset.v, null); renderSettings(); }
+    else if (a === "trafficKey") trafficAsk();
+    else if (a === "trafficDel") trafficSet("");
     else if (a === "placeDel") { const l = places(); l.splice(+b.dataset.i, 1); store.set("car.places", l); renderSettings(); }
     else if (a === "placeUp") { const l = places(), i = +b.dataset.i; if (i > 0) { [l[i - 1], l[i]] = [l[i], l[i - 1]]; store.set("car.places", l); } renderSettings(); }
     else if (a === "placeHere") {
@@ -2704,7 +2843,7 @@
       if (own.state !== "ready") { setScreen(1); let n = 0; const t = setInterval(() => { if (ownReady()) { clearInterval(t); navTo(p); } else if (!ownOn() || ++n > 40) { clearInterval(t); if (!ownOn()) navTo(p); } }, 300); return; }
       if (p.lat != null) return ownGo(p);
       setScreen(1);
-      return ownFind(p.addr, p.fav);
+      return ownFind(p.addr, { fav: p.fav, name: p.name, addr: p.addr }); // an address typed before: found once, then kept as a place
     }
     if (navApp() === "waze") {
       const uri = p.addr ? `https://waze.com/ul?q=${encodeURIComponent(p.addr)}&navigate=yes` : `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;
@@ -2718,6 +2857,7 @@
   function placesMenu(anchor) {
     const list = places();
     const acts = list.map((p) => [p.name, ICON.mapsPin, () => { closePop(); navTo(p); }]);
+    if (ownOn()) acts.push([T("mkAddPlace"), ICON.pin, () => { closePop(); ownPick("places", true); }]);
     acts.push([T("plEdit"), ICON.rename, () => { closePop(); openSettings("places"); }]);
     showPop(acts, anchor);
   }
@@ -3640,7 +3780,7 @@
   $("langBtn").addEventListener("click", () => {
     lang = lang === "ar" ? "en" : "ar";
     store.set("car.lang", lang); try { TV.speedLimitChanged(); } catch (e) {}
-    installed.forEach((x) => { if (x.mk) x.label = T("obdTitle"); });
+    installed.forEach((x) => { if (x.mk) x.label = T(x.pkg === MK_MAP ? "mpMk" : "obdTitle"); });
     renderGrid(); renderDock();
     applyLang();
     tick();
@@ -3659,6 +3799,7 @@
     if (has("cc-open")) return closeCC();
     if (has("picker-open")) return closePicker();
     if (has("qibla-open")) return closeQibla();
+    if (has("mapfull") && zone !== "prompt" && zone !== "pop") return $("mkPanel").hidden ? mapFull(false) : ownClose();
     if (zone === "prompt" || (!has("drawer-open") && zone !== "pop")) return; // Back on the home page does nothing
     handle("back");
   };

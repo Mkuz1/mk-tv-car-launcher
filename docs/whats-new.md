@@ -1,4 +1,12 @@
-### What's new (2.12.0)
+### What's new (2.13.0)
+
+- Car: **full screen map.** The button on the map opens it over the whole screen, like an app; it's also in Apps as **MK map**. Back or Home closes it.
+- Car: **Home, Work, Mosque, Petrol and Places come from the launcher's own map** (OpenStreetMap). Search or tap a place, save it to the button, and one tap navigates there. No Google.
+- Car: **live traffic** on the map when there's internet (green to red roads), from TomTom with your own free key: MK settings → Map.
+- Car: **next and previous work with more music apps.** Needs **MK Car Helper 1.5.9**. When an app has no next or previous, the launcher says so.
+- Car: better layout on head units with an old system browser.
+
+### 2.12.0
 
 - Car: **the launcher's own map on the second page**, in place of Google's: move, zoom and turn it by hand, day and night colours, it follows the car. No key or account needed. Google Maps stays as a button, and you can switch back in MK settings → Map.
 - Car: **maps without internet.** Download the UAE or all Gulf countries in MK settings → Map (use Wi-Fi). Map, search and routes then work with no internet.

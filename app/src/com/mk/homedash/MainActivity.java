@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
                 js("window.onNotifs && window.onNotifs()");
                 return;
             }
+            if (i.hasExtra("noskip")) { js("window.onNoSkip && window.onNoSkip(" + org.json.JSONObject.quote(String.valueOf(i.getStringExtra("pkg"))) + "," + "next".equals(i.getStringExtra("noskip")) + ")"); return; }
             Bridge.mediaState = Bridge.mediaJson(i);
             if (!started) { missed = true; return; }
             js("window.onMedia && window.onMedia()");

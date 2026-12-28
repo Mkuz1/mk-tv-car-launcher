@@ -332,8 +332,8 @@ final class FileServer {
                 ByteArrayOutputStream b = new ByteArrayOutputStream();
                 copy(r.body, b, r.length);
                 String k = b.toString("UTF-8").trim();
-                if (!k.isEmpty() && !k.matches("[A-Za-z0-9_\\-]{20,80}")) { send(out, 400, "text/plain", "That doesn't look like a Google Maps key".getBytes(), null); return; }
-                listener.onEvent(new JSONObject().put("what", "mapsKey").put("key", k).toString());
+                if (!k.isEmpty() && !k.matches("[A-Za-z0-9_\\-]{20,80}")) { send(out, 400, "text/plain", "That doesn't look like a key".getBytes(), null); return; }
+                listener.onEvent(new JSONObject().put("what", "traffic".equals(r.query.get("for")) ? "trafficKey" : "mapsKey").put("key", k).toString());
                 json(out, "{}");
                 return;
             }

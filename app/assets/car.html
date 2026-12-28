@@ -87,7 +87,8 @@
           <div class="dv-car"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="rgba(26,115,232,.22)"/><path d="M24 8l12 30-12-7-12 7z" fill="#1A73E8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
           <!-- The launcher's own map (car/assets/map), in place of Google's -->
           <div id="mkmap"></div>
-          <div class="mk-osm">© OpenStreetMap</div>
+          <div class="mk-osm" id="mkOsm">© OpenStreetMap</div>
+          <div class="mk-clock" id="mkClock"></div>
           <button class="dv-tap" id="dvTap" aria-label="Open Google Maps"></button>
           <!-- In-widget navigation (Google Maps API): the next turn, and how far / how long -->
           <div class="nv-top" id="nvTop" hidden><div class="nv-icon" id="nvIcon"></div><div class="nv-dist" id="nvDist"></div><div class="nv-text" id="nvText"></div><div class="nv-then" id="nvThen"></div></div>
@@ -97,6 +98,8 @@
           <button class="dv-trip" id="dvTrip" hidden aria-label="Trip"></button>
           <button class="dv-round" id="dvCenter" aria-label="Recenter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
           <div class="mk-tools" id="mkTools">
+            <button data-mk="full" id="mkFull" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="i-open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i-close" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+            <button data-mk="traffic" id="mkTraffic" aria-label="Traffic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="7.2" r="1.7" fill="#FF453A" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="#FFB020" stroke="none"/><circle cx="12" cy="16.8" r="1.7" fill="#32D158" stroke="none"/></svg></button>
             <button data-mk="north" id="mkNorth" aria-label="North up"><svg viewBox="0 0 24 24"><path d="M12 2l4.5 10h-9z" fill="#FF453A"/><path d="M12 22l-4.5-10h9z" fill="currentColor"/></svg></button>
             <button data-mk="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             <button data-mk="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>

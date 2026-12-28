@@ -102,6 +102,10 @@
     <input id="mkey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
     <div class="cs-row"><button id="mkeySave">Save to car</button><button id="mkeyClear" class="ghost">Remove</button></div>
     <div class="cs-note" id="mkeyNote">Make one at console.cloud.google.com: enable "Maps JavaScript API" and "Directions API", then Credentials → Create API key.</div>
+    <label for="tkey" style="margin-top:18px">TomTom key (live traffic on the MK map)</label>
+    <input id="tkey" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="cs-row"><button id="tkeySave">Save to car</button><button id="tkeyClear" class="ghost">Remove</button></div>
+    <div class="cs-note" id="tkeyNote">Free at developer.tomtom.com: make an account, then copy the key from your dashboard.</div>
   </details>
   <div class="jobs" id="jobs"></div>
   <div class="bar glass">
@@ -234,6 +238,15 @@
   addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dragging"); });
   addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dragging"); });
   addEventListener("drop", (e) => { e.preventDefault(); document.body.classList.remove("dragging"); upload([...e.dataTransfer.files]); });
+  async function saveTraffic(k) {
+    try {
+      const r = await fetch("/api/mapskey?" + q({ for: "traffic" }), { method: "POST", body: k, headers: { "X-Key": key } });
+      if (!r.ok) throw new Error(await r.text());
+      $("tkeyNote").textContent = k ? "Sent: the car is checking it now." : "Removed.";
+    } catch (e) { $("tkeyNote").textContent = e.message; }
+  }
+  $("tkeySave").addEventListener("click", () => saveTraffic($("tkey").value.trim()));
+  $("tkeyClear").addEventListener("click", () => { $("tkey").value = ""; saveTraffic(""); });
   async function saveKey(k) {
     try {
       const r = await fetch("/api/mapskey?" + q({}), { method: "POST", body: k, headers: { "X-Key": key } });
