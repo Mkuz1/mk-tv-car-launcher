@@ -383,11 +383,8 @@ public class Bridge {
     @JavascriptInterface
     public String remoteState() { return Remote.state(context); }
 
-    /** Turns it on with this control password, or changes it. */
     @JavascriptInterface
-    public void remoteStart(String pass) {
-        if (pass != null && TripShare.plain(pass).length() >= 8) Remote.on(context, pass);
-    }
+    public void remoteStart() { Remote.on(context); }
 
     @JavascriptInterface
     public void remoteStop() { Remote.off(context); }
@@ -401,7 +398,7 @@ public class Bridge {
 
     /** now: even if it was sent a moment ago. */
     @JavascriptInterface
-    public void shareSync(boolean now) { TripShare.tick(context, now, shareDone()); }
+    public void shareSync(boolean now) { if (now) Remote.changed(); TripShare.tick(context, now, shareDone()); }
 
     /** {trip start: encoded way} of a month ("2026-12"), with the trip in progress. */
     @JavascriptInterface

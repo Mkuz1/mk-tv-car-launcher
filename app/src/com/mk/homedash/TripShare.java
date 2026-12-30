@@ -112,7 +112,6 @@ final class TripShare {
                     SharedPreferences p = prefs(ctx);
                     boolean on = p.contains("enc");
                     byte[] secret = on ? un64(p.getString("secret", "")) : random(16);
-                    if (on && Remote.isControl(ctx, pass, secret)) { error = "same"; busy = false; if (done != null) done.run(); return; }
                     byte[] enc = key(pass, secret);
                     SharedPreferences.Editor e = p.edit().putString("secret", b64(secret)).putString("enc", b64(enc)).remove("sent");
                     for (String m : sentMonths(p)) e.putString("m." + m, ""); // everything again, with the new password
@@ -153,7 +152,8 @@ final class TripShare {
     /** Called often (with GPS fixes and from the page); sends when something changed, at most every 10 minutes unless now. */
     static void tick(final Context c, boolean now, final Runnable done) {
         long t = android.os.SystemClock.elapsedRealtime();
-        if (busy || (!now && t < nextAt)) return;
+        if (busy) { if (now) again = true; return; }
+        if (!now && t < nextAt) return;
         nextAt = t + EVERY_MS;
         final Context ctx = c.getApplicationContext();
         final SharedPreferences p = prefs(ctx);
@@ -167,10 +167,12 @@ final class TripShare {
                 } catch (Exception e) { error = "failed"; Log.w("HomeDash", "trips online: " + e); }
                 if (!error.isEmpty()) nextAt = android.os.SystemClock.elapsedRealtime() + RETRY_MS;
                 busy = false;
+                if (again) { again = false; nextAt = 0; tick(ctx, true, done); }
                 if (done != null) done.run();
             }
         });
     }
+    private static volatile boolean again = false; // something changed while it was sending
 
     private static Object pref(SharedPreferences h, String k, Object none) {
         try {

@@ -22,23 +22,19 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
 import javax.crypto.Cipher;
-import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * Car: "Control from my phone", an extra of "Trips on my phone" (TripShare). Off until the driver turns it
- * on and chooses a second password. While the car is on it leaves its state at the website (where it is,
- * car health, places and settings; locked with the trips password) and takes the phone's commands, which
- * are locked with the control password: only someone who knows it can make one, each works once, and it
- * must be for this car. The website can read neither.
+ * Car: "Control from my phone", an extra of "Trips on my phone" (TripShare), off until the driver turns it
+ * on. The trips password does both (Mohamad's choice). While the car is on it leaves its state at the
+ * website (where it is, car health, places and settings) and takes the phone's commands. Both are locked
+ * with keys from that password: each command works once, and must be for this car. The website can read neither.
  *
  * Music and volume are done here. The rest waits for the page (window.onRemote, remoteQueue, remoteDone),
  * which asks the driver or waits for the car to stop.
  *
- * Prefs ("remote", not readable by the page): on, cmd (key), ctl (hash of the proof the website checks),
- * queue, log, seen, loc, obd, gone.
+ * Prefs ("remote", not readable by the page): on, queue, log, seen, loc, obd, gone.
  */
 final class Remote {
 
@@ -69,19 +65,9 @@ final class Remote {
     }
     private static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x & 0xff)); return s.toString(); }
 
-    /** The control password's key; from it come the key for commands and the proof for the website. */
-    static byte[] key(String pass, byte[] secret) throws Exception {
-        return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                .generateSecret(new PBEKeySpec(TripShare.plain(pass).toCharArray(), join("mk-car-key", secret), TripShare.ROUNDS, 256)).getEncoded();
-    }
+    /** The key for commands and the proof for the website, both from the trips password's key (TripShare "enc"). */
     static byte[] commandKey(byte[] key) throws Exception { return sha(join("mk-car-cmd", key)); }
     static String proof(byte[] key) throws Exception { return TripShare.b64(sha(join("mk-car-auth", key))); }
-
-    /** Is this the control password? The two must differ: the one that shows trips mustn't control the car. */
-    static boolean isControl(Context c, String pass, byte[] secret) throws Exception {
-        SharedPreferences p = prefs(c);
-        return p.getBoolean("on", false) && TripShare.b64(commandKey(key(pass, secret))).equals(p.getString("cmd", ""));
-    }
 
     /** From MainActivity, once the launcher is up; and after turning it on. */
     static synchronized void start(Context c) {
@@ -108,7 +94,7 @@ final class Remote {
         new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Page p = page; if (p != null) p.remoteState(); } });
     }
 
-    /** {on, can: trips are on, busy, error: "" | same | offline | setup | refused | failed, at: last contact, log}. */
+    /** {on, can: trips are on, busy, error: "" | offline | setup | refused | failed, at: last contact, log}. */
     static String state(Context ctx) {
         try {
             SharedPreferences p = prefs(ctx);
@@ -117,29 +103,13 @@ final class Remote {
         } catch (Exception e) { return "{}"; }
     }
 
-    /** Turns it on, or changes the control password. */
-    static void on(Context c, final String pass) {
+    static void on(Context c) {
         final Context ctx = c.getApplicationContext();
+        if (!trips(ctx).contains("enc")) return;
         busy = true; error = "";
-        run(ctx, new Runnable() {
-            @Override public void run() {
-                try {
-                    SharedPreferences t = trips(ctx);
-                    if (t.contains("enc")) {
-                        byte[] secret = un64(t.getString("secret", ""));
-                        if (TripShare.b64(TripShare.key(pass, secret)).equals(t.getString("enc", ""))) error = "same";
-                        else {
-                            byte[] k = key(pass, secret);
-                            prefs(ctx).edit().putBoolean("on", true).putString("cmd", TripShare.b64(commandKey(k))).putString("ctl", hex(sha(proof(k).getBytes("UTF-8")))).remove("queue").commit();
-                            force = true;
-                            sync(ctx);
-                        }
-                    }
-                } catch (Exception e) { error = "failed"; Log.w("HomeDash", "remote: " + e); }
-                busy = false;
-                tell();
-            }
-        });
+        prefs(ctx).edit().putBoolean("on", true).remove("queue").commit();
+        force = true;
+        run(ctx, new Runnable() { @Override public void run() { tick(ctx); busy = false; tell(); } });
     }
 
     /** Turns it off and removes what the website has (later, if there's no internet now). Also when trips are turned off. */
@@ -188,7 +158,7 @@ final class Remote {
 
     private static JSONObject collect(Context ctx) throws Exception {
         SharedPreferences h = ctx.getSharedPreferences("home", Context.MODE_PRIVATE), p = prefs(ctx);
-        JSONObject o = new JSONObject().put("v", 1).put("lang", pref(h, "car.lang", "en"));
+        JSONObject o = new JSONObject().put("v", 1).put("one", true).put("lang", pref(h, "car.lang", "en"));
         // Where it is now, or where it was last: also right after the car is switched on in a garage.
         if (CarLocation.fixAt > 0 && (CarLocation.lat != 0 || CarLocation.lon != 0)) {
             JSONObject l = new JSONObject().put("lat", Math.round(CarLocation.lat * 1e5) / 1e5).put("lon", Math.round(CarLocation.lon * 1e5) / 1e5)
@@ -252,7 +222,7 @@ final class Remote {
         byte[] body = send ? TripShare.seal(un64(t.getString("enc", "")), id, o.put("at", System.currentTimeMillis()).toString().getBytes("UTF-8")) : new byte[0];
         force = false;
         String done = p.getString("done", "");
-        Answer a = http("POST", id, token, p.getString("ctl", ""), done, body);
+        Answer a = http("POST", id, token, hex(sha(proof(un64(t.getString("enc", ""))).getBytes("UTF-8"))), done, body);
         String was = error;
         error = a.code == 200 ? "" : a.code == 0 ? "offline" : a.code == 503 ? "setup" : a.code == 403 ? "refused" : "failed";
         if (a.code != 200) { force = f || send || a.code == 409; if (!error.equals(was)) tell(); return; }
@@ -286,7 +256,7 @@ final class Remote {
         try {
             byte[] b = Base64.decode(x.optString("b"), Base64.DEFAULT);
             Cipher g = Cipher.getInstance("AES/GCM/NoPadding");
-            g.init(Cipher.DECRYPT_MODE, new SecretKeySpec(un64(p.getString("cmd", "")), "AES"), new GCMParameterSpec(128, b, 1, 12));
+            g.init(Cipher.DECRYPT_MODE, new SecretKeySpec(commandKey(un64(trips(ctx).getString("enc", ""))), "AES"), new GCMParameterSpec(128, b, 1, 12));
             g.updateAAD((id + ":" + n).getBytes("UTF-8"));
             c = new JSONObject(new String(g.doFinal(b, 13, b.length - 13), "UTF-8"));
         } catch (Exception e) { log(ctx, n, "?", "refused", ""); return false; }
