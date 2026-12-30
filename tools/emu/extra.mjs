@@ -42,7 +42,7 @@ await sleep(25000);
 // Live behind the first page: loaded before it's opened, follows the car, nothing to load on the way there.
 const map = async () => JSON.parse(await ev(`JSON.stringify((() => { const m = window.__api && __api.map; if (!m) return {}; const c = m.getCenter(), t = Object.values(m.style.sourceCaches.omt._tiles); return { lat: c.lat, lon: c.lng, styles: __styles, period: localStorage.getItem("car.period") || (window.TV && TV.getPref ? TV.getPref("car.period") : ""), clock: new Date().toString().slice(16, 33), log: window.__why || [], tiles: t.length, ready: t.filter((x) => x.state === "loaded").length, drawn: m.queryRenderedFeatures().length }; })())`));
 const fix = async (lat, lon, knots = 0) => { for (let i = 0; i < 5; i++) { sh(`adb emu geo fix ${lon + i * 1e-6} ${lat} 10 8 ${knots}`); await sleep(900); } };
-let m = await map(); check("map ready behind the first page", m.ready > 0 && !(await ev(`document.body.classList.contains("drive")`)), JSON.stringify(m)); const styles = m.styles;
+let m = await map(); check("map ready behind the first page", m.ready > 0 && !(await ev(`document.body.classList.contains("drive")`)), JSON.stringify(m)); let styles = m.styles, period = m.period;
 await fix(25.2300, 55.3000); await sleep(7000); m = await map(); check("follows the car there", Math.abs(m.lat - 25.23) < 0.002 && Math.abs(m.lon - 55.3) < 0.002 && m.ready === m.tiles && m.drawn > 50, JSON.stringify(m));
 await click('#screenDots [data-s="1"]'); await sleep(300); m = await map(); check("nothing to load when opened", m.ready === m.tiles && m.drawn > 50 && m.styles === styles, JSON.stringify(m)); shot("m-open");
 // Another app in front while the car goes on; Android asks for memory meanwhile. Android 10+ gives no
@@ -54,6 +54,7 @@ for (const [lat, lon] of [[25.26, 55.33], [25.2, 55.26], [25.1, 55.18]]) {
   const there = () => Math.abs(m.lat - lat) < 0.002 && m.tiles && m.ready === m.tiles && m.drawn > 50;
   m = await map(); if (old) check("moved on behind the other app", there(), JSON.stringify(m));
   front(); const t0 = Date.now(); let took = -1; while (Date.now() - t0 < 12000) { m = await map(); if (there()) { took = Date.now() - t0; break; } await sleep(150); }
+  if (m.period !== period && m.styles === styles + 1) { console.log("note: day/night colours changed", period, m.period); styles = m.styles; period = m.period; }
   check("still the same map after another app", await ev("window.__mark") === 1 && m.styles === styles, JSON.stringify(m)); check("drawn when back", took >= 0 && (!old || took < 1500), took + " ms"); await sleep(2500);
 }
 await fix(25.26, 55.33); await click('#screenDots [data-s="1"]'); await sleep(700); shot("m-back");
