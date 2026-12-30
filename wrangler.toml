@@ -7,3 +7,9 @@ compatibility_date = "2026-11-26"
 [[kv_namespaces]]
 binding = "TRIPS"
 id = "6515655720244cb38dc3e3722b7c142b"
+
+# "Control from my phone": functions/api/car/[id].js, tables in tools/cloud/car.sql.
+[[d1_databases]]
+binding = "CAR"
+database_name = "mk-launcher-car"
+database_id = "98edbe84-e5be-4f88-bde7-73fff9161d74"

@@ -1,6 +1,6 @@
 # MK TV & Car Launcher (MK Launcher): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-28._
+_Source of truth for this app's claude.ai chat. As of 2026-12-30._
 
 Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Android TV, a touch home screen with azkar and prayer times for Android car head units, and a phone launcher with swipeable pages, widgets and folders.
 
@@ -8,7 +8,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 | | |
 |---|---|
-| Version | **2.13.2** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.10** |
+| Version | **2.14.0** (car/TV app, `app/AndroidManifest.xml`); phone launcher 1.9.x; MK Car Helper **1.5.10** |
 | Platforms | Google TV / Android TV 9+, Android car head units 8+, Android phones 8+ |
 | Downloads | GitHub releases in this repo (`v2.9.7`, 2026-11-11): TV, car and phone APKs + Play bundles zip |
 | Website | **https://mklnchr.pages.dev** (`site/`, auto-deploys via `pages.yml` to Pages project `mklnchr`) |
@@ -20,6 +20,7 @@ Big-tile TV home screen and Islamic dashboard screensaver for Google TV / Androi
 
 ## Recent changes
 
+- 2026-12-30: **2.14.0: Control from my phone** (Mohamad asked for all seven proposed features and the extra protection). A "My car" tab on `mklnchr.pages.dev/trips` (`site/carlink.js`): send a destination (Photon search, coordinates or a long maps link), where the car is, car health with the `obdinfo.js` explanations, Home/Work/places/speed warning/fuel price/papers/next service, a message, music and volume (at most 70%), launcher report and update, list of commands. Car side `Remote.java`: off until turned on in MK settings, Trips on my phone, with a second password; polls every 15 s while the car is on; log of commands. Destinations always ask Go / Not now; messages, settings and updates wait until below 10 km/h. Server `functions/api/car/[id].js` with D1 database `mk-launcher-car` (binding `CAR`, tables in `tools/cloud/car.sql`): encrypted blocks only, 10 wrong passwords lock it for 15 minutes, each command works once and expires. Can't lock doors or start the engine. Not yet tried on the real car.
 - 2026-12-30: **Trips storage switched on** (Mohamad asked for it, set up from their Mac mini): Cloudflare KV namespace `mk-launcher-trips`, bound as `TRIPS` in the new `wrangler.toml`, which is now the source of the Pages project's settings (dashboard bindings are ignored). Mohamad confirmed the 2.13.2 search button works.
 - 2026-12-28: **2.13.2: search button in the map's side column** (Mohamad asked for one; the bar with Search is hidden during navigation). Mohamad confirmed on the car: split screen and navigation work well with 2.13.1 + helper 1.5.10. Their report shows both apps closed by Android once, about 6 to 10 s after the screen comes on, with about 3 GB free; back at once, no safe mode.
 - 2026-12-28: **2.13.1 + MK Car Helper 1.5.10: map stays live, map buttons work while driving** (Mohamad: navigation and TomTom traffic work on the car; the buttons were blocked while driving and the map loaded again on every change of screen). The driving lock no longer covers the map, its search or saved places. The own map starts 7 s after the launcher and follows the car behind the first page; only missing squares are asked for again; while other apps are in front `OwnMap.warm` keeps the squares around the car stored, and the sleeping page wakes for 4 s every 700 m (`wakeMap`) so the map and route move on with the car. Android 8+ gives the launcher only a few positions an hour while it isn't on screen, so the helper (notification listener, not limited) passes them on (`Fixes.java`; needs its Location permission; works on Android 8 and 9, the car's version; from Android 10 no position is given behind other apps and the map catches up on return); trips and the speed warning gain from it too, and the page is given back only at the last memory call (`TRIM_MEMORY_COMPLETE`) and never during navigation. With traffic on, routes come from TomTom's Routing API (same key; `ownLive` in car.js, `raw.tt` in mknav.js), refreshed every 3 minutes; OSRM or the downloaded roads when it fails. Built from the documented format; not yet seen with a real key.

@@ -112,6 +112,7 @@
     const key = (i.tag || "") + l.join();
     if (!manual && store.get("dismissed", "") === key) return;
     manual = false;
+    if (auto) { auto = false; return start(); }
     show(T("title"), l, [[T("later"), () => { store.set("dismissed", key); hide(); }], [T("update"), start, true]]);
   };
   function start() {
@@ -191,7 +192,9 @@
   };
   wrapBack();
 
-  function check(isManual) {
+  let auto = false; // asked for from the phone: the download starts by itself
+  function check(isManual, start) {
+    auto = !!start;
     manual = !!isManual;
     if (manual) show(T("checking"), [], [[T("close"), hide]]);
     try { TV.checkUpdate(); } catch (e) {}
@@ -202,5 +205,5 @@
   const prevResume = window.onTvResume;
   window.onTvResume = function () { if (prevResume) prevResume.apply(this, arguments); setTimeout(daily, 3000); wrapBack(); };
 
-  window.MKUpdate = { check: () => check(true), version: me.version };
+  window.MKUpdate = { check: () => check(true), start: () => check(true, true), version: me.version };
 })();

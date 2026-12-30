@@ -8,7 +8,7 @@ name: Deploy website
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'functions/**', 'app/assets/dtc.js', 'app/assets/fueltrips.js', 'app/assets/routemap.js', 'wrangler.toml', '.github/workflows/pages.yml']
+    paths: ['site/**', 'functions/**', 'app/assets/dtc.js', 'app/assets/obdinfo.js', 'app/assets/fueltrips.js', 'app/assets/routemap.js', 'wrangler.toml', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 concurrency:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Files the pages share with the app (fault code names, fuel sums, route drawing)
-        run: cp app/assets/dtc.js app/assets/fueltrips.js app/assets/routemap.js site/
+        run: cp app/assets/dtc.js app/assets/obdinfo.js app/assets/fueltrips.js app/assets/routemap.js site/
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
