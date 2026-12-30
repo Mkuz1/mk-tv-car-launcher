@@ -288,10 +288,10 @@ public class Bridge {
 
     /** Safe mode has run for a while without trouble. */
     @JavascriptInterface
-    public void leaveSafe() { Crash.leaveSafe(context); }
+    public void leaveSafe() { Crash.leaveSafe(context); if (car) Remote.start(context); }
 
     /** The screen's own apps that may close other apps (its maker's cleaner is one of them), by package name. */
-    private String closers() {
+    private static String closers(Context context) {
         StringBuilder b = new StringBuilder();
         try {
             int n = 0;
@@ -310,16 +310,18 @@ public class Bridge {
 
     /** What a photo of About should show: versions, the split service, memory, and the last starts. */
     @JavascriptInterface
-    public String deviceReport() {
-        StringBuilder b = new StringBuilder("Launcher " + versionOf(context.getPackageName()) + "   Helper " + versionOf(SplitReceiver.PACKAGE)
-                + "   Split service " + (splitHelperOn() ? "on" : "OFF") + "   Cards " + (PrayerAlert.cardWay == 1 ? "service" : PrayerAlert.cardWay == 2 ? "overlay" : PrayerAlert.cardWay == 0 ? "NOTIFICATION" : "?") + "   Android " + android.os.Build.VERSION.RELEASE);
+    public String deviceReport() { return report(context); }
+
+    static String report(Context context) {
+        StringBuilder b = new StringBuilder("Launcher " + versionOf(context, context.getPackageName()) + "   Helper " + versionOf(context, SplitReceiver.PACKAGE)
+                + "   Split service " + (splitHelperOn(context) ? "on" : "OFF") + "   Cards " + (PrayerAlert.cardWay == 1 ? "service" : PrayerAlert.cardWay == 2 ? "overlay" : PrayerAlert.cardWay == 0 ? "NOTIFICATION" : "?") + "   Android " + android.os.Build.VERSION.RELEASE);
         b.append('\n').append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append("   ").append(android.os.Build.DISPLAY).append("   WebView ").append(webViewVersion())
                 .append('\n').append(Crash.memory(context)).append(Crash.starts(context));
-        String c = car ? closers() : "";
+        String c = "tv".equals(flavor(context)) ? "" : closers(context);
         return c.isEmpty() ? b.toString() : b.append("\nCan close apps: ").append(c).toString();
     }
 
-    private String versionOf(String pkg) {
+    private static String versionOf(Context context, String pkg) {
         try { return context.getPackageManager().getPackageInfo(pkg, 0).versionName; } catch (Exception e) { return "not installed"; }
     }
 
@@ -375,6 +377,27 @@ public class Bridge {
     public void shareStart(String pass) {
         if (pass != null && TripShare.plain(pass).length() >= 6) TripShare.start(context, pass, shareDone());
     }
+
+    /* ---------- Control from my phone (Remote) ---------- */
+
+    @JavascriptInterface
+    public String remoteState() { return Remote.state(context); }
+
+    /** Turns it on with this control password, or changes it. */
+    @JavascriptInterface
+    public void remoteStart(String pass) {
+        if (pass != null && TripShare.plain(pass).length() >= 8) Remote.on(context, pass);
+    }
+
+    @JavascriptInterface
+    public void remoteStop() { Remote.off(context); }
+
+    /** The phone's commands that wait for the page: [{n, k: dest | msg | set | update, ...}]. */
+    @JavascriptInterface
+    public String remoteQueue() { return Remote.queue(context); }
+
+    @JavascriptInterface
+    public void remoteDone(String n, String st) { Remote.done(context, n, "done".equals(st) || "no".equals(st) || "late".equals(st) ? st : "refused"); }
 
     /** now: even if it was sent a moment ago. */
     @JavascriptInterface
@@ -547,7 +570,9 @@ public class Bridge {
      * helper when it may see the player; else the media keys, which Android hands to the app playing.
      */
     @JavascriptInterface
-    public void mediaCommand(String cmd, double value) {
+    public void mediaCommand(String cmd, double value) { media(context, cmd, value); }
+
+    static void media(Context context, String cmd, double value) {
         // Helpers before 1.5.9 lose "next" (taken for a notification command): the media key instead.
         if (helperVersion(context) >= ("next".equals(cmd) ? 17 : 2)) {
             context.sendBroadcast(new Intent(SplitReceiver.MEDIA).setClassName(SplitReceiver.PACKAGE, SplitReceiver.class.getName()).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)

@@ -1,4 +1,10 @@
-### What's new (2.13.2)
+### What's new (2.14.0)
+
+- Car: **control the launcher from your phone.** On your trips page, open **My car**: send a destination or a message, see where the car is parked with walking directions, its battery, fuel and fault codes explained, change Home, Work, places, speed warning, fuel price, Mulkiah and service, and music and volume, or start an update.
+- Car: it is **off until you turn it on** (MK settings, Trips on my phone) and needs its **own control password**. Destinations ask you first; messages and settings wait until the car stops; the last commands are listed on the car's screen.
+- The car must be on with internet. What you send while it is off waits for the next drive. Doors and engine can't be controlled.
+
+### 2.13.2
 
 - Car: **a search button on the map that is always there**, also in full screen and while navigating.
 

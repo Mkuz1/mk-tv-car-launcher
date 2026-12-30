@@ -370,6 +370,23 @@
 
   window.OBD_INFO = {
     SEV, RANK,
+    // What the driver should know: warnings from the readings, then the fault codes; the worst first.
+    issues(obd, lang) {
+      const OI = this, v = obd.values || {}, out = [];
+      const running = (v.rpm || 0) > 400, batt = v.battery != null ? v.battery : v.ecuVolt;
+      const live = (key, val) => out.push({ id: "live:" + key, live: true, ...OI.live(key, val, lang) });
+      if (v.coolant >= ((obd.cfg || {}).coolantMax || 110)) live("coolant", Math.round(v.coolant)); else if (v.coolant >= 103) live("coolantWarm", Math.round(v.coolant));
+      if (v.oil >= 130) live("oil", Math.round(v.oil));
+      if (batt > 5 && running && batt < 12.8) live("charging", batt.toFixed(1));
+      if (batt > 5 && !(v.rpm > 0) && batt < 11.9) live("battery", batt.toFixed(1));
+      if (v.fuel > 0 && v.fuel <= ((obd.cfg || {}).fuelMin || 10)) live("fuel", Math.round(v.fuel));
+      for (const c of obd.codes || []) {
+        const d = window.dtcText ? window.dtcText(c.code, lang) : { text: "" };
+        out.push({ id: "code:" + c.code, code: c.code, pending: c.kind === "pending", permanent: c.kind === "permanent", title: d.text || c.code, ...OI.code(c.code, lang) });
+      }
+      if (obd.mil && !(obd.codes || []).length) live("milOnly", "");
+      return out.sort((a, b) => RANK[a.sev] - RANK[b.sev] || (a.pending ? 1 : 0) - (b.pending ? 1 : 0));
+    },
     code(code, lang) {
       const g = G.find((x) => x.m.test(code)) || GENERIC;
       const i = lang === "ar" ? g.ar : g.en;

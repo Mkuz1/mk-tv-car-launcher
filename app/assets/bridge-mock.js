@@ -114,6 +114,10 @@
     // Trips on my phone: ?share=1 on, ?share=err storage not set up. Cards: ?card=0 not allowed.
     shareState: () => JSON.stringify(window.__share || (window.__share = /share=/.test(location.search) ? { on: true, busy: false, at: /share=err/.test(location.search) ? 0 : Date.now() - 6 * 60000, error: /share=err/.test(location.search) ? "setup" : "", url: "https://mklnchr.pages.dev/trips#AAECAwQFBgcICQoLDA0ODw" } : { on: false })),
     shareStart: () => { window.__share = { on: true, busy: true, at: 0, url: "https://mklnchr.pages.dev/trips#AAECAwQFBgcICQoLDA0ODw" }; setTimeout(() => { Object.assign(window.__share, { busy: false, at: Date.now() }); window.onShare(); }, 900); },
+    // Control from my phone: ?remote=1 on; __cmds: the commands waiting.
+    remoteState: () => JSON.stringify(window.__remote || (window.__remote = { on: /remote=1/.test(location.search), can: true, busy: false, error: "", at: Date.now() - 20000, log: [{ n: "1", k: "dest", d: "Dubai Mall", st: "done", at: Date.now() - 9e5 }, { n: "2", k: "msg", d: "Buy milk", st: "waiting", at: Date.now() - 2e5 }, { n: "3", k: "set.limit", d: "120 km/h", st: "refused", at: Date.now() - 8e6 }] })),
+    remoteStart: () => { window.__remote = { on: true, can: true, busy: false, error: "", at: Date.now(), log: [] }; window.onRemoteState(); }, remoteStop: () => { window.__remote = { on: false, log: [] }; },
+    remoteQueue: () => JSON.stringify(window.__cmds || []), remoteDone: (n, s) => { console.log("remote", n, s); (window.__done = window.__done || {})[n] = s; window.__cmds = (window.__cmds || []).filter((c) => c.n !== n); },
     shareSync: () => {}, shareStop: () => { window.__share = { on: false }; window.onShare(); },
     cardWay: () => (/card=0/.test(location.search) ? 0 : 1), checkCard: () => {}, allowCard: () => console.log("allow card"),
     routes: () => JSON.stringify(window.__routes || {}), deleteRoute: (s) => console.log("delete route", s),

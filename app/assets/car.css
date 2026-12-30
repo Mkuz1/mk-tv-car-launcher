@@ -1178,3 +1178,11 @@ body.mkmap #nvApp { display: none; }
 .nv-eta small i { font-style: normal; font-weight: 700; color: #7ddf9a; }
 .nv-eta small i.slow { color: #ffc44d; }
 .nv-eta small i.bad { color: #ff8a80; }
+/* A destination or a message from the phone. */
+#rmcard { background: #1c2027; color: #fff; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 90; width: 640px; max-width: 90vw; padding: 32px 36px; border-radius: 32px; text-align: center; }
+#rmcard[hidden] { display: none; }
+#rmcard .rm-t { font-size: 20px; font-weight: 600; color: var(--ink-2); }
+#rmcard .rm-x { margin: 12px 0 26px; font-size: 34px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
+#rmcard .xf-btns { justify-content: center; } #rmcard .pk-btn { min-width: 200px; height: 72px; font-size: 24px; }
+body.rtl #rmcard { font-family: "Amiri", serif; }
+.rm-log .cs-item { padding: 10px 18px; }

@@ -117,6 +117,7 @@ public class MainActivity extends Activity {
             location = new CarLocation(this);
             location.start();
         }
+        if (car) { Remote.page = remote; if (!Crash.safe) Remote.start(this); }
         if (car) Bridge.finishSplit(this); // closed while a pair was opening: open it again
     }
 
@@ -145,11 +146,22 @@ public class MainActivity extends Activity {
     } };
 
     /** Car, other apps on screen: the sleeping page's map moves on to where the car is now, in a few seconds; then it sleeps again. */
-    void wakeMap() {
+    void wakeMap() { wake("window.onTvLive && window.onTvLive()"); }
+
+    // Commands from the phone: to the page, awake for a moment if other apps are in front.
+    private final Remote.Page remote = new Remote.Page() {
+        @Override public void remoteNews(boolean fresh) {
+            String s = "window.onRemote && window.onRemote(" + fresh + ")";
+            if (started) js(s); else wake(s);
+        }
+        @Override public void remoteState() { if (started) js("window.onRemoteState && window.onRemoteState()"); }
+    };
+
+    private void wake(String code) {
         if (started || web == null) return;
         web.onResume();
         web.resumeTimers();
-        js("window.onTvLive && window.onTvLive()");
+        js(code);
         web.removeCallbacks(sleepAgain);
         web.postDelayed(sleepAgain, 4000);
     }
@@ -440,6 +452,7 @@ public class MainActivity extends Activity {
         unregisterReceiver(packages);
         if (car) unregisterReceiver(media);
         if (location != null) location.stop();
+        if (Remote.page == remote) Remote.page = null;
         if (car) FileServer.stop();
         super.onDestroy();
     }

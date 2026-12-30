@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var app = document.getElementById("app"), F = window.FuelTrips, enc = new TextEncoder();
-  var secret = null, key = null, D = null, trips = [], months = [], month = "", open = 0, routes = {}, lang = /^ar/.test(navigator.language || "") ? "ar" : "en", err = "", busy = false, shown = 60;
+  var secret = null, key = null, D = null, trips = [], months = [], month = "", open = 0, tab = "trips", routes = {}, lang = /^ar/.test(navigator.language || "") ? "ar" : "en", err = "", busy = false, shown = 60;
   try { lang = localStorage.getItem("trips.lang") || lang; } catch (e) { /* private mode */ }
   var S = {
     title: ["My trips", "رحلاتي"], other: ["العربية", "English"], pass: ["Your password", "كلمة المرور"], unlock: ["Open", "فتح"], stay: ["Stay signed in on this phone", "ابق مسجلًا على هذا الهاتف"], opening: ["Opening…", "جارٍ الفتح…"],
@@ -16,7 +16,7 @@
     list: ["Trips", "الرحلات"], noTrips: ["No trips this month", "لا توجد رحلات هذا الشهر"], all: ["Month by month", "شهرًا بشهر"], now: ["Now", "الآن"], more: ["Show more", "عرض المزيد"],
     time: ["Duration", "المدة"], moving: ["Moving", "أثناء الحركة"], avg: ["Average speed", "متوسط السرعة"], max: ["Top speed", "أقصى سرعة"], use: ["Fuel use", "الاستهلاك"], idle: ["Fuel used standing", "وقود أثناء التوقف"], accel: ["Hard accelerations", "تسارع قوي"], brake: ["Hard braking", "فرملة قوية"], from: ["Counted by", "المصدر"], gps: ["GPS", "GPS"], car: ["The car (OBD)", "السيارة (OBD)"],
     noRoute: ["No route was recorded for this trip.", "لم يُسجّل مسار لهذه الرحلة."], drawing: ["Drawing the route…", "جارٍ رسم المسار…"], save: ["Save picture", "حفظ الصورة"], noMap: ["The map couldn't be loaded, so only the route is shown.", "تعذر تحميل الخريطة، لذلك يظهر المسار فقط."],
-    osm: ["Map pictures come from OpenStreetMap, which can see the area on the map but not your trips.", "صور الخريطة من OpenStreetMap، ويمكنها معرفة المنطقة المعروضة وليس رحلاتك."], min: ["min", "د"], h: ["h", "س"]
+    osm: ["Map pictures come from OpenStreetMap, which can see the area on the map but not your trips.", "صور الخريطة من OpenStreetMap، ويمكنها معرفة المنطقة المعروضة وليس رحلاتك."], tCar: ["My car", "سيارتي"], min: ["min", "د"], h: ["h", "س"]
   };
   function t(k) { return S[k][lang === "ar" ? 1 : 0]; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; for (var i = 3; i < arguments.length; i++) if (arguments[i]) e.appendChild(arguments[i]); return e; }
@@ -85,9 +85,13 @@
     app.appendChild(head());
     if (!secret) { app.appendChild(el("div", "card", null, el("p", "", t("noLink")))); return; }
     if (!D) { lock(); return; }
-    book();
+    var tabs = el("nav", "tabs");
+    [["trips", "list"], ["car", "tCar"]].forEach(function (x) { var b = btn(t(x[1]), function () { tab = x[0]; render(); window.scrollTo(0, 0); }); if (tab === x[0]) b.setAttribute("aria-current", "page"); tabs.appendChild(b); });
+    app.appendChild(tabs);
+    if (tab === "car") CarLink.show(app, HELP); else book();
     window.scrollTo(0, y);
   }
+  var HELP = { el: el, btn: btn, iso: iso, day: day, hm: hm, b64: b64, un64: un64, join: join, plain: plain, place: place, tile: mapTile, lang: function () { return lang; }, secret: function () { return secret; }, key: function () { return key; } };
   function lock() {
     var f = el("form", "card"), i = el("input"), stay = el("input"), l = el("label", "", t("pass")), e = el("p", "bad", err ? t(err) : ""), go = el("button", "main", t(busy ? "opening" : "unlock"));
     i.type = "password"; i.autocomplete = "current-password"; i.required = true; i.disabled = busy; stay.type = "checkbox"; stay.checked = true; go.type = "submit"; go.disabled = busy; e.setAttribute("role", "alert");
@@ -147,7 +151,7 @@
       r.type = "button"; r.addEventListener("click", function () { go(x.key)(); window.scrollTo(0, 0); }); all.appendChild(r);
     });
     app.appendChild(all);
-    app.appendChild(el("div", "acts", null, btn(t("refresh"), load), btn(t("csv"), csv), btn(t("out"), function () { saved(null); key = null; D = null; err = ""; routes = {}; trips = []; render(); })));
+    app.appendChild(el("div", "acts", null, btn(t("refresh"), load), btn(t("csv"), csv), btn(t("out"), function () { CarLink.out(); saved(null); key = null; D = null; err = ""; routes = {}; trips = []; render(); })));
   }
   function detail(x, c, u) {
     var d = el("div", "more"), b = F.burnt(x, u), kv = function (k, v) { d.appendChild(el("div", "kv", null, el("span", "dim", k), el("b", "", v))); }, pic = el("div");
@@ -165,6 +169,13 @@
   }
   // Each month's routes are fetched once, when a trip of that month is opened.
   function monthRoutes(k) { return routes[k] || (routes[k] = (D.routes || []).indexOf(k) < 0 ? Promise.resolve({}) : get(k).catch(function (e) { if (e.message !== "none") delete routes[k]; return {}; })); }
+  function mapTile(z, a, b) {
+    return new Promise(function (ok) {
+      var i = new Image(); i.crossOrigin = "anonymous"; i.referrerPolicy = "origin"; // the site's name only, as OpenStreetMap asks
+      i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; setTimeout(function () { ok(null); }, 15000);
+      i.src = "https://tile.openstreetmap.org/" + z + "/" + a + "/" + b + ".png";
+    });
+  }
   async function way(x, box) {
     if (x.pic) { show(x, box); return; }
     box.appendChild(el("p", "dim", t("drawing")));
@@ -172,13 +183,7 @@
     for (var s of x.routes || []) { var r = (await monthRoutes(F.monthKey(s)))[s]; if (r) { r = RouteMap.decode(r); if (r.length > 1) ways.push([s, r]); } }
     if (!ways.length) { box.textContent = ""; box.appendChild(el("p", "dim", t("noRoute"))); return; }
     var c = document.createElement("canvas");
-    var n = await RouteMap.draw(c, ways.sort(function (a, b) { return a[0] - b[0]; }).map(function (w) { return w[1]; }), { w: 688, h: 520, scale: 2, tile: function (z, a, b) {
-      return new Promise(function (ok) {
-        var i = new Image(); i.crossOrigin = "anonymous"; i.referrerPolicy = "origin"; // the site's name only, as OpenStreetMap asks
-        i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; setTimeout(function () { ok(null); }, 15000);
-        i.src = "https://tile.openstreetmap.org/" + z + "/" + a + "/" + b + ".png";
-      });
-    } });
+    var n = await RouteMap.draw(c, ways.sort(function (a, b) { return a[0] - b[0]; }).map(function (w) { return w[1]; }), { w: 688, h: 520, scale: 2, tile: mapTile });
     x.pic = c.toDataURL("image/jpeg", 0.9); x.map = n > 0;
     show(x, box);
   }

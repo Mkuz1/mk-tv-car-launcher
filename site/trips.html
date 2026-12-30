@@ -5,15 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://photon.komoot.io; img-src 'self' data: blob: https://tile.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>My trips · MK Launcher</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/fueltrips.js" defer></script>
 <script src="/routemap.js" defer></script>
+<script src="/dtc.js" defer></script>
+<script src="/obdinfo.js" defer></script>
+<script src="/carlink.js" defer></script>
 <script src="/trips.js" defer></script>
 <style>
-:root { --bg: #f4f5f7; --card: #fff; --ink: #14171c; --dim: #5d6673; --line: #e3e6ea; --bad: #c62828; --blue: #0a66d6; --onblue: #fff; }
-@media (prefers-color-scheme: dark) { :root { --bg: #111419; --card: #1b1f26; --ink: #f2f4f7; --dim: #a2abb8; --line: #2c323c; --bad: #ff8a80; --blue: #7ab8ff; --onblue: #0b1c30; } }
+:root { --bg: #f4f5f7; --card: #fff; --ink: #14171c; --dim: #5d6673; --line: #e3e6ea; --bad: #c62828; --ok: #1b7a43; --blue: #0a66d6; --onblue: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111419; --card: #1b1f26; --ink: #f2f4f7; --dim: #a2abb8; --line: #2c323c; --bad: #ff8a80; --ok: #6fd08f; --blue: #7ab8ff; --onblue: #0b1c30; } }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; -webkit-text-size-adjust: 100%; }
 main { max-width: 720px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
@@ -31,6 +34,14 @@ input[type=password] { width: 100%; height: 50px; margin-top: 6px; padding: 0 14
 .row b { display: block; } .row > span:last-child { text-align: end; flex: 0 0 auto; }
 .more { padding: 4px 16px 16px; } .more img { width: 100%; border-radius: 12px; display: block; margin: 12px 0; background: var(--bg); } .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .kv { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .tabs [aria-current] { background: var(--blue); color: var(--onblue); border-color: var(--blue); }
+section.card h2 { margin: 0 0 8px; } .card .dim { margin-top: 8px; } .card .list { margin-top: 10px; } .card .row .dim { margin: 0; } .ok { color: var(--ok); font-weight: 600; } .row > button { flex: 0 0 auto; padding: 0 12px; } .row b, .row .dim { overflow-wrap: anywhere; }
+.line { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 8px; } .line button { flex: 0 0 auto; } .card .row > span:first-child { flex: 1; min-width: 0; text-align: start; } .list > .acts { margin: 0; padding: 4px 16px 14px; }
+.line input:not([type=range]), select { flex: 1; min-width: 0; width: 100%; height: 48px; margin: 0; padding: 0 12px; font: inherit; border-radius: 12px; border: 1px solid var(--dim); background: var(--bg); color: var(--ink); } select { flex: 0 0 auto; width: auto; } .vol input { flex: 1; height: 44px; accent-color: var(--blue); }
+.say { position: fixed; z-index: 5; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 688px; margin: 0 auto; padding: 14px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); text-align: center; font-weight: 600; } .say.bad { background: var(--bad); color: var(--card); }
+.pic { display: block; width: 100%; border-radius: 12px; margin-top: 10px; } a.go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--blue); color: var(--onblue); font-weight: 600; text-decoration: none; }
+details { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; } summary { cursor: pointer; min-height: 44px; padding: 8px 0; } summary .dim { display: block; margin: 0; } .issue p { margin: 6px 0; } .issue ul { margin: 4px 0; padding-inline-start: 22px; } .issue.stop summary b { color: var(--bad); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; background: var(--bg); padding: 12px; border-radius: 12px; max-height: 320px; overflow: auto; }
 </style>
 </head>
 <body><main id="app"></main><noscript>This page needs JavaScript to unlock your trips.</noscript></body>

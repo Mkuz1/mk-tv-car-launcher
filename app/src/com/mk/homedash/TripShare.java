@@ -112,11 +112,13 @@ final class TripShare {
                     SharedPreferences p = prefs(ctx);
                     boolean on = p.contains("enc");
                     byte[] secret = on ? un64(p.getString("secret", "")) : random(16);
+                    if (on && Remote.isControl(ctx, pass, secret)) { error = "same"; busy = false; if (done != null) done.run(); return; }
                     byte[] enc = key(pass, secret);
                     SharedPreferences.Editor e = p.edit().putString("secret", b64(secret)).putString("enc", b64(enc)).remove("sent");
                     for (String m : sentMonths(p)) e.putString("m." + m, ""); // everything again, with the new password
                     if (!on) e.putString("token", b64(random(32))).putLong("at", 0);
                     e.commit();
+                    Remote.changed();
                     send(ctx);
                 } catch (Exception e) { error = "failed"; Log.w("HomeDash", "trips online: " + e); }
                 busy = false;
@@ -134,6 +136,7 @@ final class TripShare {
                 try {
                     SharedPreferences p = prefs(ctx);
                     if (p.contains("enc")) {
+                        Remote.off(ctx);
                         byte[] secret = un64(p.getString("secret", ""));
                         String gone = p.getString("gone", ""), token = ":" + p.getString("token", ""), it = id(secret, "") + token;
                         for (String m : sentMonths(p)) it += "," + id(secret, m) + token;
