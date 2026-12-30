@@ -78,16 +78,16 @@
       cdTitle: "Prayer and travel cards over other apps", cdOn: "On: they appear in the launcher's style, over Maps too", cdOff: "Android shows them its own way. Allow MK Car Helper to display over other apps", cdWait: "Checking…", cdOld: "Needs the newest MK Car Helper", cdAllow: "Allow", cdTry: "Show one now",
       cdTryText: "This is how prayer times and the travel dua appear over other apps.", cdMissed: "A prayer or travel card couldn't appear in the launcher's style. Allow it in MK settings, While driving.",
       shIntro: "See your trips, their routes, fuel and monthly costs from your phone anywhere, even when the car is off.", shHow: ["Choose a password and scan the code with your phone.", "Trips are locked with your password on this screen before they are sent. Without the code and the password nobody can read them, not even us.", "The car sends new trips by itself while it has internet."],
-      rmT: "Control from my phone", rmIntro: "On the same phone page: send a destination or a message, see where the car is parked and its health, change places and settings, music and volume. It needs a second password.",
-      rmHow: ["Choose a control password that is different from the trips password.", "Destinations always ask you here first. Messages and settings wait until the car stops.", "The doors and the engine can't be controlled."],
-      rmOn: "Turn on control", rmPass: "Choose a control password (8 characters or more)", rmShort: "The control password needs 8 characters or more", rmNew: "Change control password", rmOff: "Turn off control", rmLive: (t) => `On. Last contact ${t}`, rmWait: "On. Waiting for the internet",
-      rmErr: { same: "Choose a password that is different from the other one.", offline: "No internet now. The car will try again.", setup: "The website's storage isn't switched on yet.", refused: "The website refused. Turn control off and on again.", failed: "Couldn't connect. The car will try again." },
+      rmT: "Control from my phone", rmIntro: "On the same phone page: send a destination or a message, see where the car is parked and its health, change places and settings, music and volume. It uses the same code and password as your trips.",
+      rmHow: ["Destinations always ask you here first. Messages and settings wait until the car stops.", "The doors and the engine can't be controlled."],
+      rmOn: "Turn on control", rmOff: "Turn off control", rmLive: (t) => `On. Last contact ${t}`, rmWait: "On. Waiting for the internet",
+      rmErr: { offline: "No internet now. The car will try again.", setup: "The website's storage isn't switched on yet.", refused: "The website refused. Turn control off and on again.", failed: "Couldn't connect. The car will try again." },
       rmLog: "Commands from your phone", rmNone: "None yet", rmSt: { waiting: "Waiting", done: "Done", no: "Not now", late: "Arrived too late", refused: "Refused" },
       rmK: { dest: "Destination", msg: "Message", media: "Music", volume: "Volume", update: "Update", "set.fav": "Button", "set.favDel": "Button removed", "set.place": "Saved place", "set.placeDel": "Place removed", "set.limit": "Speed warning", "set.price": "Fuel price", "set.paper": "Car papers", "set.service": "Next service", "?": "Unknown command" },
       rmDest: "Destination from your phone", rmGo: "Go", rmNo: "Not now", rmMsg: "Message from your phone", rmOk: "OK", rmSaved: (n) => `${n} changed from your phone`, rmHome: "Go to the home screen to start",
       shOn: "Turn on", shPass: "Choose a password (6 characters or more)", shShort: "The password needs 6 characters or more", shScan: "Scan with your phone, then enter your password", shBusy: "Sending…", shLast: (t) => `Last sent ${t}`, shNever: "Nothing sent yet",
       shNow: "Send now", shNew: "Change password", shStop: "Turn off and delete", shSure: "Tap again to delete the online copy", shGone: "The online copy will be deleted when the car has internet", shForgot: "Forgot the password? Choose a new one here. The code stays the same.",
-      shErr: { same: "Choose a password that is different from the control password.", offline: "No internet now. It will be sent later.", setup: "The website's storage isn't switched on yet.", refused: "The website refused the update. Turn this off and on again.", failed: "Couldn't send. The car will try again." },
+      shErr: { offline: "No internet now. It will be sent later.", setup: "The website's storage isn't switched on yet.", refused: "The website refused the update. Turn this off and on again.", failed: "Couldn't send. The car will try again." },
       shRoutes: "Keep each trip's route", shRoutesHint: "The way of every trip, drawn on a map. Kept for 13 months, on this screen and in your locked online copy.",
       safeMode: "Safe mode: the launcher had several errors, so the map and car readings are off for 2 minutes. The reason is in MK settings, About.",
       abKill: "Something on this screen keeps closing the launcher or MK Car Helper. In the screen's own settings, look for background apps, auto clean or memory clean, and allow both apps.",
@@ -214,16 +214,16 @@
       cdTitle: "بطاقات الصلاة والسفر فوق التطبيقات", cdOn: "تعمل: تظهر بتصميم اللانشر، حتى فوق الخرائط", cdOff: "يعرضها أندرويد بطريقته. اسمح لـ MK Car Helper بالظهور فوق التطبيقات الأخرى", cdWait: "جارٍ التحقق…", cdOld: "يحتاج أحدث إصدار من MK Car Helper", cdAllow: "سماح", cdTry: "اعرض واحدة الآن",
       cdTryText: "هكذا تظهر مواقيت الصلاة ودعاء السفر فوق التطبيقات الأخرى.", cdMissed: "تعذر عرض بطاقة الصلاة أو السفر بتصميم اللانشر. اسمح بها من إعدادات MK، أثناء القيادة.",
       shIntro: "شاهد رحلاتك ومساراتها والوقود والتكلفة الشهرية من هاتفك في أي مكان، حتى والسيارة مطفأة.", shHow: ["اختر كلمة مرور وامسح الرمز بهاتفك.", "تُقفل الرحلات بكلمة مرورك على هذه الشاشة قبل إرسالها. لا يستطيع أحد قراءتها دون الرمز وكلمة المرور، ولا حتى نحن.", "ترسل السيارة الرحلات الجديدة تلقائيًا عند توفر الإنترنت."],
-      rmT: "التحكم من هاتفي", rmIntro: "من صفحة الهاتف نفسها: أرسل وجهة أو رسالة، واعرف مكان وقوف السيارة وحالتها، وغيّر الأماكن والإعدادات والصوت. تحتاج إلى كلمة مرور ثانية.",
-      rmHow: ["اختر كلمة مرور للتحكم مختلفة عن كلمة مرور الرحلات.", "الوجهات تسألك هنا أولًا دائمًا. الرسائل والإعدادات تنتظر حتى تتوقف السيارة.", "لا يمكن التحكم بالأبواب أو المحرك."],
-      rmOn: "تشغيل التحكم", rmPass: "اختر كلمة مرور للتحكم (8 أحرف أو أكثر)", rmShort: "كلمة مرور التحكم تحتاج 8 أحرف أو أكثر", rmNew: "تغيير كلمة مرور التحكم", rmOff: "إيقاف التحكم", rmLive: (t) => `يعمل. آخر اتصال ${t}`, rmWait: "يعمل. بانتظار الإنترنت",
-      rmErr: { same: "اختر كلمة مرور مختلفة عن الأخرى.", offline: "لا يوجد إنترنت الآن. ستحاول السيارة مرة أخرى.", setup: "لم يُفعّل التخزين في الموقع بعد.", refused: "رفض الموقع. أوقف التحكم ثم شغّله من جديد.", failed: "تعذر الاتصال. ستحاول السيارة مرة أخرى." },
+      rmT: "التحكم من هاتفي", rmIntro: "من صفحة الهاتف نفسها: أرسل وجهة أو رسالة، واعرف مكان وقوف السيارة وحالتها، وغيّر الأماكن والإعدادات والصوت. بنفس الرمز وكلمة المرور.",
+      rmHow: ["الوجهات تسألك هنا أولًا دائمًا. الرسائل والإعدادات تنتظر حتى تتوقف السيارة.", "لا يمكن التحكم بالأبواب أو المحرك."],
+      rmOn: "تشغيل التحكم", rmOff: "إيقاف التحكم", rmLive: (t) => `يعمل. آخر اتصال ${t}`, rmWait: "يعمل. بانتظار الإنترنت",
+      rmErr: { offline: "لا يوجد إنترنت الآن. ستحاول السيارة مرة أخرى.", setup: "لم يُفعّل التخزين في الموقع بعد.", refused: "رفض الموقع. أوقف التحكم ثم شغّله من جديد.", failed: "تعذر الاتصال. ستحاول السيارة مرة أخرى." },
       rmLog: "الأوامر من هاتفك", rmNone: "لا يوجد بعد", rmSt: { waiting: "بالانتظار", done: "تم", no: "ليس الآن", late: "وصل متأخرًا", refused: "مرفوض" },
       rmK: { dest: "وجهة", msg: "رسالة", media: "الموسيقى", volume: "الصوت", update: "تحديث", "set.fav": "زر", "set.favDel": "حذف زر", "set.place": "مكان محفوظ", "set.placeDel": "حذف مكان", "set.limit": "تنبيه السرعة", "set.price": "سعر الوقود", "set.paper": "أوراق السيارة", "set.service": "الصيانة القادمة", "?": "أمر غير معروف" },
       rmDest: "وجهة من هاتفك", rmGo: "انطلق", rmNo: "ليس الآن", rmMsg: "رسالة من هاتفك", rmOk: "حسنًا", rmSaved: (n) => `تغيّر من هاتفك: ${n}`, rmHome: "افتح الشاشة الرئيسية للبدء",
       shOn: "تشغيل", shPass: "اختر كلمة مرور (6 أحرف أو أكثر)", shShort: "كلمة المرور تحتاج 6 أحرف أو أكثر", shScan: "امسح الرمز بهاتفك ثم أدخل كلمة المرور", shBusy: "جارٍ الإرسال…", shLast: (t) => `آخر إرسال ${t}`, shNever: "لم يُرسل شيء بعد",
       shNow: "أرسل الآن", shNew: "تغيير كلمة المرور", shStop: "إيقاف وحذف", shSure: "اضغط مرة أخرى لحذف النسخة من الإنترنت", shGone: "ستُحذف النسخة من الإنترنت عند توفر الاتصال", shForgot: "نسيت كلمة المرور؟ اختر كلمة جديدة هنا. يبقى الرمز كما هو.",
-      shErr: { same: "اختر كلمة مرور مختلفة عن كلمة مرور التحكم.", offline: "لا يوجد إنترنت الآن. ستُرسل لاحقًا.", setup: "لم يُفعّل التخزين في الموقع بعد.", refused: "رفض الموقع التحديث. أوقف هذه الميزة ثم شغّلها من جديد.", failed: "تعذر الإرسال. ستحاول السيارة مرة أخرى." },
+      shErr: { offline: "لا يوجد إنترنت الآن. ستُرسل لاحقًا.", setup: "لم يُفعّل التخزين في الموقع بعد.", refused: "رفض الموقع التحديث. أوقف هذه الميزة ثم شغّلها من جديد.", failed: "تعذر الإرسال. ستحاول السيارة مرة أخرى." },
       shRoutes: "حفظ مسار كل رحلة", shRoutesHint: "مسار كل رحلة مرسومًا على الخريطة. يُحفظ 13 شهرًا على هذه الشاشة وفي نسختك المقفلة على الإنترنت.",
       safeMode: "الوضع الآمن: حدثت عدة أخطاء في اللانشر، لذلك أُوقفت الخريطة وقراءات السيارة لدقيقتين. السبب في إعدادات MK، حول.",
       abKill: "شيء في هذه الشاشة يغلق اللانشر أو MK Car Helper باستمرار. ابحث في إعدادات الشاشة نفسها عن تطبيقات الخلفية أو التنظيف التلقائي أو تنظيف الذاكرة، واسمح للتطبيقين.",
@@ -2582,7 +2582,10 @@
     if (price > 0) m.p[type] = Math.round(price * 1000) / 1000;
     all[key] = m;
     store.set("car.fuelPrices", all);
+    costsChanged();
   }
+  // Prices, fill-ups and the currency go to the phone page at once.
+  function costsChanged() { try { TV.shareSync(true); } catch (e) {} }
   /* The adapter's trips, kept here too: the helper holds only its last 60. car.obdTrips, oldest first. */
   let obdTripsKept = null, keptSig = "";
   const carTrips = () => obdTripsKept || (obdTripsKept = store.get("car.obdTrips", []));
@@ -2749,7 +2752,7 @@
     const er = r.error && !r.busy ? T("rmErr")[r.error] || T("rmErr").failed : "", dis = r.busy ? "disabled" : "";
     if (!r.on) return `<div class="cs-h">${esc(T("rmT"))}</div><p class="ob-hint">${esc(T("rmIntro"))}</p><ul class="sh-how">${T("rmHow").map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${er ? `<p class="sh-er">${esc(er)}</p>` : ""}<div class="xf-btns">${csBtn("rmOn", T(r.busy ? "shBusy" : "rmOn"), true, dis)}</div>`;
     return `<div class="cs-h">${esc(T("rmT"))}</div><p class="${er ? "sh-er" : "sh-ok"}">${esc(r.busy ? T("shBusy") : er || (r.at ? T("rmLive", timeFmt(r.at)) : T("rmWait")))}</p>
-      <div class="xf-btns">${csBtn("rmNew", T("rmNew"), false, dis).replace('"rmNew"', '"rmOn"')}${csBtn("rmOff", T("rmOff"), false, dis)}</div>
+      <div class="xf-btns">${csBtn("rmOff", T("rmOff"), false, dis)}</div>
       <div class="cs-h">${esc(T("rmLog"))}</div><div class="cs-list rm-log">${r.log.length ? r.log.slice(0, 12).map((c) => `<div class="cs-item"><div><b>${esc(T("rmK")[c.k] || T("rmK")["?"])}${c.d ? ": " + esc(c.d) : ""}</b><span>${esc(T("rmSt")[c.st] || "")} · ${esc(tripDate(c.at) + " " + timeFmt(c.at))}</span></div></div>`).join("") : `<div class="ob-none">${esc(T("rmNone"))}</div>`}</div>`;
   }
   const rmDone = (n, st) => { try { TV.remoteDone(n, st); } catch (e) {} };
@@ -2884,7 +2887,7 @@
       askText(T("fuAsk", T("fuTypes")[t], ccy(), monthName(key)), m && m.p[t] ? String(m.p[t]) : "", (x) => { const p = parseFloat(digits(x)); if (p > 0 && p < 1000) setMonthPrice(key, t, p); renderSettings(); });
     }
     else if (a === "shareOn") askText(T("shPass"), "", (x) => { if (!x) return; if (x.trim().length < 6) return toast(T("shShort")); try { TV.shareStart(x); } catch (e2) {} renderSettings(); });
-    else if (a === "rmOn") askText(T("rmPass"), "", (x) => { if (!x) return; if (x.length < 8) return toast(T("rmShort")); try { TV.remoteStart(x); } catch (e2) {} renderSettings(); });
+    else if (a === "rmOn") { try { TV.remoteStart(); } catch (e2) {} renderSettings(); }
     else if (a === "rmOff") { try { TV.remoteStop(); } catch (e2) {} renderSettings(); }
     else if (a === "shareNow") { try { TV.shareSync(true); } catch (e2) {} renderSettings(); }
     else if (a === "shareOff") { if (Date.now() - shArmed < 4000) { shArmed = 0; try { TV.shareStop(); } catch (e2) {} } else { shArmed = Date.now(); setTimeout(() => window.onShare(), 4100); } renderSettings(); }
@@ -2892,8 +2895,8 @@
     else if (a === "cardAllow") { try { TV.allowCard(); } catch (e2) {} }
     else if (a === "cardOld") { closeSettings(); window.MKUpdate && window.MKUpdate.check(true); }
     else if (a === "cardTry") { try { TV.notifyTravelDua("دعاء السفر", T("cdTryText")); } catch (e2) {} setTimeout(askCard, 1200); }
-    else if (a === "currency") { store.set("car.currency", b.dataset.v); renderSettings(); }
-    else if (a === "fuelDel") { const l = fuels(); l.splice(+b.dataset.i, 1); store.set("car.fuel", l); renderSettings(); }
+    else if (a === "currency") { store.set("car.currency", b.dataset.v); costsChanged(); renderSettings(); }
+    else if (a === "fuelDel") { const l = fuels(); l.splice(+b.dataset.i, 1); store.set("car.fuel", l); costsChanged(); renderSettings(); }
     else if (a === "fuelAdd") askText(T("fuPaid", ccy()), "", (t) => {
       const cost = parseFloat(digits(t));
       if (!(cost > 0)) return;

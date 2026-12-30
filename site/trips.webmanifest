@@ -1,0 +1,16 @@
+{
+  "id": "/trips",
+  "name": "MK My car",
+  "short_name": "My car",
+  "description": "Your trips, and your car's launcher from your phone.",
+  "start_url": "/trips",
+  "scope": "/trips",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#000000",
+  "background_color": "#000000",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

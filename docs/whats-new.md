@@ -1,4 +1,11 @@
-### What's new (2.14.0)
+### What's new (2.15.0)
+
+- Car: **one password** for your trips and for controlling the car from your phone. The separate control password is gone. After this update nothing needs setting again.
+- Phone page: **works like an app**, with Trips, Car, Send and Settings at the bottom. Add it to your home screen from Settings, App.
+- Phone page: a setting you save stays there as "Waiting for the car" until the car has made it. Trips refresh by themselves.
+- Car: **fuel prices, fill-ups and the currency reach your phone at once.**
+
+### 2.14.0
 
 - Car: **control the launcher from your phone.** On your trips page, open **My car**: send a destination or a message, see where the car is parked with walking directions, its battery, fuel and fault codes explained, change Home, Work, places, speed warning, fuel price, Mulkiah and service, and music and volume, or start an update.
 - Car: it is **off until you turn it on** (MK settings, Trips on my phone) and needs its **own control password**. Destinations ask you first; messages and settings wait until the car stops; the last commands are listed on the car's screen.
