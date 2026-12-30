@@ -1,7 +1,7 @@
 /* Mailbox for "Control from my phone" (Remote.java in the car, site/carlink.js on the phone).
-   The car leaves its state (encrypted) and takes the phone's commands (encrypted with the control password);
+   The car leaves its state (encrypted) and takes the phone's commands (encrypted with keys from the same password);
    this server can read neither. It checks two proofs, kept here as hashes: X-Write-Token is the car's own,
-   X-Control comes from the control password. Needs the D1 database bound as CAR in wrangler.toml.
+   X-Control comes from that password. Needs the D1 database bound as CAR in wrangler.toml.
      GET                      the car's state, for the phone
      POST ?car                the car: a new state (or no body), X-Done: commands dealt with → the commands waiting
      POST ?n=<16 hex>         the phone: one command          POST ?check   is the control password right?

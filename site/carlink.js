@@ -1,5 +1,5 @@
 /* "My car" on the phone page: what the car last reported, and commands for it (Remote.java in the car).
-   What the car reports opens with the trips password. Commands are locked here with the control password;
+   What the car reports opens with the trips password. Commands are locked here with keys from the same password (a 2.14.0 car: from its control password);
    the website passes them on and can read neither. trips.js shows this page and hands over its helpers. */
 (function () {
   "use strict";
