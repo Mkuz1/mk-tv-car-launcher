@@ -1,6 +1,6 @@
 /* Storage for "Trips on my phone" (TripShare.java in the car, site/trips.html on the phone).
    Holds encrypted blocks (a car's trips, and one per month of routes); the key never reaches this server.
-   Needs a KV namespace bound to the Pages project as TRIPS (Cloudflare dashboard: mklnchr, Settings, Bindings).
+   Needs the KV namespace bound as TRIPS in wrangler.toml.
    The first PUT to an address sets its write token (kept as a hash); later PUT and DELETE need the same one. */
 const MAX = 4 * 1024 * 1024, KEEP = 400 * 86400; // 4 MB; dropped 13 months after the car last sent
 const HEAD = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" };

@@ -1,0 +1,9 @@
+# Cloudflare Pages project of the website (deployed by .github/workflows/pages.yml).
+name = "mklnchr"
+pages_build_output_dir = "site"
+compatibility_date = "2026-11-26"
+
+# "Trips on my phone": encrypted blocks only (functions/api/trips/[id].js). The id is an address, not a key.
+[[kv_namespaces]]
+binding = "TRIPS"
+id = "6515655720244cb38dc3e3722b7c142b"
